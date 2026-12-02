@@ -66,10 +66,17 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <SoundToggle />
     <script>
       import { initSignals, destroySignals } from '../scripts/signal';
-      import { initMotion } from '../scripts/motion';
+      import { initMotion, markMorphs } from '../scripts/motion';
       import { initFit } from '../scripts/fit';
-      document.addEventListener('astro:page-load', () => { initSignals(); initFit(); initMotion(); });
-      document.addEventListener('astro:before-swap', destroySignals);
+      // Fit long titles before motion splits them into lines.
+      const start = () => { initSignals(); initFit(); initMotion(); };
+      // First visit: start as soon as the page is parsed. Astro's first
+      // astro:page-load waits for window load (every font and eager image),
+      // which left titles sitting still and then jumping into their reveal.
+      let first = true;
+      start();
+      document.addEventListener('astro:page-load', () => { if (first) first = false; else start(); });
+      document.addEventListener('astro:before-swap', (e) => { markMorphs(e.newDocument); destroySignals(); });
     </script>
   </body>
 </html>
