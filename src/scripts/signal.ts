@@ -191,6 +191,8 @@ function setup(canvas: HTMLCanvasElement): Field {
     draw();
     placeRiders(0);
   };
+  // Something recoloured the section (a home chapter following its deck): re-read the colour.
+  canvas.addEventListener('signal:recolor', () => { color = parseColor(getComputedStyle(canvas).color); if (still()) draw(); });
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 

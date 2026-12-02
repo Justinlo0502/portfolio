@@ -29,6 +29,11 @@ still fits, then add it here.
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
+Display titles never break inside a word. When a long word (ENGINEERING,
+DEMODULATOR) is wider than its column, `src/scripts/fit.ts` shrinks that
+title until the word fits; don't use `overflow-wrap: anywhere` or hyphens on
+display type.
+
 Fonts are fetched by Astro's Fonts API at build time (`astro.config.mjs`) and
 self-hosted. Don't add Google Fonts links. Don't use Inter, Bodoni, Playfair,
 Space Grotesk, Satoshi or system fonts as a display voice.
@@ -50,9 +55,12 @@ one per look (`src/looks.ts`):
 | rose | `#d9b9a6` | `#221a17` | `#b4573a` |
 | graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
 
-Sections own a look on the home page: Experience indigo, Design teams moss,
-Academic clay, Personal ochre, After hours graphite. Companies wear their own
-brand colours (`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
+Sections own a look on the home page: Design teams moss, Academic clay,
+Personal ochre, After hours graphite. Companies wear their own brand colours
+(`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The home
+page's experience chapter is titled "Internships." and has no fixed look: it
+takes on the colourway of whichever company card is on top of its deck,
+cross-fading as the deck shuffles, with the caption naming that role. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.
@@ -60,7 +68,9 @@ grey. No fully saturated or fluorescent colours.
 ## Sections
 
 Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
-(the Journal hangs off After hours). The home page is a Wrapped-style scroll:
+(the Journal hangs off After hours), About. About is one spread: a
+headshot on a rose field (crop marks and a trace until the photo lands in
+`src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
 an intro with Justin's name and one line about him, then one full-height
 chapter per section with a line of story, a shuffling deck of that section's
 cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
@@ -98,6 +108,27 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   `node scripts/check-motion.cjs` against `astro preview`.
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
+
+## Sound
+
+- Quiet UI sound, synthesised in `src/scripts/sound.ts` (Web Audio, no files).
+  Every cue is a small mechanical click, like a good keyboard switch: one click
+  for buttons, a paper flick plus a soft click for the Shuffle button, a
+  press-and-release pair when changing page, and a switch flicked up or down
+  for the sound toggle. Justin asked for button clicks, not chimes.
+- Nothing plays before the visitor's first click, tap or key press. Automatic
+  deck shuffles, hovers and scrolling stay silent. Only deliberate actions make
+  sound.
+- Corner control (`SoundToggle.astro`), bottom left, film black with ochre type
+  (on phones, 640px and under: bottom right, meter only, so it never covers
+  left-aligned page buttons),
+  persisted across view transitions. The choice is saved in `localStorage`.
+  With no saved choice sound starts on, or off under `prefers-reduced-motion`.
+- The control is shaped as a small player: its empty `.now` slot is where the
+  planned Spotify "Playing …" line goes. Grow it sideways; don't add a second
+  corner widget.
+- Keep new cues in the same family (short mechanical clicks, low level). No
+  chimes, musical notes, whooshes, game blips or sounds on hover.
 
 ## Banned
 

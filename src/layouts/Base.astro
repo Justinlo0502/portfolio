@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { SECTIONS, type SectionKey } from '../lib';
+import SoundToggle from '../components/SoundToggle.astro';
 
 interface Props {
   title?: string;
@@ -62,10 +63,12 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
         </div>
       </div>
     </footer>
+    <SoundToggle />
     <script>
       import { initSignals, destroySignals } from '../scripts/signal';
       import { initMotion } from '../scripts/motion';
-      document.addEventListener('astro:page-load', () => { initSignals(); initMotion(); });
+      import { initFit } from '../scripts/fit';
+      document.addEventListener('astro:page-load', () => { initSignals(); initFit(); initMotion(); });
       document.addEventListener('astro:before-swap', destroySignals);
     </script>
   </body>

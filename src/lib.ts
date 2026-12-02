@@ -41,6 +41,7 @@ export const SECTIONS = [
   { key: 'academic', label: 'Academic', href: '/academic/' },
   { key: 'personal', label: 'Personal', href: '/personal/' },
   { key: 'outside', label: 'After hours', href: '/outside/' },
+  { key: 'about', label: 'About', href: '/about/' },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]['key'];
 
