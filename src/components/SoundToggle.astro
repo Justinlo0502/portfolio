@@ -64,5 +64,12 @@
   }
 
   .now { margin: 0 14px 0 0; font-size: 11px; max-width: 28ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Phones: page buttons sit on the left gutter, so the control moves to the
+     bottom right and shrinks to just the meter (the button keeps its aria-label). */
+  @media (max-width: 640px) {
+    .player { left: auto; right: max(14px, env(safe-area-inset-right)); }
+    .btn { padding: 0 13px; min-width: 44px; min-height: 44px; justify-content: center; }
+    .state { display: none; }
+  }
   @media print { .player { display: none; } }
 </style>

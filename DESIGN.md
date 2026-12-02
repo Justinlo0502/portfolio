@@ -119,7 +119,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Nothing plays before the visitor's first click, tap or key press. Automatic
   deck shuffles, hovers and scrolling stay silent. Only deliberate actions make
   sound.
-- Corner control (`SoundToggle.astro`), bottom left, film black with ochre type,
+- Corner control (`SoundToggle.astro`), bottom left, film black with ochre type
+  (on phones, 640px and under: bottom right, meter only, so it never covers
+  left-aligned page buttons),
   persisted across view transitions. The choice is saved in `localStorage`.
   With no saved choice sound starts on, or off under `prefers-reduced-motion`.
 - The control is shaped as a small player: its empty `.now` slot is where the
