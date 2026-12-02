@@ -15,7 +15,8 @@ const videos = z
   .array(z.object({ url: z.string().url(), title: z.string().optional() }))
   .default([]);
 
-const links = z.array(z.object({ label: z.string(), url: z.string().url() })).default([]);
+// Full URLs for other sites, or a path starting with / for a page on this one.
+const links = z.array(z.object({ label: z.string(), url: z.string().refine((u) => u.startsWith('/') || /^https?:\/\//.test(u), 'Use a full URL or a path starting with /') })).default([]);
 
 // Projects ---------------------------------------------------------------------
 // One folder per project in src/content/projects/<slug>/
@@ -121,6 +122,8 @@ const experience = defineCollection({
       logo: image().optional(),
       // Fallback when the logo can't be stored in the repo yet.
       logoUrl: z.string().url().optional(),
+      // The company's own colours, used for its spread and page instead of a look.
+      brand: z.object({ bg: z.string(), ink: z.string(), accent: z.string(), logoBg: z.string().optional() }).optional(),
       // One line about the company itself, for readers who don't know it.
       about: z.string().optional(),
       links,
@@ -162,6 +165,8 @@ const outside = defineCollection({
       summary: z.string(),
       // Background trace for this section of the Outside page.
       wave: z.enum(['analog', 'digital', 'mixed', 'swing', 'stroke']).default('analog'),
+      // Little icons that ride along the signal: music notes, a dragon boat, weight plates...
+      rider: z.enum(['note', 'boat', 'plate', 'camera', 'ball']).optional(),
       look: z.enum(LOOK_NAMES).optional(),
       since: z.coerce.date().optional(),
       facts: specs,

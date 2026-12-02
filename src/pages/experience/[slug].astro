@@ -27,7 +27,7 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
     summary={data.summary}
     domain={data.domain}
     credits={[...(data.team ? [{ label: 'Team', value: data.team }] : []), ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
-    cover={data.logo}
+    logo={data.logo}
     back={{ href: '/experience/', label: 'All experience' }}
     logoUrl={data.logoUrl}
   />

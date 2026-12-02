@@ -40,7 +40,7 @@ export const SECTIONS = [
   { key: 'teams', label: 'Design teams', href: '/teams/' },
   { key: 'academic', label: 'Academic', href: '/academic/' },
   { key: 'personal', label: 'Personal', href: '/personal/' },
-  { key: 'outside', label: 'Outside of work', href: '/outside/' },
+  { key: 'outside', label: 'After hours', href: '/outside/' },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]['key'];
 
@@ -67,6 +67,7 @@ export type LookEntry = {
   domain: 'hardware' | 'software' | 'both';
   sort: number;
   pin?: string;
+  brand?: Omit<Look, 'name'> & { logoBg?: string };
   look: Look;
   index: number;
 };
@@ -76,9 +77,10 @@ export async function getLookEntries(): Promise<LookEntry[]> {
   const teams = await getTeams();
   const jobs = await getExperience();
   const raw = [
-    ...jobs.map((j) => ({ kind: 'experience' as const, id: j.id, href: `/experience/${j.id}/`, title: j.data.company, domain: j.data.domain, sort: j.data.start.valueOf(), pin: undefined as string | undefined })),
+    ...jobs.map((j) => ({ kind: 'experience' as const, id: j.id, href: `/experience/${j.id}/`, title: j.data.company, domain: j.data.domain, sort: j.data.start.valueOf(), pin: undefined as string | undefined, brand: j.data.brand })),
     ...projects.map((p) => ({ kind: 'project' as const, id: p.id, href: `/projects/${p.id}/`, title: p.data.title, domain: p.data.domain, sort: p.data.date.valueOf(), pin: p.data.look })),
     ...teams.map((t) => ({ kind: 'team' as const, id: t.id, href: `/teams/${t.id}/`, title: t.data.name, domain: t.data.domain, sort: t.data.start.valueOf(), pin: t.data.look ?? 'moss' })),
   ].sort((a, b) => b.sort - a.sort);
-  return raw.map((e, index) => ({ ...e, index, look: lookFor(index, e.pin) }));
+  // A company with its own colours (`brand:` in its frontmatter) wears them instead of a look.
+  return raw.map((e, index) => ({ ...e, index, look: 'brand' in e && e.brand ? { name: e.id, ...e.brand } : lookFor(index, e.pin) }));
 }

@@ -1,0 +1,17 @@
+---
+// Small hobby icons: they ride the signal traces and stand in for photos.
+interface Props { kind: 'note' | 'boat' | 'plate' | 'camera' | 'ball' }
+const { kind } = Astro.props;
+---
+{kind === 'note' && <svg viewBox="0 0 24 24"><path d="M9 4.5 20 2v13.2a3.2 3.2 0 1 1-2-2.95V6.6L11 8.1v9.1A3.2 3.2 0 1 1 9 14.25z"/></svg>}
+{kind === 'boat' && (
+          <svg viewBox="0 0 64 24">
+            <path d="M2 14c18 4 40 4 56-1l-2 4c-16 5-36 5-52 1z"/>
+            <path d="M56 13c5-2 7-6 5-11-2 2-5 2-7 1 3 3 2 7-1 9z"/>
+            <path d="M3 14c-2-2-2-5 0-7 0 3 2 5 4 6z"/>
+            <g>{[12, 20, 28, 36, 44].map((x) => <><circle cx={x} cy="8.5" r="2.2"/><path d={`M${x} 10l-5 9`} stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></>)}</g>
+          </svg>
+        )}
+{kind === 'plate' && <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 3.2a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6zm0 1.6a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4zm0 4.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>}
+{kind === 'camera' && <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 4h8l1.5 2.5H22v13H2v-13h4.5zm4 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>}
+{kind === 'ball' && <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 1.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4z"/><path d="m12 7.5 4.3 3.1-1.6 5h-5.4l-1.6-5z"/></svg>}

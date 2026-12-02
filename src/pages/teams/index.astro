@@ -10,7 +10,7 @@ const looks = await getLookEntries();
 const boards = teams.reduce((n, t) => n + t.data.contributions.length, 0);
 ---
 <Base title="Design teams · Justin Lo" current="teams">
-  <SectionHero title="Design teams" intro="Student teams where I design boards and firmware: human-powered speed bikes, an underwater vehicle and an autonomous rover." wave="analog" count={boards} noun="boards and systems" />
+  <SectionHero title="Design teams" intro="HPVDT, where I lead the electronics for Typhoon, a human-powered speed bike built to race at Battle Mountain." wave="analog" />
   {teams.map((t, i) => {
     const l = looks.find((e) => e.kind === 'team' && e.id === t.id)!;
     return (

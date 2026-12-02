@@ -51,18 +51,21 @@ one per look (`src/looks.ts`):
 | graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
 
 Sections own a look on the home page: Experience indigo, Design teams moss,
-Academic clay, Personal ochre, Outside of work graphite. The footer is film
+Academic clay, Personal ochre, After hours graphite. Companies wear their own
+brand colours (`brand:` in experience frontmatter), e.g. EDL red `#b8002b`. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.
 
 ## Sections
 
-Tabs: Experience, Design teams, Academic, Personal, Outside of work (the
-Journal hangs off Outside of work). The home page is a Wrapped-style scroll:
+Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
+(the Journal hangs off After hours). The home page is a Wrapped-style scroll:
 an intro with Justin's name and one line about him, then one full-height
-chapter per section with a big counted-up stat, a line of story, a tossed pile
-of photos and a link to the tab, then a list of tabs. No slogans about
+chapter per section with a line of story, a shuffling deck of that section's
+cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
+tabs. Never quantify (no counts of internships or projects). The intro is the
+name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 "hardware and software".
 
 ## Layout
@@ -84,7 +87,10 @@ of photos and a link to the tab, then a list of tabs. No slogans about
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
-- Home chapters: stats count up, photo piles are tossed in one print at a time.
+- Home chapters: decks deal in, then shuffle every few seconds (paused on hover
+  or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
+- After hours: small icons (notes, dragon boat, weight plates, camera, ball)
+  ride the lead trace (`riders` on `Background`).
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside

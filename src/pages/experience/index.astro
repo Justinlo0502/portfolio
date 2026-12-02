@@ -9,7 +9,7 @@ const jobs = await getExperience();
 const looks = await getLookEntries();
 ---
 <Base title="Experience · Justin Lo" current="experience">
-  <SectionHero title="Experience" intro="Where I've worked: FPGA design for data-centre hardware, and embedded systems for electric vehicles." wave="digital" count={jobs.length} noun={jobs.length === 1 ? 'role' : 'roles'} />
+  <SectionHero title="Experience" intro="Where I've worked: FPGA design for data-centre hardware, and embedded systems for electric vehicles." wave="digital" />
   {jobs.map((j, i) => {
     const l = looks.find((e) => e.kind === 'experience' && e.id === j.id)!;
     return (
@@ -24,7 +24,7 @@ const looks = await getLookEntries();
         deck={j.data.role}
         summary={j.data.summary}
         credits={[...(j.data.team ? [{ label: 'Team', value: j.data.team }] : []), ...(j.data.tools.length ? [{ label: 'Tools', value: j.data.tools.slice(0, 5).join(', ') }] : [])]}
-        cover={j.data.logo}
+        logo={j.data.logo}
         logoUrl={j.data.logoUrl}
         cta="Read more"
       />

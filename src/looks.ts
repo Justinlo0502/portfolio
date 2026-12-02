@@ -2,7 +2,7 @@
 // Looks are assigned in order down the home page; a project can pin one
 // with `look: <name>` in its frontmatter.
 
-export type Look = { name: string; bg: string; ink: string; accent: string };
+export type Look = { name: string; bg: string; ink: string; accent: string; logoBg?: string };
 
 export const LOOKS: Look[] = [
   // Muted, print-like colours: think two-colour record sleeves and old lab gear.

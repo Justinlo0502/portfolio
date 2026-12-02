@@ -10,7 +10,7 @@ const looks = await getLookEntries();
 const statusLabel: Record<string, string> = { 'in-progress': 'In progress', placeholder: 'Coming soon' };
 ---
 <Base title="Personal projects · Justin Lo" current="personal">
-  <SectionHero title="Personal projects" intro="Things I build on my own time, from a dual-core RISC-V system to a training dashboard for my runs." wave="digital" count={projects.length} noun={projects.length === 1 ? 'project' : 'projects'} />
+  <SectionHero title="Personal projects" intro="Things I build on my own time, from a dual-core RISC-V system to a training dashboard for my runs." wave="digital" />
   {projects.map((p, i) => {
     const l = looks.find((e) => e.kind === 'project' && e.id === p.id)!;
     return (

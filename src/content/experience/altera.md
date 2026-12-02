@@ -14,6 +14,9 @@ highlights:
   - Working across the whole stack, from RTL and timing closure to verification and the Linux host software that drives it.
   - Built an interactive, browser-based walkthrough that animates a DMA transfer step by step, for engineering and customer demos.
 tools: [SystemVerilog, Quartus Prime Pro, Agilex 5, PCIe, AXI4, UVM, Linux]
+logo: ./altera-logo.png
+# REVIEW: altera.com was unreachable from the build machine, so this navy and blue are a stand-in matched to the white logo. Swap in the exact brand hex values.
+brand: { bg: '#0b1a33', ink: '#f2f4f8', accent: '#3d8bff', logoBg: '#13264a' }
 links:
   - label: altera.com
     url: https://www.altera.com/

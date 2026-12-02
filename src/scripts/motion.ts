@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { setupDeck } from './deck';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -105,7 +106,9 @@ export function initMotion() {
   // reverts it all and leaves the content plainly visible.
   mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 861px)' }, (c) => {
     const { motion, wide } = c.conditions as { motion: boolean; wide: boolean };
-    if (!motion) return;
+    // Card decks shuffle in both modes; with reduced motion the Shuffle button swaps cards instantly.
+    const cleanups = [...document.querySelectorAll<HTMLElement>('[data-deck]')].map((d) => setupDeck(d, !motion));
+    if (!motion) return () => cleanups.forEach((f) => f());
 
     // Build in document order, top to bottom, as ScrollTrigger expects.
     document.querySelectorAll<HTMLElement>(HOOKS).forEach((el) => {
@@ -114,10 +117,11 @@ export function initMotion() {
 
     // On wide screens each home chapter's photo pile drifts as you scroll through it.
     if (wide) {
-      document.querySelectorAll<HTMLElement>('[data-chapter] [data-pile]').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('[data-chapter] [data-deck] .stack').forEach((el) => {
         gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el.closest('[data-chapter]'), start: 'top bottom', end: 'bottom top', scrub: true } });
       });
     }
+    return () => cleanups.forEach((f) => f());
   });
 
   // Fonts and photos change the page height after load; re-measure once they settle.

@@ -20,9 +20,11 @@ interface Props {
   coverAlt?: string;
   flag?: string;
   back?: { href: string; label: string };
+  logo?: any;
   logoUrl?: string;
 }
-const { look, transitionName, meta, title, deck, summary, domain, credits, cover, coverAlt, flag, back = { href: '/', label: 'Home' }, logoUrl } = Astro.props;
+const { look, transitionName, meta, title, deck, summary, domain, credits, cover, coverAlt, flag, back = { href: '/', label: 'Home' }, logo, logoUrl } = Astro.props;
+const logoBg = look.logoBg ?? '#f4f0e8';
 ---
 <section class="fh band" style={lookStyle(look)}>
   <Background wave={waveFor(domain)} lines={4} opacity={0.5} />
@@ -45,8 +47,10 @@ const { look, transitionName, meta, title, deck, summary, domain, credits, cover
   <div class="wrap">
     {cover
       ? <Image src={cover} alt={coverAlt ?? ''} width={2000} class="cov" />
+      : logo
+        ? <div class="logo" style={`background:${logoBg}`}><Image src={logo} alt={`${title} logo`} width={900} /></div>
       : logoUrl
-        ? <div class="logo"><img src={logoUrl} alt={`${title} logo`} /></div>
+        ? <div class="logo" style={`background:${logoBg}`}><img src={logoUrl} alt={`${title} logo`} /></div>
         : <StandIn seed={title} ratio="21 / 9" tone={look.bg} label="Cover photo coming soon" />}
   </div>
 </div>
@@ -67,7 +71,7 @@ const { look, transitionName, meta, title, deck, summary, domain, credits, cover
   .hero :global(.cov) { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
   .hero :global(.standin) { background: var(--paper); }
   .logo { aspect-ratio: 21 / 9; background: #f4f0e8; display: grid; place-items: center; }
-  .logo img { width: min(46%, 420px); height: auto; }
+  .logo :global(img) { width: min(46%, 420px); height: auto; }
   @media (max-width: 760px) {
     .row { grid-template-columns: 1fr; }
     .hero :global(.cov), .hero :global(.standin) { aspect-ratio: 4 / 3 !important; }

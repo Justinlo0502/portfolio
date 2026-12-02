@@ -1,92 +1,76 @@
 ---
 // Home: a Wrapped-style scroll through each section of the site. One chapter
-// per tab, each in its own look colour with its own signal, a big stat, and a
-// pile of photos from that section.
-import { Image } from 'astro:assets';
+// per tab, each in its own colours with its own signal and a shuffling deck
+// of that section's projects or roles.
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
-import StandIn from '../components/StandIn.astro';
-import { getProjects, getTeams, getExperience, getOutside, categoryOf, topTools, SECTIONS, type SectionKey } from '../lib';
-import { LOOKS, lookFor, lookStyle } from '../looks';
+import Deck, { type DeckCard } from '../components/Deck.astro';
+import { getProjects, getTeams, getExperience, getOutside, getLookEntries, categoryOf, SECTIONS, type SectionKey } from '../lib';
+import { LOOKS, lookFor, lookStyle, type Look } from '../looks';
 
 const projects = await getProjects();
 const teams = await getTeams();
 const jobs = await getExperience();
 const outside = await getOutside();
+const entries = await getLookEntries();
 const academic = projects.filter((p) => categoryOf(p) === 'academic');
 const personal = projects.filter((p) => categoryOf(p) === 'personal');
 const look = (name: string) => LOOKS.find((l) => l.name === name)!;
+const year = (d: Date) => String(d.getUTCFullYear());
 
-type Card = { key: string; label: string; cover?: any; alt?: string; logo?: string; tile?: ReturnType<typeof lookFor> };
-type Chapter = {
-  key: SectionKey;
-  look: ReturnType<typeof look>;
-  wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke';
-  heading: string;
-  stat: number;
-  unit: string;
-  text: string;
-  note?: string;
-  cards: Card[];
-};
+type Chapter = { key: SectionKey; look: Look; wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; heading: string; text: string; cards: DeckCard[] };
 
 const current = jobs.find((j) => !j.data.end || j.data.end > new Date()) ?? jobs[0];
+const currentLook = current ? entries.find((e) => e.kind === 'experience' && e.id === current.id)?.look : undefined;
 const lead = teams.find((t) => /head|lead|director|captain/i.test(t.data.role)) ?? teams[0];
-const boards = teams.reduce((n, t) => n + t.data.contributions.length, 0);
-const bench = personal.filter((p) => p.data.status !== 'complete').length;
-const projCards = (list: typeof projects): Card[] => list.slice(0, 4).map((p) => ({ key: p.id, label: p.data.title, cover: p.data.cover, alt: p.data.coverAlt }));
+const projCards = (list: typeof projects): DeckCard[] =>
+  list.map((p) => ({ key: p.id, href: `/projects/${p.id}/`, title: p.data.title, meta: [p.data.context, year(p.data.date)].filter(Boolean).join(' · '), cover: p.data.cover, alt: p.data.coverAlt }));
 
 const all: (Chapter | false)[] = [
   jobs.length > 0 && {
-    key: 'experience', look: look('indigo'), wave: 'digital',
-    heading: current ? `Right now: ${current.data.company}.` : 'Where I have worked.',
-    stat: jobs.length, unit: jobs.length === 1 ? 'internship' : 'internships',
-    text: current ? current.data.summary : '',
-    cards: jobs.slice(0, 4).map((j) => ({ key: j.id, label: j.data.company, cover: j.data.logo, logo: j.data.logoUrl, alt: `${j.data.company} logo` })),
+    key: 'experience', look: currentLook ?? look('indigo'), wave: 'digital',
+    heading: `Right now: ${current.data.company}.`,
+    text: current.data.role,
+    cards: jobs.map((j) => {
+      const l = entries.find((e) => e.kind === 'experience' && e.id === j.id)?.look;
+      return { key: j.id, href: `/experience/${j.id}/`, title: j.data.company, meta: `${year(j.data.start)} · ${j.data.role.split(/[(,]/)[0].trim()}`, logo: j.data.logo, logoBg: l?.logoBg };
+    }),
   },
-  teams.length > 0 && {
+  !!lead && {
     key: 'teams', look: look('moss'), wave: 'analog',
     heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
-    stat: boards, unit: boards === 1 ? 'board and system' : 'boards and systems',
     text: lead.data.summary,
-    note: teams.length > 1 ? `Across ${teams.length} design teams: ${teams.map((t) => t.data.name).join(', ')}.` : undefined,
-    cards: [lead, ...teams.filter((t) => t !== lead)].slice(0, 4).reverse().map((t) => ({ key: t.id, label: t.data.name, cover: t.data.cover, alt: t.data.coverAlt })),
+    cards: lead.data.contributions.map((c) => ({ key: c.name, href: `/teams/${lead.id}/`, title: c.name, meta: c.domain ? `${lead.data.name} · ${c.domain}` : lead.data.name, cover: c.image, alt: c.imageAlt })),
   },
   academic.length > 0 && {
     key: 'academic', look: look('clay'), wave: 'mixed',
     heading: 'Built for class, taken further.',
-    stat: academic.length, unit: academic.length === 1 ? 'course project' : 'course projects',
-    text: academic.slice(0, 3).map((p) => p.data.title).join(', ') + (academic.length > 3 ? ', and more.' : '.'),
-    note: `Most used: ${topTools(academic.map((p) => p.data.tools)).join(', ')}.`,
+    text: 'Course projects that outgrew the assignment.',
     cards: projCards(academic),
   },
   personal.length > 0 && {
     key: 'personal', look: look('ochre'), wave: 'digital',
     heading: 'On my own time.',
-    stat: personal.length, unit: personal.length === 1 ? 'side project' : 'side projects',
-    text: personal.slice(0, 3).map((p) => p.data.title).join(', ') + '.',
-    note: bench > 0 ? `${bench} still on the bench.` : undefined,
+    text: 'Things I build because I want them to exist.',
     cards: projCards(personal),
   },
   outside.length > 0 && {
     key: 'outside', look: look('graphite'), wave: 'swing',
-    heading: 'Off the clock: jazz and dragon boat.',
-    stat: outside.length, unit: 'things I do for fun',
-    text: outside.map((o) => o.data.title).join(', ') + '. The signal keeps going, it just changes instrument.',
-    cards: outside.slice(0, 4).map((o, k) => ({ key: o.id, label: o.data.where ?? o.data.title, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })).reverse(),
+    heading: 'After hours: music and dragon boat.',
+    text: 'Alto sax, flute and guitar, a seat in the boat, and a camera most of the time.',
     // Hobbies without photos yet show as colour tiles, not circuit boards.
+    cards: outside.map((o, k) => ({ key: o.id, href: `/outside/#${o.id}`, title: o.data.title, meta: o.data.where, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })),
   },
 ];
 const chapters = all.filter(Boolean) as Chapter[];
 const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
-const tilt = [-6, 4, -2, 7];
 ---
 <Base current="home">
   <section class="intro band">
     <Background wave="mixed" lines={3} opacity={0.4} />
     <div class="wrap in">
       <h1 class="display name" data-split>Justin Lo</h1>
-      <p class="lede" data-rise>Electrical and computer engineer at the University of Toronto. I design FPGA logic and circuit boards, then go play jazz or paddle a dragon boat. Here's the story so far, in {chapters.length} parts.</p>
+      <p class="lede" data-rise>ECE @ UofT <span aria-hidden="true">|</span><span class="sr"> · </span> Systems RTL @ Altera</p>
       <p class="cue" data-rise><span aria-hidden="true">↓</span> Scroll</p>
     </div>
   </section>
@@ -99,19 +83,10 @@ const tilt = [-6, 4, -2, 7];
         <div class="wrap spread">
           <div class="copy">
             <h2 class="display h" data-split>{c.heading}</h2>
-            <p class="stat" data-rise><span class="num display" data-count={c.stat}>{c.stat}</span> <span class="unit">{c.unit}</span></p>
             <p class="text" data-rise>{c.text}</p>
-            {c.note && <p class="note mono" data-rise>{c.note}</p>}
             <a class="go" href={s.href} data-rise>Open {s.label} →</a>
           </div>
-          <div class="pile" data-pile aria-hidden="true">
-            {c.cards.map((card, k) => (
-              <figure class="card" style={`--r:${tilt[k % 4]}deg; --i:${k}`}>
-                {card.cover ? <Image src={card.cover} alt="" width={700} /> : card.tile ? <div class="tile display" style={`background:${card.tile.bg};color:${card.tile.ink}`}>{outside.find((o) => o.id === card.key)?.data.title}</div> : card.logo ? <div class="logo"><img src={card.logo} alt="" loading="lazy" /></div> : <StandIn seed={card.key} ratio="4 / 5" tone={c.look.accent} label="" />}
-                <figcaption class="mono">{card.label}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <Deck cards={c.cards} tone={c.look.accent} label={`${s.label}: shuffle through`} />
         </div>
       </section>
     );
@@ -120,7 +95,6 @@ const tilt = [-6, 4, -2, 7];
   <section class="outro band">
     <div class="wrap">
       <h2 class="display end" data-split>That's the summary.</h2>
-      <p class="lede">Every chapter has its own tab with the full story, photos and demos.</p>
       <ul class="tabs">
         {SECTIONS.map((s, i) => <li data-rise><a href={s.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}<span aria-hidden="true">→</span></a></li>)}
       </ul>
@@ -129,38 +103,25 @@ const tilt = [-6, 4, -2, 7];
 </Base>
 
 <style>
-  .intro { position: relative; overflow: hidden; min-height: 92svh; display: grid; align-items: end; padding-block: clamp(80px, 12vw, 180px) clamp(40px, 6vw, 80px); }
+  .intro { position: relative; overflow: hidden; min-height: 78svh; display: grid; align-items: end; padding-block: clamp(80px, 12vw, 180px) clamp(40px, 6vw, 80px); }
   .intro :global(canvas) { color: var(--clay); }
-  .in { position: relative; z-index: 1; }
-  .name { font-size: clamp(64px, 17vw, 260px); line-height: 0.86; letter-spacing: -0.02em; }
-  .lede { max-width: 40ch; font-size: clamp(19px, 1.8vw, 25px); line-height: 1.4; margin: clamp(24px, 3vw, 40px) 0 0; }
+  .in { position: relative; z-index: 1; width: 100%; }
+  .name { font-size: clamp(40px, 10.4vw, 176px); line-height: 0.9; letter-spacing: -0.02em; white-space: nowrap; }
+  .lede { font-size: clamp(18px, 2vw, 28px); line-height: 1.3; font-weight: 500; margin: clamp(18px, 2.4vw, 32px) 0 0; display: flex; flex-wrap: wrap; gap: 0 0.6em; }
+  .lede span[aria-hidden] { opacity: 0.45; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cue { margin: clamp(32px, 5vw, 64px) 0 0; font-weight: 500; display: inline-flex; gap: 10px; }
   .cue span { animation: bob 1.8s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(5px); } }
 
   .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
   .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
-  .flip .pile { order: -1; }
+  .flip :global(.deck) { order: -1; }
   .h { font-size: clamp(32px, 5.2vw, 84px); max-width: 14ch; }
-  .stat { margin: clamp(22px, 3vw, 40px) 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
-  .num { font-size: clamp(88px, 13vw, 200px); line-height: 0.85; color: var(--look, currentColor); font-variant-numeric: tabular-nums; }
-  .unit { font-size: clamp(19px, 1.8vw, 25px); font-weight: 500; }
   .text { max-width: 44ch; margin: 18px 0 0; opacity: 0.9; }
-  .note { margin: 12px 0 0; opacity: 0.75; }
   .go { display: inline-flex; margin-top: 28px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
   .go:hover, .go:focus-visible { background: var(--fg); color: var(--bg); }
 
-  .pile { position: relative; aspect-ratio: 1 / 1; max-width: 560px; width: 100%; justify-self: center; }
-  .card { position: absolute; margin: 0; width: 58%; padding: 10px 10px 12px; background: #f4f0e8; color: #1d1b18; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45); transform: rotate(var(--r)); }
-  .card:nth-child(1) { left: 2%; top: 4%; }
-  .card:nth-child(2) { right: 2%; top: 10%; }
-  .card:nth-child(3) { left: 14%; bottom: 0; }
-  .card:nth-child(4) { right: 8%; bottom: 6%; }
-  .card :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
-  .card .tile { aspect-ratio: 4 / 5; display: flex; align-items: flex-end; padding: 8%; font-size: clamp(18px, 2.2vw, 30px); line-height: 0.95; overflow-wrap: anywhere; }
-  .card .logo { aspect-ratio: 4 / 5; display: grid; place-items: center; background: #fbf8f2; }
-  .card .logo img { width: 70%; height: auto; }
-  .card figcaption { margin-top: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .outro { padding-block: clamp(72px, 10vw, 150px); }
   .end { font-size: clamp(36px, 7vw, 110px); }
@@ -170,10 +131,10 @@ const tilt = [-6, 4, -2, 7];
   .tabs .mono { font-size: 13px; opacity: 0.7; }
 
   @media (max-width: 860px) {
+    .intro { min-height: 58svh; }
     .chapter { min-height: 0; }
     .spread { grid-template-columns: 1fr; }
-    .flip .pile { order: 0; }
-    .pile { max-width: 420px; }
+    .flip :global(.deck) { order: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .cue span { animation: none; } }
 </style>

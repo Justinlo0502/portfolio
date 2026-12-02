@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
-import { getProjects, getLookEntries, categoryOf } from '../../lib';
+import { getProjects, getLookEntries, getJournal, categoryOf } from '../../lib';
 import { lookStyle } from '../../looks';
 
 export async function getStaticPaths() {
@@ -18,6 +18,8 @@ const { Content } = await render(project);
 const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'project' && e.id === project.id)!;
 const next = entries[(me.index + 1) % entries.length];
+// Build log: Journal posts that name this project (`project: <slug>`), oldest first.
+const log = (await getJournal()).filter((j) => j.data.project?.id === project.id).reverse();
 const statusLabel: Record<string, string> = { 'in-progress': 'In progress', placeholder: 'Coming soon' };
 const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 ---
@@ -51,6 +53,28 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     </div>
   </div>
 
+  {log.length > 0 && (
+    <section class="band log">
+      <div class="wrap">
+        <h2 class="display lh">Build log</h2>
+        <ol class="entries">
+          {log.map((j) => (
+            <li data-reveal>
+              <a href={`/journal/${j.id}/`}>
+                <p class="mono muted">{j.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</p>
+                <div>
+                  <h3>{j.data.title}</h3>
+                  {j.data.summary && <p>{j.data.summary}</p>}
+                </div>
+                {j.data.photos[0] && <Image src={j.data.photos[0].src} alt={j.data.photos[0].alt ?? ''} width={480} class="thumb" />}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
   {data.gallery.length > 0 && (
     <section class="band gallery">
       <div class="wrap g">
@@ -82,6 +106,13 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
   .side .lbl { color: var(--muted); margin-top: 18px; }
   .side .lbl:first-child { margin-top: 0; }
   .vid { margin-bottom: 36px; }
+  .log { padding-bottom: clamp(40px, 6vw, 96px); }
+  .lh { font-size: clamp(28px, 4vw, 56px); border-bottom: 3px solid currentColor; padding-bottom: 10px; }
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entries a { display: grid; grid-template-columns: 130px minmax(0, 1fr) 160px; gap: 24px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .entries h3 { margin: 0 0 6px; font-size: 20px; }
+  .entries p { margin: 0; }
+  .entries :global(.thumb) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .g figure { margin: 0; }
@@ -94,5 +125,6 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     .grid { grid-template-columns: 1fr; }
     .side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 20px; }
     .g { grid-template-columns: 1fr; }
+    .entries a { grid-template-columns: 1fr; gap: 8px; }
   }
 </style>
