@@ -19,13 +19,15 @@ interface Props {
   cover?: any;
   coverAlt?: string;
   flag?: string;
+  back?: { href: string; label: string };
+  logoUrl?: string;
 }
-const { look, transitionName, meta, title, deck, summary, domain, credits, cover, coverAlt, flag } = Astro.props;
+const { look, transitionName, meta, title, deck, summary, domain, credits, cover, coverAlt, flag, back = { href: '/', label: 'Home' }, logoUrl } = Astro.props;
 ---
 <section class="fh band" style={lookStyle(look)}>
   <Background wave={waveFor(domain)} lines={4} opacity={0.5} />
   <div class="wrap top">
-    <a class="back" href="/#work"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>All work</a>
+    <a class="back" href={back.href}><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>{back.label}</a>
     <h1 class="display t" data-split transition:name={transitionName}>{title}</h1>
     <p class="mono metas">{meta.map((m) => <span>{m}</span>)}{flag && <span class="flag">{flag}</span>}</p>
     <div class="row">
@@ -43,7 +45,9 @@ const { look, transitionName, meta, title, deck, summary, domain, credits, cover
   <div class="wrap">
     {cover
       ? <Image src={cover} alt={coverAlt ?? ''} width={2000} class="cov" />
-      : <StandIn seed={title} ratio="21 / 9" tone={look.bg} label="Cover photo coming soon" />}
+      : logoUrl
+        ? <div class="logo"><img src={logoUrl} alt={`${title} logo`} /></div>
+        : <StandIn seed={title} ratio="21 / 9" tone={look.bg} label="Cover photo coming soon" />}
   </div>
 </div>
 <style>
@@ -62,6 +66,8 @@ const { look, transitionName, meta, title, deck, summary, domain, credits, cover
   .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
   .hero :global(.cov) { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
   .hero :global(.standin) { background: var(--paper); }
+  .logo { aspect-ratio: 21 / 9; background: #f4f0e8; display: grid; place-items: center; }
+  .logo img { width: min(46%, 420px); height: auto; }
   @media (max-width: 760px) {
     .row { grid-template-columns: 1fr; }
     .hero :global(.cov), .hero :global(.standin) { aspect-ratio: 4 / 3 !important; }

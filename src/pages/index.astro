@@ -1,217 +1,179 @@
 ---
+// Home: a Wrapped-style scroll through each section of the site. One chapter
+// per tab, each in its own look colour with its own signal, a big stat, and a
+// pile of photos from that section.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
 import StandIn from '../components/StandIn.astro';
-import { getProjects, getTeams, getExperience, getJournal, getLookEntries, formatRange } from '../lib';
-import { lookStyle, waveFor } from '../looks';
+import { getProjects, getTeams, getExperience, getOutside, categoryOf, topTools, SECTIONS, type SectionKey } from '../lib';
+import { LOOKS, lookFor, lookStyle } from '../looks';
 
 const projects = await getProjects();
 const teams = await getTeams();
-const experience = await getExperience();
-const journal = (await getJournal()).slice(0, 8);
-const entries = await getLookEntries();
+const jobs = await getExperience();
+const outside = await getOutside();
+const academic = projects.filter((p) => categoryOf(p) === 'academic');
+const personal = projects.filter((p) => categoryOf(p) === 'personal');
+const look = (name: string) => LOOKS.find((l) => l.name === name)!;
 
-// Details for each look, from its project or team.
-const looks = entries.map((e) => {
-  if (e.kind === 'project') {
-    const p = projects.find((x) => x.id === e.id)!.data;
-    return { ...e, deck: p.deck, summary: p.summary, year: String(p.date.getUTCFullYear()), status: p.status, credits: p.specs.slice(0, 5), cover: p.cover, coverAlt: p.coverAlt, cta: 'Read the feature' };
-  }
-  const t = teams.find((x) => x.id === e.id)!.data;
-  return { ...e, deck: t.fullName, summary: t.summary, year: formatRange(t.start, t.end), status: 'complete', credits: t.contributions.slice(0, 5).map((c) => ({ label: 'Board', value: c.name })), cover: t.cover, coverAlt: t.coverAlt, cta: 'See the boards' };
-});
+type Card = { key: string; label: string; cover?: any; alt?: string; logo?: string; tile?: ReturnType<typeof lookFor> };
+type Chapter = {
+  key: SectionKey;
+  look: ReturnType<typeof look>;
+  wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke';
+  heading: string;
+  stat: number;
+  unit: string;
+  text: string;
+  note?: string;
+  cards: Card[];
+};
 
-const statusLabel: Record<string, string> = { 'in-progress': 'In progress', placeholder: 'Coming soon' };
-const pad = (n: number) => String(n).padStart(2, '0');
-const frames = Array.from({ length: 8 }, (_, i) => journal[i]);
+const current = jobs.find((j) => !j.data.end || j.data.end > new Date()) ?? jobs[0];
+const lead = teams.find((t) => /head|lead|director|captain/i.test(t.data.role)) ?? teams[0];
+const boards = teams.reduce((n, t) => n + t.data.contributions.length, 0);
+const bench = personal.filter((p) => p.data.status !== 'complete').length;
+const projCards = (list: typeof projects): Card[] => list.slice(0, 4).map((p) => ({ key: p.id, label: p.data.title, cover: p.data.cover, alt: p.data.coverAlt }));
+
+const all: (Chapter | false)[] = [
+  jobs.length > 0 && {
+    key: 'experience', look: look('indigo'), wave: 'digital',
+    heading: current ? `Right now: ${current.data.company}.` : 'Where I have worked.',
+    stat: jobs.length, unit: jobs.length === 1 ? 'internship' : 'internships',
+    text: current ? current.data.summary : '',
+    cards: jobs.slice(0, 4).map((j) => ({ key: j.id, label: j.data.company, cover: j.data.logo, logo: j.data.logoUrl, alt: `${j.data.company} logo` })),
+  },
+  teams.length > 0 && {
+    key: 'teams', look: look('moss'), wave: 'analog',
+    heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
+    stat: boards, unit: boards === 1 ? 'board and system' : 'boards and systems',
+    text: lead.data.summary,
+    note: teams.length > 1 ? `Across ${teams.length} design teams: ${teams.map((t) => t.data.name).join(', ')}.` : undefined,
+    cards: [lead, ...teams.filter((t) => t !== lead)].slice(0, 4).reverse().map((t) => ({ key: t.id, label: t.data.name, cover: t.data.cover, alt: t.data.coverAlt })),
+  },
+  academic.length > 0 && {
+    key: 'academic', look: look('clay'), wave: 'mixed',
+    heading: 'Built for class, taken further.',
+    stat: academic.length, unit: academic.length === 1 ? 'course project' : 'course projects',
+    text: academic.slice(0, 3).map((p) => p.data.title).join(', ') + (academic.length > 3 ? ', and more.' : '.'),
+    note: `Most used: ${topTools(academic.map((p) => p.data.tools)).join(', ')}.`,
+    cards: projCards(academic),
+  },
+  personal.length > 0 && {
+    key: 'personal', look: look('ochre'), wave: 'digital',
+    heading: 'On my own time.',
+    stat: personal.length, unit: personal.length === 1 ? 'side project' : 'side projects',
+    text: personal.slice(0, 3).map((p) => p.data.title).join(', ') + '.',
+    note: bench > 0 ? `${bench} still on the bench.` : undefined,
+    cards: projCards(personal),
+  },
+  outside.length > 0 && {
+    key: 'outside', look: look('graphite'), wave: 'swing',
+    heading: 'Off the clock: jazz and dragon boat.',
+    stat: outside.length, unit: 'things I do for fun',
+    text: outside.map((o) => o.data.title).join(', ') + '. The signal keeps going, it just changes instrument.',
+    cards: outside.slice(0, 4).map((o, k) => ({ key: o.id, label: o.data.where ?? o.data.title, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })).reverse(),
+    // Hobbies without photos yet show as colour tiles, not circuit boards.
+  },
+];
+const chapters = all.filter(Boolean) as Chapter[];
+const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
+const tilt = [-6, 4, -2, 7];
 ---
-<Base mastBg="#2433ff" mastFg="#f3f2ee" current="work">
-  <section class="cover band">
-    <Background id="cover-signal" wave="analog" lines={4} opacity={0.75} />
-    <div class="wrap inner">
-      <h1 class="display headline" data-split>Hardware, software &amp; the wire between.</h1>
-      <div class="foot-row">
-        <p class="bio">Justin Lo designs circuit boards, writes Verilog and firmware, and builds the software on top. This is the record, one look at a time.</p>
-        <p class="mono readout" aria-live="polite">CH1 <b id="probe">analog</b> · 50 mV/div<br />Move the cursor to probe</p>
-      </div>
+<Base current="home">
+  <section class="intro band">
+    <Background wave="mixed" lines={3} opacity={0.4} />
+    <div class="wrap in">
+      <h1 class="display name" data-split>Justin Lo</h1>
+      <p class="lede" data-rise>Electrical and computer engineer at the University of Toronto. I design FPGA logic and circuit boards, then go play jazz or paddle a dragon boat. Here's the story so far, in {chapters.length} parts.</p>
+      <p class="cue" data-rise><span aria-hidden="true">↓</span> Scroll</p>
     </div>
   </section>
 
-  <section class="index band" id="work">
-    <div class="wrap">
-      <div class="index-head">
-        <h2 class="display">Contents</h2>
-        <p class="mono">{looks.length} looks. Hovering one changes the signal above.</p>
-      </div>
-      <ol class="toc">
-        {looks.map((e) => (
-          <li>
-            <a href={`#look-${e.index + 1}`} data-wave-hover="#cover-signal" data-wave={waveFor(e.domain)} style={`--sw:${e.look.bg}`}>
-              <span class="mono num">{pad(e.index + 1)}</span>
-              <span class="t">{e.title}</span>
-              <span class="mono meta">{e.year} · {e.domain}</span>
-              <span class="swatch" aria-hidden="true"></span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  {looks.map((e) => (
-    <section class={`look band ${e.index % 2 ? 'flip' : ''}`} id={`look-${e.index + 1}`} style={lookStyle(e.look)}>
-      <Background wave={waveFor(e.domain)} lines={3} opacity={0.4} />
-      <div class="wrap spread">
-        <a class="photo" href={e.href} aria-label={e.title}>
-          <div class="ph" data-parallax>
-            {e.cover
-              ? <Image src={e.cover} alt={e.coverAlt ?? ''} width={1400} class="img" />
-              : <StandIn seed={e.title} ratio="4 / 5" tone={e.look.ink} label="Photo coming soon" />}
+  {chapters.map((c, i) => {
+    const s = sectionOf(c.key);
+    return (
+      <section class:list={['chapter band', { flip: i % 2 === 1 }]} data-chapter style={lookStyle(c.look)}>
+        <Background wave={c.wave} lines={3} opacity={0.42} />
+        <div class="wrap spread">
+          <div class="copy">
+            <h2 class="display h" data-split>{c.heading}</h2>
+            <p class="stat" data-rise><span class="num display" data-count={c.stat}>{c.stat}</span> <span class="unit">{c.unit}</span></p>
+            <p class="text" data-rise>{c.text}</p>
+            {c.note && <p class="note mono" data-rise>{c.note}</p>}
+            <a class="go" href={s.href} data-rise>Open {s.label} →</a>
           </div>
-        </a>
-        <div class="copy">
-          <h2 class="display title" data-split transition:name={`title-${e.kind}-${e.id}`}>{e.title}</h2>
-          <p class="mono meta-row">
-            <span>Look {pad(e.index + 1)}</span><span>{e.year}</span><span>{e.domain}</span>
-            {statusLabel[e.status] && <span class="flag">{statusLabel[e.status]}</span>}
-          </p>
-          {e.deck && <p class="deck">{e.deck}</p>}
-          <p class="sum">{e.summary}</p>
-          {e.credits.length > 0 && (
-            <dl class="credits" data-credits>
-              {e.credits.map((c) => (<><dt>{c.label}</dt><dd>{c.value}</dd></>))}
-            </dl>
-          )}
-          <a class="cta" href={e.href}><span>{e.cta}</span><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <div class="pile" data-pile aria-hidden="true">
+            {c.cards.map((card, k) => (
+              <figure class="card" style={`--r:${tilt[k % 4]}deg; --i:${k}`}>
+                {card.cover ? <Image src={card.cover} alt="" width={700} /> : card.tile ? <div class="tile display" style={`background:${card.tile.bg};color:${card.tile.ink}`}>{outside.find((o) => o.id === card.key)?.data.title}</div> : card.logo ? <div class="logo"><img src={card.logo} alt="" loading="lazy" /></div> : <StandIn seed={card.key} ratio="4 / 5" tone={c.look.accent} label="" />}
+                <figcaption class="mono">{card.label}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
-  ))}
+      </section>
+    );
+  })}
 
-  <section class="sheet band">
+  <section class="outro band">
     <div class="wrap">
-      <div class="index-head">
-        <h2 class="display">Journal</h2>
-        <a href="/journal/">Open the contact sheet</a>
-      </div>
-      <div class="strip" data-develop>
-        <p class="edge mono" aria-hidden="true"><span>JL 400</span><span>▸ 12A</span><span>JL 400</span><span>▸ 13</span><span>JL 400</span></p>
-        <div class="frames">
-          {frames.map((p, i) => (
-            p ? (
-              <a class="frame" href={`/journal/${p.id}/`} aria-label={p.data.title}>
-                {p.data.photos[0] ? <Image src={p.data.photos[0].src} alt={p.data.photos[0].alt} width={500} /> : <StandIn seed={p.id} ratio="3 / 2" tone="#bdbdb6" label="" />}
-                <span class="mono n">{i + 1}</span>
-              </a>
-            ) : (
-              <div class="frame blank"><span class="mono n">{i + 1}</span><span class="mono unshot">Not yet shot</span></div>
-            )
-          ))}
-        </div>
-        <p class="edge mono" aria-hidden="true"><span>1</span><span>1A</span><span>2</span><span>2A</span><span>3</span><span>3A</span><span>4</span><span>4A</span></p>
-      </div>
-      <p class="sheet-note">Weekend builds, half-finished experiments, the bench as it really looks.</p>
+      <h2 class="display end" data-split>That's the summary.</h2>
+      <p class="lede">Every chapter has its own tab with the full story, photos and demos.</p>
+      <ul class="tabs">
+        {SECTIONS.map((s, i) => <li data-rise><a href={s.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}<span aria-hidden="true">→</span></a></li>)}
+      </ul>
     </div>
   </section>
-
-  {experience.length > 0 && (
-    <section class="exp band">
-      <div class="wrap">
-        <div class="index-head"><h2 class="display">Experience</h2></div>
-        <ul>
-          {experience.map((x) => (
-            <li>
-              <span class="co">{x.data.company}</span>
-              <span>{x.data.role}{x.data.team && <>, {x.data.team}</>}<br /><span class="muted">{x.data.summary}</span></span>
-              <span class="mono muted">{formatRange(x.data.start, x.data.end)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
 </Base>
 
-<script>
-  // Mirror the cover signal's mode in the readout.
-  document.addEventListener('astro:page-load', () => {
-    const c = document.getElementById('cover-signal');
-    const out = document.getElementById('probe');
-    if (c && out) new MutationObserver(() => { out.textContent = c.dataset.wave ?? 'analog'; }).observe(c, { attributes: true, attributeFilter: ['data-wave'] });
-  });
-</script>
-
 <style>
-  .cover { position: relative; background: var(--cobalt); color: #f3f2ee; min-height: calc(100svh - 64px); display: grid; align-content: end; padding-block: 48px clamp(28px, 4vw, 56px); overflow: hidden; }
-  .inner { position: relative; z-index: 1; width: 100%; }
-  .headline { font-size: clamp(40px, 8.2vw, 128px); max-width: 13ch; }
-  .foot-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: clamp(28px, 4vw, 56px); padding-top: 20px; border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
-  .bio { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; margin: 0; max-width: 40ch; }
-  .readout { text-align: right; margin: 0; opacity: 0.9; }
-  .readout b { color: var(--lime); font-weight: 600; }
+  .intro { position: relative; overflow: hidden; min-height: 92svh; display: grid; align-items: end; padding-block: clamp(80px, 12vw, 180px) clamp(40px, 6vw, 80px); }
+  .intro :global(canvas) { color: var(--clay); }
+  .in { position: relative; z-index: 1; }
+  .name { font-size: clamp(64px, 17vw, 260px); line-height: 0.86; letter-spacing: -0.02em; }
+  .lede { max-width: 40ch; font-size: clamp(19px, 1.8vw, 25px); line-height: 1.4; margin: clamp(24px, 3vw, 40px) 0 0; }
+  .cue { margin: clamp(32px, 5vw, 64px) 0 0; font-weight: 500; display: inline-flex; gap: 10px; }
+  .cue span { animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
 
-  .index { padding-block: clamp(64px, 8vw, 128px); }
-  .index-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid currentColor; padding-bottom: 14px; }
-  .index-head h2 { font-size: clamp(34px, 5.4vw, 80px); }
-  .index-head p { margin: 0; color: var(--muted); }
-  .index-head a { font-weight: 500; }
-  .toc { list-style: none; padding: 0; margin: 0; }
-  .toc a { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 24px; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule); text-decoration: none; isolation: isolate; }
-  .toc a::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--gutter)); background: var(--sw); transform: scaleY(0); transform-origin: bottom; transition: transform 0.45s cubic-bezier(.16, 1, .3, 1); z-index: -1; }
-  .toc a:hover::before, .toc a:focus-visible::before { transform: scaleY(1); }
-  .toc a:hover, .toc a:focus-visible { color: #fff; mix-blend-mode: normal; }
-  .toc .t { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(20px, 3vw, 42px); line-height: 1; letter-spacing: -0.02em; }
-  .toc .swatch { width: 24px; height: 24px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent); }
+  .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
+  .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
+  .flip .pile { order: -1; }
+  .h { font-size: clamp(32px, 5.2vw, 84px); max-width: 14ch; }
+  .stat { margin: clamp(22px, 3vw, 40px) 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+  .num { font-size: clamp(88px, 13vw, 200px); line-height: 0.85; color: var(--look, currentColor); font-variant-numeric: tabular-nums; }
+  .unit { font-size: clamp(19px, 1.8vw, 25px); font-weight: 500; }
+  .text { max-width: 44ch; margin: 18px 0 0; opacity: 0.9; }
+  .note { margin: 12px 0 0; opacity: 0.75; }
+  .go { display: inline-flex; margin-top: 28px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s; }
+  .go:hover, .go:focus-visible { background: var(--fg); color: var(--bg); }
 
-  .look { position: relative; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(64px, 8vw, 128px); overflow: hidden; }
-  .spread { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
-  .flip .photo { order: 2; }
-  .photo { display: block; overflow: hidden; }
-  .ph { transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
-  .photo:hover .ph { transform: scale(1.03); }
-  .photo :global(.img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .title { font-size: clamp(32px, 5.2vw, 84px); overflow-wrap: anywhere; }
-  .meta-row { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 20px 0 0; opacity: 0.85; text-transform: capitalize; }
-  .flag { background: var(--fg); color: var(--bg); padding: 0 7px; opacity: 1; }
-  .deck { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.3; margin: 22px 0 0; max-width: 32ch; font-weight: 500; }
-  .sum { margin: 14px 0 26px; max-width: 46ch; opacity: 0.85; }
-  .look .credits { border-top: 1px solid currentColor; padding-top: 14px; max-width: 480px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; }
-  .cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; padding: 15px 22px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, gap 0.35s cubic-bezier(.16, 1, .3, 1); }
-  .cta svg { width: 26px; height: 13px; }
-  .cta:hover { background: var(--fg); color: var(--bg); gap: 22px; }
+  .pile { position: relative; aspect-ratio: 1 / 1; max-width: 560px; width: 100%; justify-self: center; }
+  .card { position: absolute; margin: 0; width: 58%; padding: 10px 10px 12px; background: #f4f0e8; color: #1d1b18; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45); transform: rotate(var(--r)); }
+  .card:nth-child(1) { left: 2%; top: 4%; }
+  .card:nth-child(2) { right: 2%; top: 10%; }
+  .card:nth-child(3) { left: 14%; bottom: 0; }
+  .card:nth-child(4) { right: 8%; bottom: 6%; }
+  .card :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .card .tile { aspect-ratio: 4 / 5; display: flex; align-items: flex-end; padding: 8%; font-size: clamp(18px, 2.2vw, 30px); line-height: 0.95; overflow-wrap: anywhere; }
+  .card .logo { aspect-ratio: 4 / 5; display: grid; place-items: center; background: #fbf8f2; }
+  .card .logo img { width: 70%; height: auto; }
+  .card figcaption { margin-top: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .sheet { padding-block: clamp(64px, 8vw, 128px); }
-  .strip { background: var(--film); color: #ff8a3c; margin-top: 32px; padding: 6px 14px; border-radius: 3px; overflow: hidden; }
-  .edge { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 11px; opacity: 0.9; }
-  .frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .frame { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #262626; transition: transform 0.35s cubic-bezier(.16, 1, .3, 1); }
-  a.frame:hover { transform: scale(1.04); z-index: 2; }
-  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .frame .n { position: absolute; right: 6px; top: 4px; font-size: 11px; color: #ff8a3c; }
-  .blank { display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, #2e2d2a, #1a1a1a); }
-  .unshot { color: #85847e; font-size: 11px; }
-  .sheet-note { margin: 18px 0 0; color: var(--muted); }
-
-  .exp { padding-bottom: clamp(64px, 8vw, 128px); }
-  .exp ul { list-style: none; padding: 0; margin: 0; }
-  .exp li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
-  .co { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 34px); }
+  .outro { padding-block: clamp(72px, 10vw, 150px); }
+  .end { font-size: clamp(36px, 7vw, 110px); }
+  .tabs { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; border-top: 3px solid currentColor; }
+  .tabs a { display: grid; grid-template-columns: 52px 1fr auto; align-items: baseline; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: clamp(22px, 2.6vw, 36px); font-weight: 500; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .tabs a:hover, .tabs a:focus-visible { padding-left: 12px; }
+  .tabs .mono { font-size: 13px; opacity: 0.7; }
 
   @media (max-width: 860px) {
+    .chapter { min-height: 0; }
     .spread { grid-template-columns: 1fr; }
-    .flip .photo { order: 0; }
-    .photo { max-width: 520px; }
-    .toc a { grid-template-columns: 36px minmax(0, 1fr) 20px; gap: 14px; }
-    .toc .meta { display: none; }
-    .toc .swatch { width: 20px; height: 20px; }
-    .exp li { grid-template-columns: 1fr; gap: 4px; }
+    .flip .pile { order: 0; }
+    .pile { max-width: 420px; }
   }
-  @media (max-width: 600px) {
-    .foot-row { grid-template-columns: 1fr; }
-    .readout { text-align: left; }
-    .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .look { min-height: auto; }
-    .edge span:nth-child(n+4) { display: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .cue span { animation: none; } }
 </style>

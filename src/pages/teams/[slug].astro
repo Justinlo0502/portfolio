@@ -20,7 +20,7 @@ const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
 const next = entries[(me.index + 1) % entries.length];
 ---
-<Base title={`${data.name} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="work">
+<Base title={`${data.name} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="teams">
   <FeatureHeader
     look={me.look}
     transitionName={`title-team-${team.id}`}
@@ -32,6 +32,7 @@ const next = entries[(me.index + 1) % entries.length];
     credits={[{ label: 'Role', value: data.role }, ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
     cover={data.cover}
     coverAlt={data.coverAlt}
+    back={{ href: '/teams/', label: 'Design teams' }}
   />
 
   <div class="band body" style={`--look:${me.look.accent}`}>

@@ -71,6 +71,45 @@ export function initMotion() {
         scrollTrigger: { trigger: el, start: 'top 85%', once: true },
       });
     });
+    // Home chapters: elements rise in as the chapter arrives.
+    gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((el) => {
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+
+    // Big stats count up from zero, Wrapped-style.
+    gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+      const n = { v: 0 };
+      const to = Number(el.dataset.count) || 0;
+      el.textContent = '0';
+      gsap.to(n, {
+        v: to,
+        duration: 1.4,
+        ease: 'power2.out',
+        onUpdate: () => (el.textContent = String(Math.round(n.v))),
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      });
+    });
+
+    // Photo piles: prints are tossed onto the table one by one.
+    gsap.utils.toArray<HTMLElement>('[data-pile]').forEach((el) => {
+      gsap.from(el.children, {
+        y: 120,
+        x: (i) => (i % 2 ? 60 : -60),
+        rotation: (i) => (i % 2 ? 24 : -24),
+        opacity: 0,
+        duration: 1.1,
+        ease: 'expo.out',
+        stagger: 0.12,
+        scrollTrigger: { trigger: el, start: 'top 80%', once: true },
+      });
+    });
+
+    // On wide screens each chapter's photos drift as you scroll through it.
+    gsap.matchMedia().add('(min-width: 861px)', () => {
+      gsap.utils.toArray<HTMLElement>('[data-chapter] [data-pile]').forEach((el) => {
+        gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el.closest('[data-chapter]'), start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+    });
   });
 }
 

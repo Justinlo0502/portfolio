@@ -7,8 +7,16 @@
 // Trace colour = the canvas's CSS `color`. The cursor acts like a probe:
 // traces near it flatten and ring.
 
-type Wave = 'analog' | 'digital' | 'mixed';
-const TARGET: Record<Wave, number> = { analog: 0, mixed: 0.5, digital: 1 };
+type Wave = 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke';
+type W4 = [number, number, number, number]; // sine, square, swing, stroke
+const TARGET: Record<Wave, W4> = {
+  analog: [1, 0, 0, 0],
+  digital: [0, 1, 0, 0],
+  mixed: [0.5, 0.5, 0, 0],
+  swing: [0, 0, 1, 0],
+  stroke: [0, 0, 0, 1],
+};
+const target = (c: HTMLCanvasElement) => TARGET[(c.dataset.wave as Wave) ?? 'analog'] ?? TARGET.analog;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -18,15 +26,24 @@ uniform vec2 uRes;      // canvas size in CSS px
 uniform float uDpr;
 uniform float uTime;
 uniform vec2 uMouse;    // CSS px, top-left origin; x < -500 means no pointer
-uniform float uMix;     // 0 sine .. 1 square
+uniform vec4 uW;        // weights: sine, square, swing, stroke
 uniform float uLines;
 uniform vec3 uColor;
 
 float wave(float x, float k){
   float f = 0.0055 + k * 0.005;
-  float s = sin(x * f - uTime * (0.8 + k * 0.3));
+  float ph = x * f - uTime * (0.8 + k * 0.3);
+  float s = sin(ph);
   float sq = s / sqrt(s * s + 0.0035);          // smooth square
-  return mix(s, sq, uMix);
+  // Swing: two notes per beat, long then short (2:1, a triplet feel).
+  float u = ph / 6.2832;
+  float b = fract(u);
+  float sw = exp(-pow(b - 0.08, 2.0) / 0.004) + 0.75 * exp(-pow(b - 0.72, 2.0) / 0.003);
+  sw = (sw * (0.7 + 0.3 * sin(u * 1.7))) * 2.0 - 0.6;
+  // Stroke: a sharp hit once per stroke, ringing out like a wake behind the boat.
+  float q = fract(u * 0.5);
+  float st = exp(-q * 7.0) * sin(q * 60.0) * 1.6;
+  return uW.x * s + uW.y * sq + uW.z * sw + uW.w * st;
 }
 float trace(float x, float k, float y0, float amp){
   float near = 0.0;
@@ -65,7 +82,7 @@ function parseColor(c: string): [number, number, number] {
 function setup(canvas: HTMLCanvasElement): Field {
   const host = canvas.parentElement as HTMLElement;
   let W = 0, H = 0, dpr = 1, t = Math.random() * 20;
-  let mix = TARGET[(canvas.dataset.wave as Wave) ?? 'analog'] ?? 0;
+  const w: W4 = [...target(canvas)] as W4;
   let mx = -999, my = -999, tx = -999, ty = -999, visible = false, raf = 0;
   const lines = Math.min(5, Math.max(1, Number(canvas.dataset.lines ?? 3)));
 
@@ -86,11 +103,11 @@ function setup(canvas: HTMLCanvasElement): Field {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const u = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = u('uRes'), uDpr = u('uDpr'), uTime = u('uTime'), uMouse = u('uMouse'), uMix = u('uMix'), uLines = u('uLines'), uColor = u('uColor');
+    const uRes = u('uRes'), uDpr = u('uDpr'), uTime = u('uTime'), uMouse = u('uMouse'), uW = u('uW'), uLines = u('uLines'), uColor = u('uColor');
     draw = () => {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, W, H); gl.uniform1f(uDpr, dpr); gl.uniform1f(uTime, t);
-      gl.uniform2f(uMouse, mx, my); gl.uniform1f(uMix, mix); gl.uniform1f(uLines, lines);
+      gl.uniform2f(uMouse, mx, my); gl.uniform4f(uW, w[0], w[1], w[2], w[3]); gl.uniform1f(uLines, lines);
       gl.uniform3fv(uColor, parseColor(getComputedStyle(canvas).color));
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -105,9 +122,13 @@ function setup(canvas: HTMLCanvasElement): Field {
         const y0 = (H * (k + 1)) / (lines + 1), amp = Math.min(H * 0.07, 34) * (1 - k * 0.16);
         ctx.beginPath(); ctx.globalAlpha = k === 1 ? 1 : 0.55; ctx.lineWidth = k === 1 ? 1.8 : 1.2;
         for (let x = 0; x <= W; x += 3) {
-          const s = Math.sin(x * (0.0055 + k * 0.005) - t * (0.8 + k * 0.3)), sq = s / Math.sqrt(s * s + 0.0035);
+          const ph = x * (0.0055 + k * 0.005) - t * (0.8 + k * 0.3), s = Math.sin(ph), sq = s / Math.sqrt(s * s + 0.0035);
+          const u = ph / 6.2832, b = u - Math.floor(u), q = u * 0.5 - Math.floor(u * 0.5);
+          const sw = (Math.exp(-((b - 0.08) ** 2) / 0.004) + 0.75 * Math.exp(-((b - 0.72) ** 2) / 0.003)) * (0.7 + 0.3 * Math.sin(u * 1.7)) * 2 - 0.6;
+          const st = Math.exp(-q * 7) * Math.sin(q * 60) * 1.6;
+          const v = w[0] * s + w[1] * sq + w[2] * sw + w[3] * st;
           const near = Math.abs(y0 - my) < 120 ? Math.max(0, 1 - Math.abs(x - mx) / 130) : 0;
-          const y = y0 + (s + (sq - s) * mix) * amp * (1 - near * 0.7) + Math.sin(x * 0.32 + t * 18) * near * 11;
+          const y = y0 + v * amp * (1 - near * 0.7) + Math.sin(x * 0.32 + t * 18) * near * 11;
           x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.stroke();
@@ -135,8 +156,8 @@ function setup(canvas: HTMLCanvasElement): Field {
 
   const tick = () => {
     t += 0.016;
-    const target = TARGET[(canvas.dataset.wave as Wave) ?? 'analog'] ?? 0;
-    mix += (target - mix) * 0.06;
+    const tg = target(canvas);
+    for (let i = 0; i < 4; i++) w[i] += (tg[i] - w[i]) * 0.06;
     if (tx < -500) { mx = -999; my = -999; } else { mx += (tx - mx) * 0.18; my += (ty - my) * 0.18; }
     draw();
     raf = visible ? requestAnimationFrame(tick) : 0;

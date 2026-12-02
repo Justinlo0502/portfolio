@@ -1,0 +1,29 @@
+---
+// Opening band of a section page (Experience, Design teams, ...): paper
+// ground, big title, one line of intro, and a live trace in the section's
+// signal.
+import Background from './Background.astro';
+
+interface Props { title: string; intro: string; wave: string; count?: number; noun?: string }
+const { title, intro, wave, count, noun } = Astro.props;
+---
+<section class="sh band">
+  <Background wave={wave as any} lines={2} opacity={0.5} />
+  <div class="wrap in">
+    <h1 class="display t" data-split>{title}</h1>
+    <div class="row">
+      <p class="intro">{intro}</p>
+      {count !== undefined && <p class="mono n"><b>{count}</b> {noun}</p>}
+    </div>
+  </div>
+</section>
+<style>
+  .sh { position: relative; overflow: hidden; color: var(--ink); padding-block: clamp(56px, 9vw, 140px) clamp(36px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
+  .sh :global(canvas) { color: var(--clay, #b4573a); }
+  .in { position: relative; z-index: 1; }
+  .t { font-size: clamp(36px, 7.4vw, 116px); }
+  .row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: clamp(20px, 3vw, 36px); }
+  .intro { margin: 0; max-width: 52ch; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; }
+  .n { margin: 0; color: var(--muted); }
+  .n b { color: var(--ink); font-size: 20px; font-weight: 600; }
+</style>

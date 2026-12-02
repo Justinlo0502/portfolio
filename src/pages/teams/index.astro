@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHero from '../../components/SectionHero.astro';
+import Spread from '../../components/Spread.astro';
+import { getTeams, getLookEntries, formatRange } from '../../lib';
+import { waveFor } from '../../looks';
+
+const teams = await getTeams();
+const looks = await getLookEntries();
+const boards = teams.reduce((n, t) => n + t.data.contributions.length, 0);
+---
+<Base title="Design teams · Justin Lo" current="teams">
+  <SectionHero title="Design teams" intro="Student teams where I design boards and firmware: human-powered speed bikes, an underwater vehicle and an autonomous rover." wave="analog" count={boards} noun="boards and systems" />
+  {teams.map((t, i) => {
+    const l = looks.find((e) => e.kind === 'team' && e.id === t.id)!;
+    return (
+      <Spread
+        look={l.look}
+        href={`/teams/${t.id}/`}
+        title={t.data.name}
+        transitionName={`title-team-${t.id}`}
+        meta={[formatRange(t.data.start, t.data.end), t.data.domain]}
+        wave={waveFor(t.data.domain)}
+        flip={i % 2 === 1}
+        deck={t.data.role}
+        summary={t.data.summary}
+        credits={t.data.contributions.slice(0, 5).map((c) => ({ label: 'Built', value: c.name }))}
+        cover={t.data.cover}
+        coverAlt={t.data.coverAlt}
+        cta="See the work"
+      />
+    );
+  })}
+</Base>

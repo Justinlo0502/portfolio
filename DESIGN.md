@@ -14,7 +14,10 @@ still fits, then add it here.
 - **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
   like a probe: traces near it ring and flatten. The trace shape tells you the
   kind of work: smooth sine for hardware, square for software, in between for
-  both. This is the one signature motion. Don't add competing background effects.
+  both. Outside work the signal "changes instrument": `swing` (a 2:1 triplet
+  pulse) for jazz and `stroke` (a sharp catch that decays, once per stroke) for
+  dragon boat. This is the one signature motion. Don't add competing
+  background effects.
 - **Contact sheet.** The Journal is a roll of film: frames on a black strip with
   orange edge markings. Casual posts, photo first.
 
@@ -32,21 +35,35 @@ Space Grotesk, Satoshi or system fonts as a display voice.
 
 ## Colour
 
-Paper `#efeee9` and ink `#131316` are the neutral base. Colour comes in large
-flat fields that run to the screen edges, one per look (`src/looks.ts`):
+Muted, printed colour, not screen neon. References: two-colour jazz record
+sleeves (Blue Note, Impulse), Braun and Dieter Rams product colours, Teenage
+Engineering, Aesop and Kinfolk. Paper `#ebe6dc` and ink `#1d1b18` are the
+neutral base. Colour comes in large flat fields that run to the screen edges,
+one per look (`src/looks.ts`):
 
 | Look | Ground | Ink | Accent |
 |---|---|---|---|
-| cobalt | `#2433ff` | `#f3f2ee` | `#d6ff3d` |
-| vermilion | `#ff4f1a` | `#15110f` | `#15110f` |
-| board | `#0c5a45` | `#eef3e6` | `#d6ff3d` |
-| lime | `#d6ff3d` | `#121212` | `#2433ff` |
-| lilac | `#c9b8ff` | `#16161a` | `#ff4f1a` |
-| carbon | `#17171a` | `#f1f0ec` | `#ff4f1a` |
+| indigo | `#2c3a63` | `#f1ece2` | `#e0b25a` |
+| clay | `#b4573a` | `#f7f0e6` | `#1f1a16` |
+| moss | `#4f5f47` | `#eeede2` | `#e0b25a` |
+| ochre | `#d9a948` | `#1e1a13` | `#2c3a63` |
+| rose | `#d9b9a6` | `#221a17` | `#b4573a` |
+| graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
 
-The cover is cobalt. The footer is film black `#141414` with lime type. A
-project keeps the same colour on the home page and its own page. Secondary text
-on a colour field is the field's ink at reduced opacity, never grey.
+Sections own a look on the home page: Experience indigo, Design teams moss,
+Academic clay, Personal ochre, Outside of work graphite. The footer is film
+black `#1a1917` with ochre type. A project keeps the same colour everywhere.
+Secondary text on a colour field is the field's ink at reduced opacity, never
+grey. No fully saturated or fluorescent colours.
+
+## Sections
+
+Tabs: Experience, Design teams, Academic, Personal, Outside of work (the
+Journal hangs off Outside of work). The home page is a Wrapped-style scroll:
+an intro with Justin's name and one line about him, then one full-height
+chapter per section with a big counted-up stat, a line of story, a tossed pile
+of photos and a link to the tab, then a list of tabs. No slogans about
+"hardware and software".
 
 ## Layout
 
@@ -67,6 +84,7 @@ on a colour field is the field's ink at reduced opacity, never grey.
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
+- Home chapters: stats count up, photo piles are tossed in one print at a time.
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 

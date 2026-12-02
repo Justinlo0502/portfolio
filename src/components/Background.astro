@@ -1,7 +1,7 @@
 ---
 // A live "Signal" trace field that fills its parent (the parent needs
 // position: relative). Trace colour follows the parent's text colour.
-interface Props { id?: string; wave?: 'analog' | 'digital' | 'mixed'; lines?: number; opacity?: number }
+interface Props { id?: string; wave?: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; lines?: number; opacity?: number }
 const { id, wave = 'analog', lines = 3, opacity = 0.55 } = Astro.props;
 ---
 <canvas data-signal id={id} data-wave={wave} data-lines={lines} aria-hidden="true" style={`opacity:${opacity}`}></canvas>

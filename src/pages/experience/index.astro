@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHero from '../../components/SectionHero.astro';
+import Spread from '../../components/Spread.astro';
+import { getExperience, getLookEntries, formatRange } from '../../lib';
+import { waveFor } from '../../looks';
+
+const jobs = await getExperience();
+const looks = await getLookEntries();
+---
+<Base title="Experience · Justin Lo" current="experience">
+  <SectionHero title="Experience" intro="Where I've worked: FPGA design for data-centre hardware, and embedded systems for electric vehicles." wave="digital" count={jobs.length} noun={jobs.length === 1 ? 'role' : 'roles'} />
+  {jobs.map((j, i) => {
+    const l = looks.find((e) => e.kind === 'experience' && e.id === j.id)!;
+    return (
+      <Spread
+        look={l.look}
+        href={`/experience/${j.id}/`}
+        title={j.data.company}
+        transitionName={`title-experience-${j.id}`}
+        meta={[formatRange(j.data.start, j.data.end), j.data.location].filter(Boolean) as string[]}
+        wave={waveFor(j.data.domain)}
+        flip={i % 2 === 1}
+        deck={j.data.role}
+        summary={j.data.summary}
+        credits={[...(j.data.team ? [{ label: 'Team', value: j.data.team }] : []), ...(j.data.tools.length ? [{ label: 'Tools', value: j.data.tools.slice(0, 5).join(', ') }] : [])]}
+        cover={j.data.logo}
+        logoUrl={j.data.logoUrl}
+        cta="Read more"
+      />
+    );
+  })}
+</Base>
