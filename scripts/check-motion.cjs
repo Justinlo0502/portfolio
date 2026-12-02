@@ -1,5 +1,6 @@
 // Animation health check. Build, run `npx astro preview --port 4321`, then `node scripts/check-motion.cjs`.
 // Scrolls every page at phone, desktop and reduced-motion settings and reports anything left hidden, stuck counters, sideways scroll and console errors.
+// On After hours it also checks each hobby's themed scene: drawn (not blank), animating, and still under reduced motion.
 const {chromium}=require('playwright');
 const BASE='http://localhost:4321';
 const PAGES=['/','/experience/','/experience/altera/','/teams/','/teams/hpvdt/','/academic/','/personal/','/projects/fpga-synthesizer/','/outside/','/journal/'];
@@ -26,12 +27,25 @@ async function scrollThrough(p,step=350){const H=await p.evaluate(()=>document.d
     for(const url of PAGES){
       await p.goto(BASE+url); await p.waitForTimeout(700);
       await p.mouse.move(w*0.6,h*0.5);
-      const pre=await p.evaluate(()=>({lenis:document.documentElement.classList.contains('lenis'),canvases:[...document.querySelectorAll('canvas[data-signal]')].map(c=>c.dataset.renderer||'?')}));
+      const pre=await p.evaluate(()=>({lenis:document.documentElement.classList.contains('lenis'),canvases:[...document.querySelectorAll('canvas[data-signal]')].map(c=>c.dataset.renderer||'?'),scenes:document.querySelectorAll('canvas[data-scene]').length}));
       await scrollThrough(p);
       const bad=await p.evaluate(HIDDEN);
       const sx=await p.evaluate(()=>document.documentElement.scrollWidth);
-      report.push(`[${tag}] ${url} lenis=${pre.lenis} canvases=${pre.canvases.length} scrollW=${sx} ${bad.length?'STUCK: '+bad.join(' | '):'ok'}`);
+      report.push(`[${tag}] ${url} lenis=${pre.lenis} canvases=${pre.canvases.length} scenes=${pre.scenes} scrollW=${sx} ${bad.length?'STUCK: '+bad.join(' | '):'ok'}`);
     }
+    // After hours scenes: each canvas[data-scene] must have ink on it, and must animate unless motion is reduced.
+    await p.goto(BASE+'/outside/'); await p.waitForTimeout(600);
+    const sceneIds=await p.evaluate(()=>[...document.querySelectorAll('canvas[data-scene]')].map(c=>c.parentElement.id));
+    const sceneReport=[];
+    for(const id of sceneIds){
+      await p.evaluate(id=>document.getElementById(id).scrollIntoView(),id); await p.waitForTimeout(500);
+      const probe=()=>p.evaluate(id=>{const c=document.querySelector('#'+id+' canvas[data-scene]');const g=c.getContext('2d');const d=g.getImageData(0,0,c.width,c.height).data;let ink=0;for(let i=3;i<d.length;i+=4*97)if(d[i]>20)ink++;return{kind:c.dataset.scene,frames:+c.dataset.frames||0,ink}},id);
+      const a=await probe(); await p.waitForTimeout(700); const b2=await probe();
+      const moving=b2.frames>a.frames;
+      const ok=a.ink>0 && (rm?!moving:moving);
+      sceneReport.push(`${b2.kind}${ok?'':' BAD(ink='+a.ink+' frames '+a.frames+'→'+b2.frames+')'}`);
+    }
+    report.push(`[${tag}] /outside/ scenes: ${sceneReport.join(', ')||'NONE'}`);
     // Jump straight to the bottom (keyboard End / fast flick) and check the home page.
     await p.goto(BASE+'/'); await p.waitForTimeout(600); await p.keyboard.press('End'); await p.waitForTimeout(2500);
     report.push(`[${tag}] home after End key: ${(await p.evaluate(HIDDEN)).join(' | ')||'ok'}`);

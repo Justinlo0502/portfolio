@@ -154,7 +154,7 @@ const journal = defineCollection({
 
 // Outside of work -------------------------------------------------------------
 // Hobbies and the rest of life: src/content/outside/<slug>/index.mdx
-// Each one gets its own signal: jazz swings, dragon boat strokes.
+// Each one gets its own themed background scene instead of the signal.
 const outside = defineCollection({
   loader: glob({ pattern: '**/index.{md,mdx}', base: './src/content/outside' }),
   schema: ({ image }) =>
@@ -167,6 +167,8 @@ const outside = defineCollection({
       wave: z.enum(['analog', 'digital', 'mixed', 'swing', 'stroke']).default('analog'),
       // Little icons that ride along the signal: music notes, a dragon boat, weight plates...
       rider: z.enum(['note', 'boat', 'plate', 'camera', 'ball']).optional(),
+      // Themed background for this hobby's spread (src/scripts/scenes.ts).
+      scene: z.enum(['boats', 'staves', 'barbells', 'viewfinder', 'pitch']).optional(),
       look: z.enum(LOOK_NAMES).optional(),
       since: z.coerce.date().optional(),
       facts: specs,

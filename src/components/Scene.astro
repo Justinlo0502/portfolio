@@ -1,0 +1,16 @@
+---
+// A themed After hours background that fills its parent (the parent needs
+// position: relative). Linework follows the parent's text colour; the one
+// accent detail uses the section's `--look`. See src/scripts/scenes.ts.
+export type SceneKind = 'boats' | 'staves' | 'barbells' | 'viewfinder' | 'pitch';
+interface Props { kind: SceneKind; opacity?: number }
+// Each scene's strength, tuned so copy on top stays easy to read.
+const STRENGTH: Record<SceneKind, number> = { boats: 0.55, staves: 0.45, barbells: 0.36, viewfinder: 0.5, pitch: 0.45 };
+const { kind, opacity = STRENGTH[kind] } = Astro.props;
+---
+<canvas data-scene={kind} aria-hidden="true" style={`--o:${opacity}`}></canvas>
+<style>
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: var(--o); }
+  /* On phones the copy sits over the scene, so it steps back a little. */
+  @media (max-width: 860px) { canvas { opacity: calc(var(--o) * 0.75); } }
+</style>

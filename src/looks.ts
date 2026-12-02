@@ -2,7 +2,7 @@
 // Looks are assigned in order down the home page; a project can pin one
 // with `look: <name>` in its frontmatter.
 
-export type Look = { name: string; bg: string; ink: string; accent: string; logoBg?: string };
+export type Look = { name: string; bg: string; ink: string; accent: string; accent2?: string; logoBg?: string };
 
 export const LOOKS: Look[] = [
   // Muted, print-like colours: think two-colour record sleeves and old lab gear.
@@ -14,14 +14,23 @@ export const LOOKS: Look[] = [
   { name: 'graphite', bg: '#26262a', ink: '#ece7dd', accent: '#e0b25a' },
 ]
 
-export const LOOK_NAMES = LOOKS.map((l) => l.name) as [string, ...string[]];
+// Clubs and teams wear their own colours, muted to sit with the print palette
+// (pinned with `look:`; never handed out in rotation).
+export const CLUB_LOOKS: Look[] = [
+  // Iron Dragons crest: navy field, yellow and red.
+  { name: 'iron', bg: '#262a58', ink: '#f2ebd7', accent: '#e6c13f', accent2: '#cf4b33' },
+  // Skule Orchestra: the hard-hat green from the wordmark, with brass.
+  { name: 'orchestra', bg: '#2c5240', ink: '#efe9da', accent: '#e0b25a', accent2: '#1d1b18' },
+];
+
+export const LOOK_NAMES = [...LOOKS, ...CLUB_LOOKS].map((l) => l.name) as [string, ...string[]];
 
 export function lookFor(index: number, pinned?: string): Look {
-  return LOOKS.find((l) => l.name === pinned) ?? LOOKS[index % LOOKS.length];
+  return [...LOOKS, ...CLUB_LOOKS].find((l) => l.name === pinned) ?? LOOKS[index % LOOKS.length];
 }
 
 export function lookStyle(l: Look) {
-  return `--look:${l.accent};--bg:${l.bg};--fg:${l.ink};background:${l.bg};color:${l.ink}`;
+  return `--look:${l.accent};--look2:${l.accent2 ?? l.accent};--bg:${l.bg};--fg:${l.ink};background:${l.bg};color:${l.ink}`;
 }
 
 // Background signal shape per kind of work.

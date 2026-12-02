@@ -14,10 +14,20 @@ still fits, then add it here.
 - **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
   like a probe: traces near it ring and flatten. The trace shape tells you the
   kind of work: smooth sine for hardware, square for software, in between for
-  both. Outside work the signal "changes instrument": `swing` (a 2:1 triplet
-  pulse) for jazz and `stroke` (a sharp catch that decays, once per stroke) for
-  dragon boat. This is the one signature motion. Don't add competing
-  background effects.
+  both. This is the signature motion on the engineering pages. Don't add
+  competing background effects there.
+- **After hours scenes.** Below the After hours intro (which keeps the signal,
+  "changing instrument" as you hover each hobby), every hobby spread swaps the
+  signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
+  canvas 2D). Each is printed linework in the field's ink with the accent spent
+  on one detail: dragon boat crews pulling across engraved water under a low
+  Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
+  drifting with a swing-time tune that lights up at a playhead (pointer bends
+  the staves), gym barbells doing reps as a Muybridge-style chronophotograph
+  with a depth line that flashes, a camera viewfinder with AF points locking
+  on, a light meter and a breathing aperture, and a soccer tactics board with
+  dashed pass arrows. Flat, editorial, never cartoonish. One scene per hobby;
+  new hobbies get a new scene in the same spirit, not the signal.
 - **Contact sheet.** The Journal is a roll of film: frames on a black strip with
   orange edge markings. Casual posts, photo first.
 
@@ -54,6 +64,14 @@ one per look (`src/looks.ts`):
 | ochre | `#d9a948` | `#1e1a13` | `#2c3a63` |
 | rose | `#d9b9a6` | `#221a17` | `#b4573a` |
 | graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
+
+Clubs wear their own colours, muted (`CLUB_LOOKS` in `src/looks.ts`, pinned
+with `look:`, never handed out in rotation; `accent2` is a second colour):
+
+| Look | Ground | Ink | Accent | Accent 2 |
+|---|---|---|---|---|
+| iron (Iron Dragons) | `#262a58` | `#f2ebd7` | `#e6c13f` | `#cf4b33` |
+| orchestra (Skule Orchestra) | `#2c5240` | `#efe9da` | `#e0b25a` | `#1d1b18` |
 
 Sections own a look on the home page: Design teams moss, Academic clay,
 Personal ochre, After hours graphite. Companies wear their own brand colours
@@ -99,8 +117,23 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Photos drift slightly against the scroll inside a look.
 - Home chapters: decks deal in, then shuffle every few seconds (paused on hover
   or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
-- After hours: small icons (notes, dragon boat, weight plates, camera, ball)
-  ride the lead trace (`riders` on `Background`).
+- After hours intro: small icons (notes, dragon boat, weight plates, camera,
+  ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
+  screen; with reduced motion they draw one still frame and redraw only on
+  pointer move.
+- Team and club marks: any `logo*.png`/`.svg` in a hobby's photo folder
+  (several are fine, e.g. `logo-skule-nite.png`). Logos
+  are treated as real objects, never pasted flat. A round crest (Iron Dragons)
+  is struck as a 3D coin (`Coin.astro`, `src/scripts/objects.ts`): enamel
+  front in a brass bezel, brass back with the name in relief, reeded edge. It
+  sways, leans toward the pointer and is tossed over on tap. It fills the
+  photo slot until photos arrive, then shrinks to a brass-ringed badge by the
+  title. On Music, a round crest (Skule Nite) is the record's centre label,
+  turning with it, and a wide wordmark (Skule Orchestra) is printed on the sleeve,
+  which is built as three planes (sleeve back, disc, grained front) that lean
+  toward the pointer, the disc sliding out on hover; with photos it becomes a
+  badge on a paper chip. The section takes the club's colours so the logo is
+  at home.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages; on After hours a compact row of 4:5
