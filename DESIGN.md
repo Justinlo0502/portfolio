@@ -52,7 +52,7 @@ one per look (`src/looks.ts`):
 
 Sections own a look on the home page: Experience indigo, Design teams moss,
 Academic clay, Personal ochre, After hours graphite. Companies wear their own
-brand colours (`brand:` in experience frontmatter), e.g. EDL red `#b8002b`. The footer is film
+brand colours (`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.

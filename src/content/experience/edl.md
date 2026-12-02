@@ -13,9 +13,10 @@ highlights:
   - Kept RF traces at about 50 Ω using a VNA and Smith-chart analysis, with via stitching and ground-plane keep-outs for signal integrity.
   - Programmed the first revision of an EV steering system on an STM32G431, with closed-loop control of linear actuators using encoder feedback.
 tools: [KiCad, Zephyr RTOS, nRF SDK, MQTT, VNA, STM32, PlatformIO]
-logo: ./edl-logo.png
-# EDL's red, sampled from their logo.
-brand: { bg: '#b8002b', ink: '#fbf5f0', accent: '#ffffff', logoBg: '#ffffff' }
+# Vector trace of EDL's logo (the only copy was 300 px wide). Swap in an official SVG if EDL can send one.
+logo: ./edl-logo.svg
+# A deeper maroon than EDL's bright logo red, to sit with the rest of the palette.
+brand: { bg: '#6e1e2c', ink: '#f6eee6', accent: '#e7c7a0', logoBg: '#f6eee6' }
 links:
   - label: engdesignlab.com
     url: https://www.engdesignlab.com/
