@@ -43,7 +43,7 @@ const logoBg = look.logoBg ?? '#f4f0e8';
       </div>
     </a>
     <div class="copy">
-      <h2 class="display title" data-split transition:name={transitionName}>{title}</h2>
+      <h2 class="display title" data-split data-morph={transitionName} transition:name={transitionName}>{title}</h2>
       <p class="mono meta-row">{meta.map((m) => <span>{m}</span>)}{flag && <span class="flag">{flag}</span>}</p>
       {deck && <p class="deck">{deck}</p>}
       <p class="sum">{summary}</p>

@@ -54,6 +54,13 @@ a { color: inherit; text-underline-offset: 4px; }
   margin: 0;
   text-wrap: balance;
 }
+/* Split titles stay hidden until motion.ts has split them and tucked the lines
+   into their masks, so they don't flash at full size first. If the script
+   never runs, they show after 3s anyway. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-split]:not([data-split-ready], [data-morphed]) { visibility: hidden; animation: split-failsafe 0s 3s forwards; }
+}
+@keyframes split-failsafe { to { visibility: visible; } }
 .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.01em; line-height: 1.7; }
 .muted { color: var(--muted); }
 

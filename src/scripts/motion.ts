@@ -27,12 +27,19 @@ const EASE = 'expo.out';
 const BUILDERS: Record<string, (el: HTMLElement) => void> = {
   // Display titles: split into lines, each slides up out of its own mask.
   split: (el) => {
+    // A title that just morphed in from the previous page (view transition) has
+    // already had its entrance; sliding it in again would play two at once.
+    if ('morphed' in el.dataset) return;
     SplitText.create(el, {
       type: 'lines',
       mask: 'lines',
       autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, { yPercent: 115, duration: 1.15, ease: EASE, stagger: 0.07, scrollTrigger: { trigger: el, start: 'top 88%', once: true } }),
+      onSplit: (self) => {
+        const tween = gsap.from(self.lines, { yPercent: 115, duration: 1.15, ease: EASE, stagger: 0.07, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        // The lines now sit hidden in their masks, so the title can be shown (global.css hides it until now).
+        el.dataset.splitReady = '';
+        return tween;
+      },
     });
   },
   // Credits lists type in row by row, like a readout.
@@ -97,6 +104,12 @@ let refreshTimer = 0;
 
 // Called on every page load (including after a view transition).
 export function initMotion() {
+  // The browser stops painting while a view transition swaps the page, so
+  // GSAP's clock stalls, and with lagSmoothing(0) the next frame jumps it ahead
+  // by the whole stall. Tweens created now would start already finished
+  // (titles appeared without their reveal after every navigation). Bring the
+  // clock up to date first so new tweens start from zero.
+  gsap.ticker.tick();
   ensureLenis();
   lenis?.resize();
   mm?.revert();
@@ -132,6 +145,15 @@ export function initMotion() {
   document.fonts?.ready.then(refresh);
   document.querySelectorAll('img').forEach((img) => {
     if (!img.complete) img.addEventListener('load', refresh, { once: true });
+  });
+}
+
+// Before a view transition swaps pages: flag titles on the incoming page that
+// share a morph name with a title on the current one. The morph is their entrance.
+export function markMorphs(next: Document) {
+  const here = new Set([...document.querySelectorAll<HTMLElement>('[data-morph]')].map((el) => el.dataset.morph));
+  next.querySelectorAll<HTMLElement>('[data-morph]').forEach((el) => {
+    if (here.has(el.dataset.morph)) el.dataset.morphed = '';
   });
 }
 

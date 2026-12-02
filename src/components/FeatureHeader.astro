@@ -30,7 +30,7 @@ const logoBg = look.logoBg ?? '#f4f0e8';
   <Background wave={waveFor(domain)} lines={4} opacity={0.5} />
   <div class="wrap top">
     <a class="back" href={back.href}><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>{back.label}</a>
-    <h1 class="display t" data-split transition:name={transitionName}>{title}</h1>
+    <h1 class="display t" data-split data-morph={transitionName} transition:name={transitionName}>{title}</h1>
     <p class="mono metas">{meta.map((m) => <span>{m}</span>)}{flag && <span class="flag">{flag}</span>}</p>
     <div class="row">
       <div>
