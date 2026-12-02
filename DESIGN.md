@@ -65,6 +65,14 @@ one per look (`src/looks.ts`):
 | rose | `#d9b9a6` | `#221a17` | `#b4573a` |
 | graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
 
+Clubs wear their own colours, muted (`CLUB_LOOKS` in `src/looks.ts`, pinned
+with `look:`, never handed out in rotation; `accent2` is a second colour):
+
+| Look | Ground | Ink | Accent | Accent 2 |
+|---|---|---|---|---|
+| iron (Iron Dragons) | `#262a58` | `#f2ebd7` | `#e6c13f` | `#cf4b33` |
+| orchestra (Skule Orchestra) | `#2c5240` | `#efe9da` | `#e0b25a` | `#1d1b18` |
+
 Sections own a look on the home page: Design teams moss, Academic clay,
 Personal ochre, After hours graphite. Companies wear their own brand colours
 (`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The home
@@ -113,11 +121,17 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on
   pointer move.
-- Team and club marks: a `logo.png`/`.svg` in a hobby's photo folder. A round
-  crest (Iron Dragons) fills the photo slot until photos arrive, then shrinks
-  to a badge by the title; a wide wordmark (Skule Orchestra) is printed on the
-  record sleeve, then becomes a badge on a paper chip. Logos keep their own
-  colours; they're the one place brand colour beats the muted palette.
+- Team and club marks: a `logo.png`/`.svg` in a hobby's photo folder. Logos
+  are treated as real objects, never pasted flat. A round crest (Iron Dragons)
+  is struck as a 3D coin (`Coin.astro`, `src/scripts/objects.ts`): enamel
+  front in a brass bezel, brass back with the name in relief, reeded edge. It
+  sways, leans toward the pointer and is tossed over on tap. It fills the
+  photo slot until photos arrive, then shrinks to a brass-ringed badge by the
+  title. A wide wordmark (Skule Orchestra) is printed on the record sleeve,
+  which is built as three planes (sleeve back, disc, grained front) that lean
+  toward the pointer, the disc sliding out on hover; with photos it becomes a
+  badge on a paper chip. The section takes the club's colours so the logo is
+  at home.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages; on After hours a compact row of 4:5

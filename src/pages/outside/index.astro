@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Background from '../../components/Background.astro';
 import Scene from '../../components/Scene.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
+import Coin from '../../components/Coin.astro';
 import Gallery from '../../components/Gallery.astro';
 import { getOutside } from '../../lib';
 import { lookFor, lookStyle } from '../../looks';
@@ -42,27 +43,44 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
           <div class="art">
             {it.data.cover ? <Image src={it.data.cover} alt={it.data.coverAlt ?? ''} width={1400} class="img" />
               : tile ? (
-                <div class="mark-tile" style={`background:${look.ink}`}>
-                  <Image src={it.logo!} alt={`${it.data.where ?? it.data.title} logo`} width={720} class="mark-big" />
-                  <span class="mono" style={`color:${look.bg}`}>Photos coming soon</span>
+                <div class="coin-tile">
+                  <Coin logo={it.logo!} name={it.data.where ?? it.data.title} line="U of T Engineering" icon={it.data.rider} />
+                  <span class="mono">Photos coming soon</span>
                 </div>
               )
               : it.data.wave === 'swing' ? (
-                <svg class="record" viewBox="0 0 400 400" role="img" aria-label="A jazz record sliding out of its sleeve">
-                  <rect x="10" y="40" width="300" height="320" fill={look.ink} opacity="0.92" />
-                  <g class="vinyl">
-                    <circle cx="250" cy="200" r="148" fill="#141210" />
-                    {Array.from({ length: 14 }, (_, k) => <circle cx="250" cy="200" r={60 + k * 6.5} fill="none" stroke="#2c2925" stroke-width="1.2" />)}
-                    <circle cx="250" cy="200" r="46" fill={look.accent} />
-                    <circle cx="250" cy="200" r="4" fill="#141210" />
-                    <path d="M250 154 A46 46 0 0 1 292 180" stroke="#141210" stroke-width="3" fill="none" opacity="0.4" />
-                  </g>
-                  <rect x="10" y="40" width="190" height="320" fill={look.ink} />
-                  <rect x="34" y="70" width="56" height="200" fill={look.bg} />
-                  <rect x="104" y="70" width="70" height="70" fill={look.accent} />
-                  <rect x="104" y="154" width="70" height="8" fill={look.bg} /><rect x="104" y="170" width="44" height="8" fill={look.bg} />
-                  {sleeve && <image href={it.logo!.src} x="24" y="292" width="166" height="50" preserveAspectRatio="xMinYMid meet"><title>{it.data.where}</title></image>}
-                </svg>
+                <div class="sleeve3d" data-tilt role="img" aria-label={`A jazz record sliding out of its sleeve${sleeve ? `, printed with the ${it.data.where?.split(' · ')[0]} logo` : ''}`}>
+                  <svg class="plane back" viewBox="0 0 400 400" aria-hidden="true">
+                    <rect x="10" y="40" width="300" height="320" fill={look.ink} opacity="0.85" />
+                  </svg>
+                  <svg class="plane disc" viewBox="0 0 400 400" aria-hidden="true">
+                    <g class="slide"><g class="vinyl">
+                      <circle cx="250" cy="200" r="148" fill="#141210" />
+                      {Array.from({ length: 14 }, (_, k) => <circle cx="250" cy="200" r={60 + k * 6.5} fill="none" stroke="#2c2925" stroke-width="1.2" />)}
+                      <circle cx="250" cy="200" r="46" fill={look.accent} />
+                      <circle cx="250" cy="200" r="4" fill="#141210" />
+                      <path d="M250 154 A46 46 0 0 1 292 180" stroke="#141210" stroke-width="3" fill="none" opacity="0.4" />
+                    </g></g>
+                  </svg>
+                  <svg class="plane front" viewBox="0 0 400 400" aria-hidden="true">
+                    <defs>
+                      {/* Uncoated paper: a little grain over the print. */}
+                      <filter id={`grain-${it.id}`} x="0" y="0" width="100%" height="100%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
+                        <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0.16 0" />
+                        <feComposite in2="SourceGraphic" operator="in" />
+                      </filter>
+                    </defs>
+                    <rect x="10" y="40" width="190" height="320" fill={look.ink} />
+                    <rect x="34" y="70" width="56" height="200" fill={look.bg} />
+                    <rect x="104" y="70" width="70" height="70" fill={look.accent} />
+                    <rect x="104" y="154" width="70" height="8" fill={look.bg} /><rect x="104" y="170" width="44" height="8" fill={look.bg} />
+                    {sleeve && <image href={it.logo!.src} x="24" y="292" width="166" height="50" preserveAspectRatio="xMinYMid meet" style="mix-blend-mode:multiply" />}
+                    <rect x="10" y="40" width="190" height="320" fill="#fff" filter={`url(#grain-${it.id})`} />
+                    {/* Worn edge where the record slides out. */}
+                    <rect x="198" y="40" width="2" height="320" fill={look.bg} opacity="0.18" />
+                  </svg>
+                </div>
               ) : it.data.wave === 'stroke' ? (
                 <svg class="boat" viewBox="0 0 400 300" role="img" aria-label="A dragon boat crew pulling in time">
                   <path d="M20 170 Q200 200 370 165 L360 185 Q200 225 34 190 Z" fill={look.ink} />
@@ -120,13 +138,24 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .flip .art { order: 2; }
   .art :global(.img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .art svg { width: 100%; height: auto; display: block; }
-  .mark-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
-  .mark-tile :global(.mark-big) { width: 62%; height: auto; object-fit: contain; }
-  .mark-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
+  /* The coin sits on its own spot-lit patch of the section's colour. */
+  .coin-tile {
+    aspect-ratio: 4 / 5; position: relative; display: grid;
+    background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--bg) 86%, white) 0%, color-mix(in srgb, var(--bg) 72%, black) 78%);
+  }
+  .coin-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; pointer-events: none; }
+  /* The record as three planes: sleeve back, disc, printed sleeve front. */
+  .sleeve3d { --rx: 0deg; --ry: 0deg; position: relative; aspect-ratio: 1; perspective: 1000px; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.3)); }
+  .sleeve3d .plane { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sleeve3d .back { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-26px); }
+  .sleeve3d .disc { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-8px); }
+  .sleeve3d .front { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(22px); }
+  .slide { transition: transform 0.7s cubic-bezier(.2, .7, .2, 1); }
+  .art:hover .slide, .art:focus-within .slide { transform: translateX(34px); }
   .where.has-mark { display: flex; align-items: center; gap: 14px; }
   .where.has-mark { flex-wrap: wrap; }
-  .where :global(.mark) { width: 52px; height: 52px; object-fit: contain; flex: none; }
-  .where :global(.mark.wide) { width: auto; height: 46px; padding: 8px 12px; box-sizing: content-box; }
+  .where :global(.mark) { width: 52px; height: 52px; object-fit: contain; flex: none; border-radius: 50%; box-shadow: 0 0 0 3px #c9a23c, 0 6px 14px rgba(0, 0, 0, 0.3); }
+  .where :global(.mark.wide) { width: auto; height: 46px; padding: 8px 12px; box-sizing: content-box; border-radius: 0; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
   .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
   .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
   .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }

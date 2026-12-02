@@ -21,6 +21,7 @@ type S = {
   my: number;
   ink: RGB;
   accent: RGB;
+  accent2: RGB; // second colour (`--look2`), where a club has one
   still: boolean;
 };
 type Scene = { draw: (s: S) => void; pointer?: (s: S, x: number, y: number) => void };
@@ -83,7 +84,7 @@ function boats(): Scene {
 
   const drawBoat = (s: S, x: number, wl: number, L: number, phase: number, alpha: number) => {
     const { g } = s;
-    const ink = rgba(s.ink, alpha), acc = rgba(s.accent, Math.min(1, alpha * 1.15));
+    const ink = rgba(s.ink, alpha), acc = rgba(s.accent, Math.min(1, alpha * 1.15)), acc2 = rgba(s.accent2, Math.min(1, alpha * 1.15));
     const P = (u: number) => x + u * L, Y = (v: number) => wl + v * L;
 
     // Wake: two dashed lines spreading behind the stern.
@@ -138,14 +139,14 @@ function boats(): Scene {
     g.lineTo(P(0.95), Y(0.006));
     g.quadraticCurveTo(P(0.5), Y(0.024), P(0.05), Y(0.008));
     g.closePath(); g.fill();
-    // A painted scale line along the side, in the section's own colour.
-    g.strokeStyle = rgba(s.accent, alpha * 0.9);
+    // A painted scale line along the side, in the club's second colour.
+    g.strokeStyle = rgba(s.accent2, alpha * 0.9);
     g.lineWidth = Math.max(0.8, L * 0.003);
     g.setLineDash([L * 0.012, L * 0.008]);
     g.beginPath(); g.moveTo(P(0.06), Y(-0.012)); g.quadraticCurveTo(P(0.5), Y(-0.0), P(0.93), Y(-0.018)); g.stroke();
     g.setLineDash([]);
 
-    // Dragon head at the bow and the curled tail at the stern, in the accent.
+    // Dragon head at the bow in the accent; the curled tail at the stern and the drum in the second colour.
     g.fillStyle = acc;
     g.beginPath();
     g.moveTo(P(0.935), Y(-0.036));
@@ -159,6 +160,7 @@ function boats(): Scene {
     g.beginPath();
     g.moveTo(P(0.99), Y(-0.116)); g.lineTo(P(0.962), Y(-0.15)); g.lineTo(P(1.0), Y(-0.122));
     g.closePath(); g.fill();
+    g.fillStyle = acc2;
     g.beginPath();
     g.moveTo(P(0.03), Y(-0.03));
     g.bezierCurveTo(P(-0.008), Y(-0.04), P(-0.028), Y(-0.07), P(-0.016), Y(-0.105));
@@ -167,7 +169,7 @@ function boats(): Scene {
 
     // Drummer facing the crew, striking on the catch.
     const hit = phase < 0.12 ? 1 - phase / 0.12 : 0;
-    g.fillStyle = acc;
+    g.fillStyle = acc2;
     g.beginPath(); g.ellipse(P(0.905), Y(-0.05), L * 0.012, L * 0.014, 0, 0, TAU); g.fill();
     g.fillStyle = ink; g.strokeStyle = ink;
     g.lineWidth = Math.max(1.4, L * 0.009);
@@ -768,12 +770,13 @@ function setup(canvas: HTMLCanvasElement): Field | null {
   if (!make || !g) return null;
   const host = canvas.parentElement as HTMLElement;
   const scene = make();
-  const s: S = { g, W: 0, H: 0, t: 6 + Math.random() * 4, dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], still: still() };
+  const s: S = { g, W: 0, H: 0, t: 6 + Math.random() * 4, dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
   let dpr = 1, tx = -999, ty = -999, visible = false, raf = 0, last = 0, frames = 0;
 
   const colours = () => {
     s.ink = parse(getComputedStyle(canvas).color, s.ink);
     s.accent = parse(getComputedStyle(host).getPropertyValue('--look') || '', s.accent);
+    s.accent2 = parse(getComputedStyle(host).getPropertyValue('--look2') || '', s.accent);
   };
   const render = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

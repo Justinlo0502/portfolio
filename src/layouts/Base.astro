@@ -69,8 +69,9 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
       import { initMotion } from '../scripts/motion';
       import { initFit } from '../scripts/fit';
       import { initScenes, destroyScenes } from '../scripts/scenes';
-      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initFit(); initMotion(); });
-      document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); });
+      import { initObjects, destroyObjects } from '../scripts/objects';
+      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initFit(); initMotion(); });
+      document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); destroyObjects(); });
     </script>
   </body>
 </html>
