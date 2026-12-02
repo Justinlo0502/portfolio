@@ -1,14 +1,21 @@
 ---
 company: Altera
-# REVIEW: everything below is a placeholder. Fill in role, team, dates and what you did.
-role: Intern (title TBD)
-team: TBD
-location: TBD
+about: The FPGA company. Its chips (Agilex, Stratix, Cyclone) are reprogrammable hardware used in data centres, networking, wireless and industrial systems.
+role: FPGA Digital Design & Systems Engineering Intern (PEY Co-op)
+team: IP Systems and Solutions Architecture
+location: Toronto, ON
 start: 2026-05-01
+end: 2027-08-31
 domain: hardware
-summary: Placeholder. One sentence on the team and what you worked on.
+# REVIEW: kept deliberately big-picture. Check you're comfortable with every line before this goes live.
+summary: Designing a high-throughput PCIe DMA engine for Agilex 5 FPGAs, the hardware that moves data between a host computer and the FPGA as fast as the link allows.
 highlights:
-  - Placeholder highlight, ideally with a number (e.g. "cut regression time by 40%").
-tools: []
-draft: true
+  - Architecting and bringing up a lightweight PCIe Gen4 DMA design on Agilex 5 silicon, built to run close to the link's full speed while using a small slice of the chip.
+  - Working across the whole stack, from RTL and timing closure to verification and the Linux host software that drives it.
+  - Built an interactive, browser-based walkthrough that animates a DMA transfer step by step, for engineering and customer demos.
+tools: [SystemVerilog, Quartus Prime Pro, Agilex 5, PCIe, AXI4, UVM, Linux]
+links:
+  - label: altera.com
+    url: https://www.altera.com/
+draft: false
 ---

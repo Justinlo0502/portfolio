@@ -33,6 +33,9 @@ const projects = defineCollection({
       // complete: finished and demoed. in-progress: being built. placeholder: a teaser only.
       status: z.enum(['complete', 'in-progress', 'placeholder']).default('complete'),
       domain,
+      // Which tab it lives under. If left out, derived from `context`
+      // ("Personal" means personal, anything else means academic).
+      category: z.enum(['academic', 'personal']).optional(),
       // Free-form topic tags, e.g. ['fpga', 'pcb', 'embedded', 'web'].
       tags: z.array(z.string()).default([]),
       // Where it came from: a course, a hackathon, personal.
@@ -116,6 +119,10 @@ const experience = defineCollection({
       highlights: z.array(z.string()).default([]),
       tools: z.array(z.string()).default([]),
       logo: image().optional(),
+      // Fallback when the logo can't be stored in the repo yet.
+      logoUrl: z.string().url().optional(),
+      // One line about the company itself, for readers who don't know it.
+      about: z.string().optional(),
       links,
       draft: z.boolean().default(false),
     }),
