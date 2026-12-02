@@ -16,6 +16,10 @@ export type DeckCard = {
   logoBg?: string;
   // Colour tile used when there is no photo yet.
   tile?: { bg: string; ink: string };
+  // Optional colours the surrounding chapter takes on while this card is on
+  // top, plus a line of copy to go with it (see src/scripts/deck.ts).
+  look?: { bg: string; ink: string; accent: string };
+  caption?: string;
 };
 interface Props { cards: DeckCard[]; tone?: string; label: string }
 const { cards, tone = 'currentColor', label } = Astro.props;
@@ -24,7 +28,8 @@ const { cards, tone = 'currentColor', label } = Astro.props;
   <div class="stack">
     {/* First card on top: the top of the pile is the last element. */}
     {[...cards].reverse().map((c, i) => (
-      <a class="card" href={c.href} style={`--i:${cards.length - 1 - i}`}>
+      <a class="card" href={c.href} style={`--i:${cards.length - 1 - i}`}
+        data-bg={c.look?.bg} data-ink={c.look?.ink} data-accent={c.look?.accent} data-caption={c.caption}>
         <div class="pic">
           {c.cover ? <Image src={c.cover} alt={c.alt ?? ''} width={640} />
             : c.logo ? <div class="logo" style={`background:${c.logoBg ?? '#f4f0e8'}`}><Image src={c.logo} alt={`${c.title} logo`} width={480} /></div>

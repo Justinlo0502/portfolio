@@ -18,24 +18,30 @@ const personal = projects.filter((p) => categoryOf(p) === 'personal');
 const look = (name: string) => LOOKS.find((l) => l.name === name)!;
 const year = (d: Date) => String(d.getUTCFullYear());
 
-type Chapter = { key: SectionKey; look: Look; wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; heading: string; text: string; cards: DeckCard[] };
+type Chapter = { key: SectionKey; look: Look; wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; heading: string; text: string; cards: DeckCard[]; follow?: boolean };
 
 const current = jobs.find((j) => !j.data.end || j.data.end > new Date()) ?? jobs[0];
-const currentLook = current ? entries.find((e) => e.kind === 'experience' && e.id === current.id)?.look : undefined;
 const lead = teams.find((t) => /head|lead|director|captain/i.test(t.data.role)) ?? teams[0];
 const projCards = (list: typeof projects): DeckCard[] =>
   list.map((p) => ({ key: p.id, href: `/projects/${p.id}/`, title: p.data.title, meta: [p.data.context, year(p.data.date)].filter(Boolean).join(' · '), cover: p.data.cover, alt: p.data.coverAlt }));
 
 const all: (Chapter | false)[] = [
-  jobs.length > 0 && {
-    key: 'experience', look: currentLook ?? look('indigo'), wave: 'digital',
-    heading: `Right now: ${current.data.company}.`,
-    text: current.data.role,
-    cards: jobs.map((j) => {
+  // Internships: the chapter takes on each company's colourway as its card comes to the top.
+  jobs.length > 0 && (() => {
+    const cards: DeckCard[] = jobs.map((j) => {
       const l = entries.find((e) => e.kind === 'experience' && e.id === j.id)?.look;
-      return { key: j.id, href: `/experience/${j.id}/`, title: j.data.company, meta: `${year(j.data.start)} · ${j.data.role.split(/[(,]/)[0].trim()}`, logo: j.data.logo, logoBg: l?.logoBg };
-    }),
-  },
+      const role = j.data.role.split(/[(,]/)[0].trim();
+      const when = j === current ? `since ${year(j.data.start)}` : year(j.data.start);
+      return {
+        key: j.id, href: `/experience/${j.id}/`, title: j.data.company, meta: `${year(j.data.start)} · ${role}`,
+        logo: j.data.logo, logoBg: l?.logoBg, look: l, caption: `${role} at ${j.data.company}, ${when}.`,
+      };
+    });
+    return {
+      key: 'experience', look: (cards[0].look as Look | undefined) ?? look('indigo'), wave: 'digital',
+      heading: 'Internships.', text: cards[0].caption!, cards, follow: true,
+    } satisfies Chapter;
+  })(),
   !!lead && {
     key: 'teams', look: look('moss'), wave: 'analog',
     heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
@@ -78,12 +84,12 @@ const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
   {chapters.map((c, i) => {
     const s = sectionOf(c.key);
     return (
-      <section class:list={['chapter band', { flip: i % 2 === 1 }]} data-chapter style={lookStyle(c.look)}>
+      <section class:list={['chapter band', { flip: i % 2 === 1 }]} data-chapter data-deck-follow={c.follow ? '' : undefined} style={lookStyle(c.look)}>
         <Background wave={c.wave} lines={3} opacity={0.42} />
         <div class="wrap spread">
           <div class="copy">
             <h2 class="display h" data-split>{c.heading}</h2>
-            <p class="text" data-rise>{c.text}</p>
+            <p class="text" data-rise>{c.follow ? <span class="caption" data-deck-caption>{c.text}</span> : c.text}</p>
             <a class="go" href={s.href} data-rise>Open {s.label} →</a>
           </div>
           <Deck cards={c.cards} tone={c.look.accent} label={`${s.label}: shuffle through`} />
@@ -119,6 +125,7 @@ const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
   .flip :global(.deck) { order: -1; }
   .h { font-size: clamp(32px, 5.2vw, 84px); max-width: 14ch; }
   .text { max-width: 44ch; margin: 18px 0 0; opacity: 0.9; }
+  .caption { display: inline-block; }
   .go { display: inline-flex; margin-top: 28px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
   .go:hover, .go:focus-visible { background: var(--fg); color: var(--bg); }
 

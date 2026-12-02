@@ -50,9 +50,12 @@ one per look (`src/looks.ts`):
 | rose | `#d9b9a6` | `#221a17` | `#b4573a` |
 | graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
 
-Sections own a look on the home page: Experience indigo, Design teams moss,
-Academic clay, Personal ochre, After hours graphite. Companies wear their own
-brand colours (`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
+Sections own a look on the home page: Design teams moss, Academic clay,
+Personal ochre, After hours graphite. Companies wear their own brand colours
+(`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The home
+page's experience chapter is titled "Internships." and has no fixed look: it
+takes on the colourway of whichever company card is on top of its deck,
+cross-fading as the deck shuffles, with the caption naming that role. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.

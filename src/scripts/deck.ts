@@ -27,6 +27,30 @@ export function setupDeck(deck: HTMLElement, reduced: boolean): () => void {
 
   layout(0);
 
+  // A chapter marked [data-deck-follow] wears the colours of whichever card is
+  // on top (each company in its own colourway) and swaps its caption to match.
+  const host = deck.closest<HTMLElement>('[data-deck-follow]');
+  const caption = host?.querySelector<HTMLElement>('[data-deck-caption]');
+  const first = order[0];
+  const follow = (card: HTMLElement, instant = reduced) => {
+    if (!host) return;
+    const { bg, ink, accent, caption: line } = card.dataset;
+    const canvases = host.querySelectorAll('canvas[data-signal]');
+    const recolor = () => canvases.forEach((c) => c.dispatchEvent(new Event('signal:recolor')));
+    if (bg && ink) {
+      const to = { backgroundColor: bg, color: ink, '--bg': bg, '--fg': ink, '--look': accent ?? ink };
+      if (instant) { gsap.killTweensOf(host); gsap.set(host, to); recolor(); }
+      else gsap.to(host, { ...to, duration: 0.8, ease: 'power2.inOut', overwrite: 'auto', onUpdate: recolor });
+    }
+    if (caption && line && (instant || caption.textContent !== line)) {
+      if (instant) { gsap.killTweensOf(caption); gsap.set(caption, { autoAlpha: 1, y: 0 }); caption.textContent = line; }
+      else gsap.timeline()
+        .to(caption, { autoAlpha: 0, y: -8, duration: 0.22, ease: 'power2.in', overwrite: 'auto' })
+        .add(() => { caption.textContent = line; })
+        .fromTo(caption, { y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out' });
+    }
+  };
+
   let busy = false, queued = false;
   const shuffle = () => {
     // A press during a shuffle is kept and played straight after it.
@@ -34,6 +58,7 @@ export function setupDeck(deck: HTMLElement, reduced: boolean): () => void {
     busy = true;
     const top = order[0];
     order = [...order.slice(1), top];
+    follow(order[0]);
     if (reduced) {
       layout(0);
       busy = false;
@@ -76,6 +101,8 @@ export function setupDeck(deck: HTMLElement, reduced: boolean): () => void {
   }
 
   return () => {
+    // Back to the first card's colours, matching the reset stack on the next setup.
+    follow(first, true);
     timer?.kill();
     st?.kill();
     next?.removeEventListener('click', onNext);
