@@ -25,6 +25,8 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // Optional italic standfirst under the title, magazine style.
+      deck: z.string().optional(),
       summary: z.string(),
       date: z.coerce.date(),
       // complete: finished and demoed. in-progress: being built. placeholder: a teaser only.
