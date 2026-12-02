@@ -1,0 +1,75 @@
+---
+title: FPGA Music Synthesizer
+# REVIEW: deck is a drafted subtitle; rewrite or delete.
+deck: Twelve keys, four waveforms, no processor.
+summary: A 12-note polyphonic synthesizer written in Verilog, with four waveforms, UART pitch bend and a built-in song player.
+date: 2024-11-01
+status: complete
+domain: hardware
+category: academic
+tags: [fpga, verilog, audio, digital-design]
+context: ECE241 Digital Systems, University of Toronto
+# REVIEW: solo or with a partner?
+role: Digital design, Verilog
+tools: [Verilog, Quartus Prime, ModelSim, Cyclone V, Arduino]
+specs:
+  - label: Clock
+    value: 50 MHz
+  - label: Polyphony
+    value: 12 notes
+  - label: Range
+    value: C4 to B5, two octaves
+  - label: Waveforms
+    value: 50% square, 25% square, quiet square, short pulse
+  - label: FPGA
+    value: Cyclone V
+  - label: Audio
+    value: WM8731 codec, 48 kHz, 32-bit signed
+  - label: Pitch bend
+    value: Tilt sensor over a custom one-wire serial link
+links:
+  - label: Verilog source
+    url: https://github.com/Justinlo0502/FPGA_minor
+featured: true
+draft: false
+---
+
+## The idea
+
+A playable instrument built entirely from digital logic, no processor involved.
+Twelve GPIO inputs act as keys, and every one of them can sound at once.
+
+## How it works
+
+A top-level tone generator mixes twelve note channels. Each channel counts
+50 MHz clock cycles to the period of its note (19-bit resolution), switches
+octave in real time, and shapes the output into one of four waveforms. The duty
+cycle sets both the timbre and the loudness.
+
+Two extras sit on top:
+
+- **Pitch bend by tilt.** An Arduino reads a GY-521 accelerometer and sends the
+  tilt to the FPGA over a bit-banged one-wire serial protocol at 9600 baud. A
+  4-state receiver FSM with false-start detection decodes it, and the tilt
+  scales every note's frequency, so you bend notes by tipping your hand.
+- **Smoothing filter.** A shift-register moving-average filter with an 8-level
+  setting takes the harsh edges off the square waves.
+- **Song player.** A small sequencer plays a pre-programmed tune at 100 BPM, with
+  play and pause on a push button.
+
+## Controls
+
+| Input | Does |
+|---|---|
+| KEY[0] | Reset |
+| KEY[1] | Play / pause the song |
+| SW[9:8] | Octave |
+| SW[7] | Pitch bend on |
+| SW[6:5] | Waveform |
+| GPIO × 12 | Notes C through B |
+
+Everything was simulated in ModelSim with testbenches before going on the board.
+
+## What I learned
+
+{/* REVIEW: add a line or two. */}

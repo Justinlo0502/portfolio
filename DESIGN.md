@@ -1,0 +1,117 @@
+# Design brief: Signal / Lookbook
+
+The site is Justin Lo's engineering portfolio: PCBs, FPGAs, firmware and the
+software on top. It should read like a fashion lookbook made by an engineer,
+not like a developer template. Every Claude session working on this repo
+follows this file. If a choice isn't covered here, pick the bolder option that
+still fits, then add it here.
+
+## The idea
+
+- **Lookbook.** Each project is a "look": a full-height spread on its own
+  saturated colour field, a big photo, a huge title, and credits where a
+  lookbook would list garments, except they list parts and specs.
+- **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
+  like a probe: traces near it ring and flatten. The trace shape tells you the
+  kind of work: smooth sine for hardware, square for software, in between for
+  both. Outside work the signal "changes instrument": `swing` (a 2:1 triplet
+  pulse) for jazz and `stroke` (a sharp catch that decays, once per stroke) for
+  dragon boat. This is the one signature motion. Don't add competing
+  background effects.
+- **Contact sheet.** The Journal is a roll of film: frames on a black strip with
+  orange edge markings. Casual posts, photo first.
+
+## Type
+
+| Role | Face | Notes |
+|---|---|---|
+| Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
+| Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
+| Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
+
+Fonts are fetched by Astro's Fonts API at build time (`astro.config.mjs`) and
+self-hosted. Don't add Google Fonts links. Don't use Inter, Bodoni, Playfair,
+Space Grotesk, Satoshi or system fonts as a display voice.
+
+## Colour
+
+Muted, printed colour, not screen neon. References: two-colour jazz record
+sleeves (Blue Note, Impulse), Braun and Dieter Rams product colours, Teenage
+Engineering, Aesop and Kinfolk. Paper `#ebe6dc` and ink `#1d1b18` are the
+neutral base. Colour comes in large flat fields that run to the screen edges,
+one per look (`src/looks.ts`):
+
+| Look | Ground | Ink | Accent |
+|---|---|---|---|
+| indigo | `#2c3a63` | `#f1ece2` | `#e0b25a` |
+| clay | `#b4573a` | `#f7f0e6` | `#1f1a16` |
+| moss | `#4f5f47` | `#eeede2` | `#e0b25a` |
+| ochre | `#d9a948` | `#1e1a13` | `#2c3a63` |
+| rose | `#d9b9a6` | `#221a17` | `#b4573a` |
+| graphite | `#26262a` | `#ece7dd` | `#e0b25a` |
+
+Sections own a look on the home page: Experience indigo, Design teams moss,
+Academic clay, Personal ochre, After hours graphite. Companies wear their own
+brand colours (`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
+black `#1a1917` with ochre type. A project keeps the same colour everywhere.
+Secondary text on a colour field is the field's ink at reduced opacity, never
+grey. No fully saturated or fluorescent colours.
+
+## Sections
+
+Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
+(the Journal hangs off After hours). The home page is a Wrapped-style scroll:
+an intro with Justin's name and one line about him, then one full-height
+chapter per section with a line of story, a shuffling deck of that section's
+cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
+tabs. Never quantify (no counts of internships or projects). The intro is the
+name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
+"hardware and software".
+
+## Layout
+
+- Full-bleed colour bands, content max 1320px, gutter `max(5vw, 16px)`.
+- Looks alternate photo left / photo right on desktop, stack on phones
+  (title, photo, credits).
+- Project pages open on the look's colour field with the title, then the cover
+  photo overlaps the field's bottom edge, then the article with a sticky side
+  column of role, tools and links.
+- Photos are the content. Big, cropped with intent, never in small card grids.
+
+## Motion
+
+- **Lenis** smooth scroll, synced to GSAP ScrollTrigger.
+- **SplitText** line reveals on display titles only (lines slide up out of a mask).
+- **View transitions** between pages (Astro `ClientRouter`); a project's title
+  morphs from the home page into its page header.
+- **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
+  canvas 2D fallback.
+- Photos drift slightly against the scroll inside a look.
+- Home chapters: decks deal in, then shuffle every few seconds (paused on hover
+  or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
+- After hours: small icons (notes, dragon boat, weight plates, camera, ball)
+  ride the lead trace (`riders` on `Background`).
+- Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
+- Buttons press to `scale(0.97)` on `:active`; no bounce.
+- All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
+  one `gsap.matchMedia()`, in document order. Check it with
+  `node scripts/check-motion.cjs` against `astro preview`.
+- Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
+  traces drawn once and redrawn only on pointer move.
+
+## Banned
+
+- Fade-up on every section; identical entrances everywhere.
+- Kicker or eyebrow labels above headings; numbered section labels as decoration.
+- Card grids of icon + heading + text; rounded soft-shadow boxes.
+- Gradient text, glassmorphism, neon-on-black, purple gradients.
+- React component kits (React Bits, Aceternity, Magic UI) used as-is.
+- Monospace used as a "techy" costume outside data.
+- Placeholder copy like "Lorem" or "Your text here" on the live site.
+
+## Checking work
+
+Build and look at it before calling it done: home, one project page, a team
+page and the Journal, at 390px and 1440px wide. Use the skills in
+`.claude/skills/` (`frontend-design`, `impeccable`, `gsap-*`) and run an
+Impeccable critique on big changes.

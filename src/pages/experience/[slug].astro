@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FeatureHeader from '../../components/FeatureHeader.astro';
+import { getExperience, getLookEntries, formatRange } from '../../lib';
+import { lookStyle } from '../../looks';
+
+export async function getStaticPaths() {
+  const jobs = await getExperience();
+  return jobs.map((j) => ({ params: { slug: j.id }, props: { job: j } }));
+}
+const { job } = Astro.props;
+const { data } = job;
+const { Content } = await render(job);
+const looks = await getLookEntries();
+const me = looks.find((e) => e.kind === 'experience' && e.id === job.id)!;
+const jobs = looks.filter((e) => e.kind === 'experience');
+const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
+---
+<Base title={`${data.company} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="experience">
+  <FeatureHeader
+    look={me.look}
+    transitionName={`title-experience-${job.id}`}
+    meta={[formatRange(data.start, data.end), data.location].filter(Boolean) as string[]}
+    title={data.company}
+    deck={data.role}
+    summary={data.summary}
+    domain={data.domain}
+    credits={[...(data.team ? [{ label: 'Team', value: data.team }] : []), ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
+    logo={data.logo}
+    back={{ href: '/experience/', label: 'All experience' }}
+    logoUrl={data.logoUrl}
+  />
+  <div class="band body" style={`--look:${me.look.bg}`}>
+    <div class="wrap grid">
+      <aside class="side mono">
+        {data.about && <><p class="lbl">About {data.company}</p><p class="about">{data.about}</p></>}
+        {data.links.length > 0 && <><p class="lbl">Links</p>{data.links.map((l) => <p><a href={l.url}>{l.label} ↗</a></p>)}</>}
+      </aside>
+      <article class="prose">
+        {data.highlights.length > 0 && (<><h2>What I work on</h2><ul>{data.highlights.map((h) => <li>{h}</li>)}</ul></>)}
+        <Content />
+      </article>
+    </div>
+  </div>
+  {next && next.id !== job.id && (
+    <a class="next band" href={next.href} style={lookStyle(next.look)}>
+      <div class="wrap"><p class="mono">Next</p><p class="display nt">{next.title} →</p></div>
+    </a>
+  )}
+</Base>
+<style>
+  .body { padding-block: clamp(40px, 6vw, 96px); }
+  .grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); }
+  .side p { margin: 0 0 4px; }
+  .side .lbl { color: var(--muted); margin-top: 18px; }
+  .side .lbl:first-child { margin-top: 0; }
+  .about { font-family: var(--text); font-size: 15px; line-height: 1.5; }
+  .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
+  .next p { margin: 0; }
+  .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+</style>

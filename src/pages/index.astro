@@ -1,43 +1,140 @@
 ---
-import { Image } from 'astro:assets';
+// Home: a Wrapped-style scroll through each section of the site. One chapter
+// per tab, each in its own colours with its own signal and a shuffling deck
+// of that section's projects or roles.
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
-import { getProjects } from '../lib';
+import Deck, { type DeckCard } from '../components/Deck.astro';
+import { getProjects, getTeams, getExperience, getOutside, getLookEntries, categoryOf, SECTIONS, type SectionKey } from '../lib';
+import { LOOKS, lookFor, lookStyle, type Look } from '../looks';
 
 const projects = await getProjects();
+const teams = await getTeams();
+const jobs = await getExperience();
+const outside = await getOutside();
+const entries = await getLookEntries();
+const academic = projects.filter((p) => categoryOf(p) === 'academic');
+const personal = projects.filter((p) => categoryOf(p) === 'personal');
+const look = (name: string) => LOOKS.find((l) => l.name === name)!;
+const year = (d: Date) => String(d.getUTCFullYear());
+
+type Chapter = { key: SectionKey; look: Look; wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; heading: string; text: string; cards: DeckCard[] };
+
+const current = jobs.find((j) => !j.data.end || j.data.end > new Date()) ?? jobs[0];
+const currentLook = current ? entries.find((e) => e.kind === 'experience' && e.id === current.id)?.look : undefined;
+const lead = teams.find((t) => /head|lead|director|captain/i.test(t.data.role)) ?? teams[0];
+const projCards = (list: typeof projects): DeckCard[] =>
+  list.map((p) => ({ key: p.id, href: `/projects/${p.id}/`, title: p.data.title, meta: [p.data.context, year(p.data.date)].filter(Boolean).join(' · '), cover: p.data.cover, alt: p.data.coverAlt }));
+
+const all: (Chapter | false)[] = [
+  jobs.length > 0 && {
+    key: 'experience', look: currentLook ?? look('indigo'), wave: 'digital',
+    heading: `Right now: ${current.data.company}.`,
+    text: current.data.role,
+    cards: jobs.map((j) => {
+      const l = entries.find((e) => e.kind === 'experience' && e.id === j.id)?.look;
+      return { key: j.id, href: `/experience/${j.id}/`, title: j.data.company, meta: `${year(j.data.start)} · ${j.data.role.split(/[(,]/)[0].trim()}`, logo: j.data.logo, logoBg: l?.logoBg };
+    }),
+  },
+  !!lead && {
+    key: 'teams', look: look('moss'), wave: 'analog',
+    heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
+    text: lead.data.summary,
+    cards: lead.data.contributions.map((c) => ({ key: c.name, href: `/teams/${lead.id}/`, title: c.name, meta: c.domain ? `${lead.data.name} · ${c.domain}` : lead.data.name, cover: c.image, alt: c.imageAlt })),
+  },
+  academic.length > 0 && {
+    key: 'academic', look: look('clay'), wave: 'mixed',
+    heading: 'Built for class, taken further.',
+    text: 'Course projects that outgrew the assignment.',
+    cards: projCards(academic),
+  },
+  personal.length > 0 && {
+    key: 'personal', look: look('ochre'), wave: 'digital',
+    heading: 'On my own time.',
+    text: 'Things I build because I want them to exist.',
+    cards: projCards(personal),
+  },
+  outside.length > 0 && {
+    key: 'outside', look: look('graphite'), wave: 'swing',
+    heading: 'After hours: music and dragon boat.',
+    text: 'Alto sax, flute and guitar, a seat in the boat, and a camera most of the time.',
+    // Hobbies without photos yet show as colour tiles, not circuit boards.
+    cards: outside.map((o, k) => ({ key: o.id, href: `/outside/#${o.id}`, title: o.data.title, meta: o.data.where, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })),
+  },
+];
+const chapters = all.filter(Boolean) as Chapter[];
+const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
 ---
-<Base>
-  <Background slot="background" />
+<Base current="home">
+  <section class="intro band">
+    <Background wave="mixed" lines={3} opacity={0.4} />
+    <div class="wrap in">
+      <h1 class="display name" data-split>Justin Lo</h1>
+      <p class="lede" data-rise>ECE @ UofT <span aria-hidden="true">|</span><span class="sr"> · </span> Systems RTL @ Altera</p>
+      <p class="cue" data-rise><span aria-hidden="true">↓</span> Scroll</p>
+    </div>
+  </section>
 
-  <header data-reveal>
-    <p class="muted">Placeholder home page</p>
-    <h1>Justin Lo</h1>
-    <p>Hardware and software engineer. Real design coming soon.</p>
-  </header>
+  {chapters.map((c, i) => {
+    const s = sectionOf(c.key);
+    return (
+      <section class:list={['chapter band', { flip: i % 2 === 1 }]} data-chapter style={lookStyle(c.look)}>
+        <Background wave={c.wave} lines={3} opacity={0.42} />
+        <div class="wrap spread">
+          <div class="copy">
+            <h2 class="display h" data-split>{c.heading}</h2>
+            <p class="text" data-rise>{c.text}</p>
+            <a class="go" href={s.href} data-rise>Open {s.label} →</a>
+          </div>
+          <Deck cards={c.cards} tone={c.look.accent} label={`${s.label}: shuffle through`} />
+        </div>
+      </section>
+    );
+  })}
 
-  <section>
-    <h2>Projects</h2>
-    {projects.length === 0 && <p class="muted">No published projects yet.</p>}
-    <ul class="grid">
-      {projects.map((p) => (
-        <li data-reveal>
-          <a href={`/projects/${p.id}/`}>
-            <Image src={p.data.cover} alt={p.data.coverAlt} width={800} />
-            <h3>{p.data.title}{p.data.draft && <span class="muted"> (draft)</span>}</h3>
-            <p class="muted">{p.data.summary}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
+  <section class="outro band">
+    <div class="wrap">
+      <h2 class="display end" data-split>That's the summary.</h2>
+      <ul class="tabs">
+        {SECTIONS.map((s, i) => <li data-rise><a href={s.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}<span aria-hidden="true">→</span></a></li>)}
+      </ul>
+    </div>
   </section>
 </Base>
 
-<script>
-  import { initReveals } from '../scripts/motion';
-  initReveals();
-</script>
-
 <style>
-  .grid { list-style: none; padding: 0; display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .grid a { text-decoration: none; }
+  .intro { position: relative; overflow: hidden; min-height: 78svh; display: grid; align-items: end; padding-block: clamp(80px, 12vw, 180px) clamp(40px, 6vw, 80px); }
+  .intro :global(canvas) { color: var(--clay); }
+  .in { position: relative; z-index: 1; width: 100%; }
+  .name { font-size: clamp(40px, 10.4vw, 176px); line-height: 0.9; letter-spacing: -0.02em; white-space: nowrap; }
+  .lede { font-size: clamp(18px, 2vw, 28px); line-height: 1.3; font-weight: 500; margin: clamp(18px, 2.4vw, 32px) 0 0; display: flex; flex-wrap: wrap; gap: 0 0.6em; }
+  .lede span[aria-hidden] { opacity: 0.45; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cue { margin: clamp(32px, 5vw, 64px) 0 0; font-weight: 500; display: inline-flex; gap: 10px; }
+  .cue span { animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+
+  .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
+  .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
+  .flip :global(.deck) { order: -1; }
+  .h { font-size: clamp(32px, 5.2vw, 84px); max-width: 14ch; }
+  .text { max-width: 44ch; margin: 18px 0 0; opacity: 0.9; }
+  .go { display: inline-flex; margin-top: 28px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
+  .go:hover, .go:focus-visible { background: var(--fg); color: var(--bg); }
+
+
+  .outro { padding-block: clamp(72px, 10vw, 150px); }
+  .end { font-size: clamp(36px, 7vw, 110px); }
+  .tabs { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; border-top: 3px solid currentColor; }
+  .tabs a { display: grid; grid-template-columns: 52px 1fr auto; align-items: baseline; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: clamp(22px, 2.6vw, 36px); font-weight: 500; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .tabs a:hover, .tabs a:focus-visible { padding-left: 12px; }
+  .tabs .mono { font-size: 13px; opacity: 0.7; }
+
+  @media (max-width: 860px) {
+    .intro { min-height: 58svh; }
+    .chapter { min-height: 0; }
+    .spread { grid-template-columns: 1fr; }
+    .flip :global(.deck) { order: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cue span { animation: none; } }
 </style>

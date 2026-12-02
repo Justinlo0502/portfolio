@@ -1,0 +1,44 @@
+---
+title: SSB Quadrature Demodulator
+deck: Pulling one sideband out of a radio signal with op-amps and phase shifts.
+summary: An analog single-sideband demodulator that splits the signal into I and Q paths and uses an op-amp Hilbert transformer to reject the unwanted sideband, taken from simulation to a PCB and automated bench tests.
+date: 2025-03-01
+status: complete
+domain: hardware
+category: academic
+tags: [analog, rf, pcb, signal-processing]
+# REVIEW: course code and team members? The repo is named teamb10_demodulator.
+context: Course project, University of Toronto
+role: Circuit design, PCB layout, test automation
+tools: [Altium Designer, LTspice, Python]
+specs:
+  - label: Topology
+    value: Quadrature I/Q, cascaded all-pass Hilbert transformer
+  - label: Rejection
+    value: Over 5 dB sideband rejection
+  - label: Band
+    value: 100 Hz to 4 kHz audio
+  - label: PCB
+    value: Altium Designer
+links:
+  - label: Repository
+    url: https://github.com/Justinlo0502/teamb10_demodulator
+draft: false
+---
+
+## The idea
+
+Single-sideband radio sends only one half of the spectrum. To get the audio
+back, the receiver splits the signal into in-phase and quadrature paths, shifts
+one by 90°, and adds them so that one sideband cancels out.
+
+## The build
+
+The 90° shift comes from op-amps wired as cascaded all-pass filters, a Hilbert
+transformer topology. I simulated it in LTspice, laid out the board in Altium
+Designer, and wrote Python scripts that drove the lab instruments to sweep the
+frequency response across the 100 Hz to 4 kHz audio band automatically.
+
+## What I learned
+
+{/* REVIEW: add a line or two. */}

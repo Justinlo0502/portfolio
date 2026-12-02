@@ -1,0 +1,46 @@
+---
+title: Squat Depth Analyzer
+deck: A stick figure on a VGA screen that tells you whether you hit depth.
+summary: An FPGA system that reads a leg-mounted accelerometer, works out knee angle in real time, and draws a 60 FPS stick-figure replay that calls each squat deep enough or not.
+date: 2025-03-01
+status: complete
+domain: both
+category: academic
+tags: [fpga, embedded, graphics, sensors]
+# REVIEW: which course was this for (ECE243?) and was it with a partner?
+context: Course project, University of Toronto
+role: Embedded software, graphics, sensor interface
+tools: [C++, Nios V, FPGA, Arduino, MPU6050]
+specs:
+  - label: CPU
+    value: Nios V soft processor on FPGA
+  - label: Display
+    value: VGA, 320×240, double-buffered, 60 FPS
+  - label: Sensor
+    value: MPU6050 accelerometer via Arduino
+  - label: Link
+    value: Custom 8-bit parallel bus over GPIO
+links:
+  - label: GitHub
+    url: https://github.com/Justinlo0502/squat-depth-analyzer
+draft: false
+---
+
+## The idea
+
+Am I going deep enough? A sensor on the leg measures the angle, and the FPGA
+shows a live stick figure that copies the movement and judges each rep.
+
+## How it works
+
+- **Sensing.** An Arduino reads an MPU6050 accelerometer and sends angle data to
+  the FPGA over a custom 8-bit parallel protocol on memory-mapped GPIO registers.
+- **Analysis.** The Nios V soft processor computes joint angles in real time and
+  checks them against a depth threshold.
+- **Graphics.** I wrote the renderer from scratch in C++: Bresenham lines, filled
+  circles using 8-octant symmetry, and an 8×8 bitmap font, drawn into two frame
+  buffers at 320×240 so the animation runs at 60 FPS without tearing.
+
+## What I learned
+
+{/* REVIEW: add a line or two. */}

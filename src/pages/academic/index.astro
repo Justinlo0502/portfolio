@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHero from '../../components/SectionHero.astro';
+import Spread from '../../components/Spread.astro';
+import { getProjects, getLookEntries, categoryOf } from '../../lib';
+import { waveFor } from '../../looks';
+
+const projects = (await getProjects()).filter((p) => categoryOf(p) === 'academic');
+const looks = await getLookEntries();
+const statusLabel: Record<string, string> = { 'in-progress': 'In progress', placeholder: 'Coming soon' };
+---
+<Base title="Academic projects · Justin Lo" current="academic">
+  <SectionHero title="Academic projects" intro="Course projects from U of T engineering: digital logic, analog circuits and embedded systems, built and demoed." wave="mixed" />
+  {projects.map((p, i) => {
+    const l = looks.find((e) => e.kind === 'project' && e.id === p.id)!;
+    return (
+      <Spread
+        look={l.look}
+        href={`/projects/${p.id}/`}
+        title={p.data.title}
+        transitionName={`title-project-${p.id}`}
+        meta={[String(p.data.date.getUTCFullYear()), p.data.context, p.data.domain].filter(Boolean) as string[]}
+        wave={waveFor(p.data.domain)}
+        flip={i % 2 === 1}
+        deck={p.data.deck}
+        summary={p.data.summary}
+        credits={p.data.specs.slice(0, 5)}
+        cover={p.data.cover}
+        coverAlt={p.data.coverAlt}
+        flag={statusLabel[p.data.status]}
+        cta="Read the feature"
+      />
+    );
+  })}
+</Base>

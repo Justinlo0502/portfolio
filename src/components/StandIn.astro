@@ -1,0 +1,40 @@
+---
+// Drawn placeholder used until a real photo exists: a circuit board on a
+// tinted ground, in the look's colours. Deterministic per seed.
+interface Props { seed?: string; label?: string; ratio?: string; tone?: string }
+const { seed = 'x', label = 'Photo coming soon', ratio = '4 / 3', tone = 'currentColor' } = Astro.props;
+
+let s = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7;
+const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const W = 800, H = 600;
+const bx = W * (0.14 + r() * 0.08), by = H * (0.16 + r() * 0.08);
+const bw = W * (0.6 + r() * 0.14), bh = H * (0.56 + r() * 0.1);
+const rot = (r() - 0.5) * 12;
+const traces = Array.from({ length: 16 }, () => {
+  const x = bx + 20 + r() * (bw - 40), y = by + 20 + r() * (bh - 40), x2 = bx + 20 + r() * (bw - 40), m = (x + x2) / 2;
+  return `M${x} ${y}H${m}L${m + 16} ${y + 16}H${x2}`;
+});
+const chips = Array.from({ length: 4 }, () => {
+  const w = 44 + r() * 90, h = w * (0.55 + r() * 0.5);
+  return { x: bx + 24 + r() * (bw - w - 48), y: by + 24 + r() * (bh - h - 48), w, h };
+});
+const pads = Array.from({ length: 14 }, () => ({ x: bx + 14 + r() * (bw - 28), y: by + 14 + r() * (bh - 28) }));
+---
+<figure class="standin" style={`aspect-ratio:${ratio};color:${tone}`}>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width={W} height={H} fill="currentColor" opacity="0.14" />
+    <g transform={`rotate(${rot} ${W / 2} ${H / 2})`}>
+      <rect x={bx + 14} y={by + 18} width={bw} height={bh} rx="14" fill="#000" opacity="0.22" />
+      <rect x={bx} y={by} width={bw} height={bh} rx="14" fill="currentColor" opacity="0.5" />
+      {traces.map((d) => <path d={d} stroke="currentColor" stroke-width="2.4" fill="none" opacity="0.65" />)}
+      {chips.map((c) => <><rect x={c.x} y={c.y} width={c.w} height={c.h} rx="4" fill="#111" /><rect x={c.x} y={c.y} width={c.w} height={c.h * 0.22} rx="4" fill="#fff" opacity="0.08" /></>)}
+      {pads.map((p) => <circle cx={p.x} cy={p.y} r="5" fill="#d8b262" />)}
+    </g>
+  </svg>
+  <figcaption class="mono">{label}</figcaption>
+</figure>
+<style>
+  .standin { position: relative; margin: 0; overflow: hidden; width: 100%; }
+  .standin svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  figcaption { position: absolute; left: 14px; bottom: 10px; opacity: 0.75; }
+</style>

@@ -1,0 +1,83 @@
+---
+// One "look": a full-height spread on its own colour field, photo on one
+// side, title, deck, summary and credits on the other. Used on every
+// section page.
+import { Image } from 'astro:assets';
+import Background from './Background.astro';
+import StandIn from './StandIn.astro';
+import { lookStyle, type Look } from '../looks';
+
+interface Props {
+  look: Look;
+  href: string;
+  title: string;
+  transitionName: string;
+  meta: string[];
+  wave: string;
+  flip?: boolean;
+  deck?: string;
+  summary: string;
+  credits?: { label: string; value: string }[];
+  cover?: any;
+  coverAlt?: string;
+  logo?: any;
+  logoUrl?: string;
+  flag?: string;
+  cta: string;
+}
+const { look, href, title, transitionName, meta, wave, flip, deck, summary, credits = [], cover, coverAlt, logo, logoUrl, flag, cta } = Astro.props;
+const logoBg = look.logoBg ?? '#f4f0e8';
+---
+<section class:list={['look band', { flip }]} style={lookStyle(look)}>
+  <Background wave={wave as any} lines={3} opacity={0.32} />
+  <div class="wrap spread">
+    <a class="photo" href={href} aria-label={title} tabindex="-1">
+      <div class="ph" data-parallax>
+        {cover
+          ? <Image src={cover} alt={coverAlt ?? ''} width={1400} class="img" />
+          : logo
+            ? <div class="logo-card" style={`background:${logoBg}`}><Image src={logo} alt={`${title} logo`} width={800} /></div>
+          : logoUrl
+            ? <div class="logo-card" style={`background:${logoBg}`}><img src={logoUrl} alt={`${title} logo`} loading="lazy" /></div>
+            : <StandIn seed={title} ratio="4 / 5" tone={look.ink} label="Photo coming soon" />}
+      </div>
+    </a>
+    <div class="copy">
+      <h2 class="display title" data-split transition:name={transitionName}>{title}</h2>
+      <p class="mono meta-row">{meta.map((m) => <span>{m}</span>)}{flag && <span class="flag">{flag}</span>}</p>
+      {deck && <p class="deck">{deck}</p>}
+      <p class="sum">{summary}</p>
+      {credits.length > 0 && (
+        <dl class="credits" data-credits>{credits.map((c) => (<><dt>{c.label}</dt><dd>{c.value}</dd></>))}</dl>
+      )}
+      <a class="cta" href={href}><span>{cta}</span><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .look { position: relative; min-height: 92svh; display: grid; align-items: center; padding-block: clamp(64px, 8vw, 120px); overflow: hidden; }
+  .spread { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
+  .flip .photo { order: 2; }
+  .photo { display: block; overflow: hidden; }
+  .ph { transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
+  .photo:hover .ph { transform: scale(1.03); }
+  .photo :global(.img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .logo-card { aspect-ratio: 4 / 5; display: grid; place-items: center; background: #f4f0e8; padding: 18%; }
+  .logo-card :global(img) { width: 100%; height: auto; object-fit: contain; }
+  .title { font-size: clamp(30px, 4.8vw, 76px); overflow-wrap: anywhere; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 20px 0 0; opacity: 0.85; }
+  .flag { background: var(--fg); color: var(--bg); padding: 0 7px; }
+  .deck { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.3; margin: 22px 0 0; max-width: 32ch; font-weight: 500; }
+  .sum { margin: 14px 0 26px; max-width: 46ch; opacity: 0.88; }
+  .credits { border-top: 1px solid currentColor; padding-top: 14px; max-width: 480px; }
+  .cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; padding: 15px 22px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, gap 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .cta svg { width: 26px; height: 13px; }
+  .cta:hover { background: var(--fg); color: var(--bg); gap: 22px; }
+  @media (max-width: 860px) {
+    .spread { grid-template-columns: 1fr; }
+    .flip .photo { order: 0; }
+    .photo { max-width: 520px; }
+    .look { min-height: auto; }
+  }
+</style>

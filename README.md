@@ -38,6 +38,18 @@ Don't put video files in this repo. Upload to YouTube (unlisted is fine), Vimeo
 or Cloudflare Stream and paste the share link under `videos:`. The page embeds
 it automatically.
 
+## Content types
+
+| Folder | What | Key fields |
+|---|---|---|
+| `src/content/projects/<slug>/` | Projects (course, personal) | title, summary, date, status (complete / in-progress / placeholder), domain (hardware / software / both), context, specs, cover, gallery, videos |
+| `src/content/teams/<slug>/` | Design teams (HPVDT) | name, role, start/end, contributions (one per board/system) |
+| `src/content/experience/<slug>.md` | Jobs and internships | company, role, start/end, summary, highlights |
+| `src/content/journal/<slug>/` | Casual hobby posts (contact-sheet layout) | title, date, photos, optional project link |
+
+All fields are defined in `src/content.config.ts`. Lines marked `REVIEW:` are
+notes for Justin to check; they never show on the site.
+
 ## Where things live
 
 ```

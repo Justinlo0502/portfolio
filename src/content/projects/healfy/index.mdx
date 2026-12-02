@@ -1,0 +1,54 @@
+---
+title: Healfy
+# REVIEW: deck is a drafted subtitle; rewrite or delete.
+deck: Strava, Garmin and a coach that reads my own numbers.
+summary: A personal training dashboard and AI coach that turns my Strava and Garmin data into training-load insight, with a chatbot that answers questions from my own numbers.
+# REVIEW: date is a guess. Use when it first worked end to end.
+date: 2026-09-01
+status: in-progress
+domain: software
+category: personal
+tags: [web, data, ai]
+context: Personal
+role: Design and full-stack development
+tools: [Next.js, TypeScript, Prisma, Postgres, Vercel, Claude API]
+specs:
+  - label: Data
+    value: Strava (official OAuth), Garmin Connect (opt-in)
+  - label: Metrics
+    value: HR zones, ACWR training load, aerobic efficiency, HR drift
+  - label: Coach
+    value: LLM with tool calls into my own database
+  - label: Sync
+    value: Strava webhooks + nightly cron
+links:
+  - label: Source code
+    url: https://github.com/Justinlo0502/healfy
+# REVIEW: add a live link if you want it public (probably not, it's your health data).
+draft: false
+---
+
+## Why
+
+Strava knows my runs, Garmin knows my recovery, and neither tells me whether this
+week's plan actually matched what I did. Healfy puts both in one place.
+
+## What it does
+
+- Pulls activities and heart-rate and pace streams from Strava, with webhooks so
+  a new run shows up within seconds.
+- Optionally pulls Body Battery, HRV and training readiness from Garmin Connect.
+  Only an encrypted session token is stored, never the password.
+- Computes real training-science metrics: HR zones, acute-to-chronic workload
+  ratio, aerobic efficiency and HR drift. The math lives in one pure module with
+  no I/O, so it is easy to test.
+- Compares the plan with what actually happened.
+- An AI coach answers questions like "am I overtraining?" by querying the
+  database through tool calls, so its answers come from my data, not guesses.
+
+## Stack
+
+Next.js (App Router) on Vercel, Prisma with Postgres, the Strava API, the
+community `garmin-connect` client, and the Claude API for the coach.
+
+{/* REVIEW: screenshots of the dashboard and a chat answer would carry this page. */}

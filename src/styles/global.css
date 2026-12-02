@@ -1,30 +1,92 @@
-/* Design-neutral base. The real visual system lands once the concept is chosen. */
+/*
+  Signal / Lookbook design system. See DESIGN.md.
+  - Display: Panchang (Fontshare), extended, always uppercase.
+  - Text: Switzer (Fontshare).
+  - Data: Martian Mono, only for specs, dates and readouts.
+  Panchang and Switzer are loaded by Astro's Fonts API (astro.config.mjs).
+*/
+@import '@fontsource-variable/martian-mono';
+
 :root {
-  --bg: #fafaf8;
-  --fg: #111;
-  --muted: #6b6b6b;
-  --rule: #e2e2de;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
-  --gutter: clamp(16px, 4vw, 48px);
-  --measure: 68ch;
+  --paper: #ebe6dc;
+  --ink: #1d1b18;
+  --muted: #615b52;
+  --rule: #d3ccbf;
+  --indigo: #2c3a63;
+  --clay: #b4573a;
+  --moss: #4f5f47;
+  --ochre: #d9a948;
+  --rose: #d9b9a6;
+  --film: #1a1917;
+  --display: var(--font-panchang, 'Arial Black'), 'Arial Black', sans-serif;
+  --text: var(--font-switzer, system-ui), system-ui, sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, monospace;
+  --gutter: max(5vw, 16px);
+  --measure: 66ch;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0f0f0e; --fg: #f2f2ee; --muted: #9a9a94; --rule: #2a2a27; }
+  :root { --paper: #171614; --ink: #ece7dd; --muted: #a59e92; --rule: #34312c; color-scheme: dark; }
 }
-*, *::before, *::after { box-sizing: border-box; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  line-height: 1.55;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 var(--text);
+  overflow-x: clip;
 }
 img, video, iframe { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
-main { padding: var(--gutter); }
+a { color: inherit; text-underline-offset: 4px; }
+::selection { background: var(--ochre); color: #1d1b18; }
+
+.band { padding-left: var(--gutter); padding-right: var(--gutter); }
+.wrap { max-width: 1320px; margin: 0 auto; }
+
+.display {
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+.mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.01em; line-height: 1.7; }
 .muted { color: var(--muted); }
+
+/* Credits list: lookbook-style "wearing" line, but parts and specs. */
+.credits { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+.credits dt { opacity: 0.62; }
+.credits dd { margin: 0; }
+
+/* Browser surfaces carry the design too. */
+:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+html { scrollbar-color: var(--ink) var(--paper); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* Long-form article text */
+.prose { max-width: var(--measure); font-size: 18px; }
+.prose h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.05; letter-spacing: -0.01em; margin: 1.6em 0 0.4em; }
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { font-size: 20px; margin: 1.4em 0 0.3em; }
+.prose p:first-of-type::first-letter { font-family: var(--display); font-weight: 800; float: left; font-size: 3.6em; line-height: 0.82; padding: 0.06em 0.1em 0 0; color: var(--look, var(--clay)); }
+.prose ul { padding-left: 1.1em; }
+.prose li { margin: 0.35em 0; }
+.prose li::marker { color: var(--look, var(--clay)); }
+.prose table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 1.2em 0; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.prose th { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); }
+.prose td:first-child { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.prose code { font-family: var(--mono); font-size: 0.82em; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 0.1em 0.35em; border-radius: 3px; }
+.prose blockquote { margin: 1.4em 0; padding-left: 20px; border-left: 4px solid var(--look, var(--clay)); font-size: 1.3em; line-height: 1.35; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Buttons give under the finger: a small press, no bounce. */
+:where(.go, .cta, .chips a, .back):active { transform: scale(0.97); }

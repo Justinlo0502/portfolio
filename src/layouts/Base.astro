@@ -1,28 +1,92 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
 import '../styles/global.css';
+import { SECTIONS, type SectionKey } from '../lib';
 
 interface Props {
   title?: string;
   description?: string;
+  // Masthead colours, for pages that open on a colour field.
+  mastBg?: string;
+  mastFg?: string;
+  current?: SectionKey | 'home' | 'journal';
 }
 const {
   title = 'Justin Lo',
   description = 'Engineering portfolio: hardware, firmware and software projects.',
+  mastBg = '#ebe6dc',
+  mastFg = '#1d1b18',
+  current,
 } = Astro.props;
+const offlineFonts = process.env.OFFLINE_FONTS === '1';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content={mastBg} />
+    {!offlineFonts && <Font cssVariable="--font-panchang" preload />}
+    {!offlineFonts && <Font cssVariable="--font-switzer" preload />}
+    <ClientRouter />
   </head>
   <body>
-    <slot name="background" />
+    <header class="mast band" style={`background:${mastBg};color:${mastFg}`} transition:animate="none">
+      <div class="wrap row">
+        <a class="name" href="/">Justin Lo</a>
+        <nav aria-label="Sections">
+          {SECTIONS.map((s) => (
+            <a href={s.href} aria-current={current === s.key || (current === 'journal' && s.key === 'outside') ? 'page' : undefined}>{s.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
     <main>
       <slot />
     </main>
+    <footer class="foot band" id="about">
+      <div class="wrap">
+        <p class="big">Build something together?</p>
+        <div class="cols">
+          <p>Justin Lo studies electrical and computer engineering at the University of Toronto. FPGA design, circuit boards and embedded firmware by day; jazz and dragon boat the rest of the time.</p>
+          <ul class="links">
+            <li><a href="https://github.com/Justinlo0502">GitHub ↗</a></li>
+            <li><a href="https://linkedin.com/in/jchlo">LinkedIn ↗</a></li>
+            <li><a href="/journal/">Journal</a></li>
+          </ul>
+          <p class="mono fine">© {new Date().getFullYear()} Justin Lo<br />Toronto, Canada</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import { initSignals, destroySignals } from '../scripts/signal';
+      import { initMotion } from '../scripts/motion';
+      document.addEventListener('astro:page-load', () => { initSignals(); initMotion(); });
+      document.addEventListener('astro:before-swap', destroySignals);
+    </script>
   </body>
 </html>
+
+<style>
+  .mast { position: relative; z-index: 10; padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 18px; transition: background 0.4s, color 0.4s; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .name { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: 0.02em; text-decoration: none; }
+  nav { display: flex; gap: clamp(16px, 2.4vw, 34px); font-size: 15px; font-weight: 500; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { white-space: nowrap; flex-shrink: 0; }
+  @media (max-width: 760px) { .row { flex-direction: column; align-items: flex-start; gap: 8px; } nav { width: 100%; font-size: 14px; } }
+  nav a { text-decoration: none; padding-block: 6px; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 0.35s cubic-bezier(.16, 1, .3, 1); }
+  nav a:hover, nav a[aria-current] { background-size: 100% 2px; }
+  .foot { background: var(--film); color: #f1f0ec; padding-block: clamp(64px, 9vw, 140px) max(32px, env(safe-area-inset-bottom)); }
+  .big { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; font-size: clamp(36px, 6.4vw, 96px); color: var(--ochre); margin: 0; max-width: 14ch; text-wrap: balance; }
+  .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 56px; align-items: start; }
+  .cols p { margin: 0; max-width: 46ch; color: #d9d8d3; }
+  .links { list-style: none; padding: 0; margin: 0; font-size: 18px; font-weight: 500; }
+  .links li { margin-bottom: 6px; }
+  .fine { color: #9b9ba1 !important; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+</style>

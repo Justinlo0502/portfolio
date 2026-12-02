@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import { render, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { getJournal } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getJournal();
+  return posts.map((p, i) => ({ params: { slug: p.id }, props: { post: p, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const project = data.project ? await getEntry(data.project) : undefined;
+const date = data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<Base title={`${data.title} · Journal · Justin Lo`} description={data.summary} mastBg="#141414" mastFg="#f1f0ec" current="journal">
+  <article class="post band">
+    <div class="wrap">
+      <a class="back" href="/journal/"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Contact sheet</a>
+      <h1 class="display t" data-split>{data.title}</h1>
+      <p class="mono meta"><span>{date}</span><span>{data.photos.length} frames</span>{project && <a href={`/projects/${project.id}/`}>From {project.data.title}</a>}</p>
+      <div class="lead">
+        {data.summary && <p class="sum">{data.summary}</p>}
+        <div class="prose"><Content /></div>
+      </div>
+
+      <div class="prints">
+        {data.photos.map((ph, i) => (
+          <figure class={i === 0 ? 'first' : ''}>
+            <Image src={ph.src} alt={ph.alt} width={i === 0 ? 2000 : 1200} />
+            <figcaption class="mono"><span>{String(i + 1).padStart(2, '0')}</span>{ph.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} /></div>)}
+
+      <nav class="pager mono" aria-label="More posts">
+        {newer ? <a href={`/journal/${newer.id}/`}>← {newer.data.title}</a> : <span></span>}
+        {older && <a href={`/journal/${older.id}/`}>{older.data.title} →</a>}
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post { background: #22201d; color: #f1f0ec; padding-block: clamp(32px, 5vw, 72px) clamp(56px, 8vw, 120px); --look: var(--ochre); }
+  .back { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; margin-bottom: clamp(28px, 5vw, 64px); }
+  .back svg { width: 22px; height: 11px; }
+  .t { font-size: clamp(32px, 6vw, 88px); max-width: 18ch; color: var(--ochre); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; color: #ff8a3c; }
+  .lead { margin: clamp(24px, 4vw, 48px) 0; display: grid; gap: 8px; }
+  .sum { font-size: clamp(20px, 2vw, 26px); line-height: 1.3; font-weight: 500; margin: 0; max-width: 36ch; }
+  .prose { color: #d6d5cf; }
+  .prints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .prints figure { margin: 0; background: #f1f0ec; padding: 10px 10px 0; }
+  .prints .first { grid-column: 1 / -1; }
+  .prints :global(img) { width: 100%; }
+  figcaption { color: #333; padding: 8px 2px 10px; display: flex; gap: 12px; }
+  figcaption span { color: #c2410c; }
+  .vid { margin-top: 24px; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 18px; border-top: 1px solid #3a3a3a; }
+  @media (max-width: 700px) { .prints { grid-template-columns: 1fr; } }
+</style>
