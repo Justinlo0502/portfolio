@@ -24,7 +24,9 @@ const WATCH=`(()=>{const seen=new WeakMap();window.__titles=seen;
     const s=seen.get(el)||{low:0,flash:false};const line=el.querySelector(':scope > div > div');
     if(line){const m=getComputedStyle(line).transform.match(/-?[\\d.]+/g);const h=line.offsetHeight||1;if(m)s.low=Math.max(s.low,(+m[5])/h);}
     else{const r=el.getBoundingClientRect();if(r.width&&r.top<innerHeight&&r.bottom>0&&getComputedStyle(el).visibility==='visible'&&!('morphed' in el.dataset))s.flash=true;}
-    seen.set(el,s);});requestAnimationFrame(tick)};requestAnimationFrame(tick)})()`;
+    seen.set(el,s);});requestAnimationFrame(later)};
+  // Sample after every other frame callback (GSAP's included) has run, so we see what was actually painted.
+  const later=()=>setTimeout(tick,0);requestAnimationFrame(later)})()`;
 // Titles on the current page whose entrance didn't show. Skipped with reduced motion and for titles that morphed in.
 const TITLES=`(() => {
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return [];
@@ -32,7 +34,7 @@ const TITLES=`(() => {
   document.querySelectorAll('[data-split]').forEach(el=>{
     const s=window.__titles.get(el); const name=el.textContent.trim().slice(0,28);
     if('morphed' in el.dataset){ if(getComputedStyle(el).visibility!=='visible') bad.push('morphed title hidden: '+name); return; }
-    if(!s||s.low<0.3) bad.push('no reveal: '+name+(s?' (lowest '+Math.round(s.low*100)+'%)':''));
+    if(!s||s.low<0.5) bad.push('no reveal: '+name+(s?' (lowest '+Math.round(s.low*100)+'%)':''));
     if(s&&s.flash) bad.push('flashed before split: '+name);
   });
   return bad.slice(0,12);
@@ -46,6 +48,9 @@ async function scrollThrough(p,step=350){const H=await p.evaluate(()=>document.d
   for (const [w,h,tag,rm] of [[1440,900,'desktop',false],[390,844,'phone',false],[1440,900,'reduced',true]].filter(m=>!process.env.ONLY||m[2]===process.env.ONLY)){
     const ctx=await b.newContext({viewport:{width:w,height:h},reducedMotion:rm?'reduce':'no-preference'});
     await ctx.addInitScript(WATCH);
+    // Pages take a moment to arrive on the live site. The view transition holds painting while the next page
+    // downloads, which is what used to swallow title reveals, so add that wait here too (LATENCY=ms, default 400).
+    await ctx.route(r=>r.pathname.endsWith('/'),async route=>{await new Promise(z=>setTimeout(z,+(process.env.LATENCY??400)));route.continue()});
     const p=await ctx.newPage(); const errs=[];
     p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'&&!/TUNNEL|net::/.test(m.text()))errs.push(m.text())});
     for(const url of PAGES){
