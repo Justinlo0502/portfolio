@@ -1,0 +1,30 @@
+/* Design-neutral base. The real visual system lands once the concept is chosen. */
+:root {
+  --bg: #fafaf8;
+  --fg: #111;
+  --muted: #6b6b6b;
+  --rule: #e2e2de;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 68ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f0f0e; --fg: #f2f2ee; --muted: #9a9a94; --rule: #2a2a27; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+img, video, iframe { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+main { padding: var(--gutter); }
+.muted { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

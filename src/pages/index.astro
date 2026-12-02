@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Background from '../components/Background.astro';
+import { getProjects } from '../lib';
+
+const projects = await getProjects();
+---
+<Base>
+  <Background slot="background" />
+
+  <header data-reveal>
+    <p class="muted">Placeholder home page</p>
+    <h1>Justin Lo</h1>
+    <p>Hardware and software engineer. Real design coming soon.</p>
+  </header>
+
+  <section>
+    <h2>Projects</h2>
+    {projects.length === 0 && <p class="muted">No published projects yet.</p>}
+    <ul class="grid">
+      {projects.map((p) => (
+        <li data-reveal>
+          <a href={`/projects/${p.id}/`}>
+            <Image src={p.data.cover} alt={p.data.coverAlt} width={800} />
+            <h3>{p.data.title}{p.data.draft && <span class="muted"> (draft)</span>}</h3>
+            <p class="muted">{p.data.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { initReveals } from '../scripts/motion';
+  initReveals();
+</script>
+
+<style>
+  .grid { list-style: none; padding: 0; display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .grid a { text-decoration: none; }
+</style>

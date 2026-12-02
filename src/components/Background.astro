@@ -1,0 +1,12 @@
+---
+// Placeholder for the interactive background (dot grid / waveform / etc.).
+// It sits fixed behind the page. The chosen concept will replace the script below.
+---
+<canvas id="bg" aria-hidden="true"></canvas>
+<style>
+  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+</style>
+<script>
+  import { initBackground } from '../scripts/background';
+  initBackground(document.getElementById('bg') as HTMLCanvasElement);
+</script>

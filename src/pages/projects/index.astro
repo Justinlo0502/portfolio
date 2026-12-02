@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib';
+const projects = await getProjects();
+---
+<Base title="Projects · Justin Lo">
+  <h1>Projects</h1>
+  <ul>
+    {projects.map((p) => (
+      <li><a href={`/projects/${p.id}/`}>{p.data.title}</a> <span class="muted">{p.data.date.getFullYear()}</span></li>
+    ))}
+  </ul>
+</Base>
