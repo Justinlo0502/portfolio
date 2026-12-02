@@ -19,16 +19,18 @@ const files = import.meta.glob<ImageMetadata>(
   '/photos/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
-// A team or club mark: photos/outside/dragon-boat/logo.png (or .svg). It sits
-// beside the title instead of joining the gallery.
+// Team and club marks: any file whose name starts with "logo" in the folder,
+// e.g. photos/outside/dragon-boat/logo.png or photos/outside/jazz/logo-skule-nite.png.
+// They're shown as objects on the page (a coin, a record sleeve or label)
+// instead of joining the gallery.
 const logoFiles = import.meta.glob<ImageMetadata>(
-  '/photos/*/*/logo.{svg,png,webp,jpg,jpeg,SVG,PNG,WEBP,JPG,JPEG}',
+  '/photos/*/*/logo*.{svg,png,webp,jpg,jpeg,SVG,PNG,WEBP,JPG,JPEG}',
   { eager: true, import: 'default' },
 );
-export function folderLogo(section: Section, slug: string): ImageMetadata | undefined {
+const isLogo = (name: string) => /^logo/i.test(name);
+export function folderLogos(section: Section, slug: string): ImageMetadata[] {
   const dir = `/photos/${section}/${slug}/`;
-  const key = Object.keys(logoFiles).find((p) => p.startsWith(dir));
-  return key ? logoFiles[key] : undefined;
+  return Object.keys(logoFiles).filter((p) => p.startsWith(dir) && isLogo(p.slice(dir.length))).sort().map((p) => logoFiles[p]);
 }
 
 const captionFiles = import.meta.glob<string>('/photos/*/*/captions.txt', {
@@ -68,7 +70,7 @@ export function folderPhotos(section: Section, slug: string, title: string) {
   const all = Object.keys(files)
     .filter((p) => p.startsWith(dir))
     .map((p) => p.slice(dir.length))
-    .filter((name) => stem(name).toLowerCase() !== 'logo')
+    .filter((name) => !isLogo(name))
     .sort(byName)
     .map((name, i) => {
       const caption = captions.get(stem(name).toLowerCase()) ?? captionFromName(name);

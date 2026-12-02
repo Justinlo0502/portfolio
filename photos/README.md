@@ -25,8 +25,9 @@ two minutes. Full-size phone photos are fine: the site resizes and compresses th
 
 - **Order** is by file name. Phone photos are already in shooting order. To force an
   order, rename them `01-...`, `02-...`.
-- **Logo:** a file called `logo.png` (or `.svg`) is a team or club logo, not a photo. It
-  shows beside the title instead of in the gallery.
+- **Logos:** any file whose name starts with `logo` (`logo.png`, `logo-skule-nite.png`) is a
+  team or club logo, not a photo. It's shown as an object on the page (a coin, the record
+  sleeve or label, or a badge by the title) instead of in the gallery.
 - **Cover:** name a photo `cover.jpg` to make it the big photo at the top. Otherwise
   the first photo is the cover (unless the write-up already picked one).
 - **Captions:** a descriptive file name becomes the caption, so

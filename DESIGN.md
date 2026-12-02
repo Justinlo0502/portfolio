@@ -121,13 +121,15 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on
   pointer move.
-- Team and club marks: a `logo.png`/`.svg` in a hobby's photo folder. Logos
+- Team and club marks: any `logo*.png`/`.svg` in a hobby's photo folder
+  (several are fine, e.g. `logo-skule-nite.png`). Logos
   are treated as real objects, never pasted flat. A round crest (Iron Dragons)
   is struck as a 3D coin (`Coin.astro`, `src/scripts/objects.ts`): enamel
   front in a brass bezel, brass back with the name in relief, reeded edge. It
   sways, leans toward the pointer and is tossed over on tap. It fills the
   photo slot until photos arrive, then shrinks to a brass-ringed badge by the
-  title. A wide wordmark (Skule Orchestra) is printed on the record sleeve,
+  title. On Music, a round crest (Skule Nite) is the record's centre label,
+  turning with it, and a wide wordmark (Skule Orchestra) is printed on the sleeve,
   which is built as three planes (sleeve back, disc, grained front) that lean
   toward the pointer, the disc sliding out on hover; with photos it becomes a
   badge on a paper chip. The section takes the club's colours so the logo is
