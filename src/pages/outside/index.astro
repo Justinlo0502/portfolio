@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Background from '../../components/Background.astro';
+import Scene from '../../components/Scene.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
 import Gallery from '../../components/Gallery.astro';
 import { getOutside } from '../../lib';
@@ -17,7 +18,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
     <div class="wrap in">
       <h1 class="display t" data-split>After hours</h1>
       <div class="row">
-        <p class="intro">Music, the boat, the gym and a camera. The signal keeps running after work, it just changes instrument. Hover one to switch it.</p>
+        <p class="intro">Music, the boat, the gym, a camera and a ball. The signal keeps running after work, it just changes instrument. Hover one to switch it.</p>
         <ul class="chips">
           {items.map((it) => <li><a href={`#${it.id}`} data-wave-hover="#outside-signal" data-wave={it.data.wave}>{it.data.title}</a></li>)}
         </ul>
@@ -27,12 +28,25 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
 
   {rendered.map(({ it, Content }, i) => {
     const look = lookFor(i, it.data.look);
+    // A round or square mark (a team crest) can stand in for photos; a wide wordmark sits by the title.
+    const crest = it.logo && it.logo.width / it.logo.height < 1.4;
+    const tile = !it.data.cover && crest;
+    // With no photos yet, a wordmark is printed on the record sleeve instead.
+    const sleeve = !it.data.cover && !crest && it.logo && it.data.wave === 'swing';
+    const badge = it.logo && !tile && !sleeve;
     return (
       <section class:list={['hobby band', { flip: i % 2 === 1 }]} id={it.id} style={lookStyle(look)}>
-        <Background wave={it.data.wave} lines={3} opacity={0.38} riders={it.data.rider ? [it.data.rider, it.data.rider, it.data.rider].slice(0, it.data.rider === 'boat' ? 1 : 3) : []} />
+        {it.data.scene ? <Scene kind={it.data.scene} />
+          : <Background wave={it.data.wave} lines={3} opacity={0.38} riders={it.data.rider ? [it.data.rider, it.data.rider, it.data.rider].slice(0, it.data.rider === 'boat' ? 1 : 3) : []} />}
         <div class="wrap spread">
           <div class="art">
             {it.data.cover ? <Image src={it.data.cover} alt={it.data.coverAlt ?? ''} width={1400} class="img" />
+              : tile ? (
+                <div class="mark-tile" style={`background:${look.ink}`}>
+                  <Image src={it.logo!} alt={`${it.data.where ?? it.data.title} logo`} width={720} class="mark-big" />
+                  <span class="mono" style={`color:${look.bg}`}>Photos coming soon</span>
+                </div>
+              )
               : it.data.wave === 'swing' ? (
                 <svg class="record" viewBox="0 0 400 400" role="img" aria-label="A jazz record sliding out of its sleeve">
                   <rect x="10" y="40" width="300" height="320" fill={look.ink} opacity="0.92" />
@@ -47,6 +61,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
                   <rect x="34" y="70" width="56" height="200" fill={look.bg} />
                   <rect x="104" y="70" width="70" height="70" fill={look.accent} />
                   <rect x="104" y="154" width="70" height="8" fill={look.bg} /><rect x="104" y="170" width="44" height="8" fill={look.bg} />
+                  {sleeve && <image href={it.logo!.src} x="24" y="292" width="166" height="50" preserveAspectRatio="xMinYMid meet"><title>{it.data.where}</title></image>}
                 </svg>
               ) : it.data.wave === 'stroke' ? (
                 <svg class="boat" viewBox="0 0 400 300" role="img" aria-label="A dragon boat crew pulling in time">
@@ -70,7 +85,12 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
           </div>
           <div class="copy">
             <h2 class="display title" data-split>{it.data.title}</h2>
-            {it.data.where && <p class="where">{it.data.where}</p>}
+            {it.data.where && (
+              <p class:list={['where', { 'has-mark': badge }]}>
+                {badge && <Image src={it.logo!} alt="" width={crest ? 128 : 360} class:list={['mark', { wide: !crest }]} style={crest ? '' : `background:${look.ink}`} />}
+                {it.data.where}
+              </p>
+            )}
             <p class="sum">{it.data.summary}</p>
             <div class="prose body"><Content /></div>
             {it.data.facts.length > 0 && <dl class="credits" data-credits>{it.data.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}</dl>}
@@ -100,6 +120,13 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .flip .art { order: 2; }
   .art :global(.img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .art svg { width: 100%; height: auto; display: block; }
+  .mark-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
+  .mark-tile :global(.mark-big) { width: 62%; height: auto; object-fit: contain; }
+  .mark-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
+  .where.has-mark { display: flex; align-items: center; gap: 14px; }
+  .where.has-mark { flex-wrap: wrap; }
+  .where :global(.mark) { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .where :global(.mark.wide) { width: auto; height: 46px; padding: 8px 12px; box-sizing: content-box; }
   .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
   .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
   .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }

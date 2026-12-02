@@ -19,6 +19,18 @@ const files = import.meta.glob<ImageMetadata>(
   '/photos/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
+// A team or club mark: photos/outside/dragon-boat/logo.png (or .svg). It sits
+// beside the title instead of joining the gallery.
+const logoFiles = import.meta.glob<ImageMetadata>(
+  '/photos/*/*/logo.{svg,png,webp,jpg,jpeg,SVG,PNG,WEBP,JPG,JPEG}',
+  { eager: true, import: 'default' },
+);
+export function folderLogo(section: Section, slug: string): ImageMetadata | undefined {
+  const dir = `/photos/${section}/${slug}/`;
+  const key = Object.keys(logoFiles).find((p) => p.startsWith(dir));
+  return key ? logoFiles[key] : undefined;
+}
+
 const captionFiles = import.meta.glob<string>('/photos/*/*/captions.txt', {
   eager: true,
   query: '?raw',
@@ -56,6 +68,7 @@ export function folderPhotos(section: Section, slug: string, title: string) {
   const all = Object.keys(files)
     .filter((p) => p.startsWith(dir))
     .map((p) => p.slice(dir.length))
+    .filter((name) => stem(name).toLowerCase() !== 'logo')
     .sort(byName)
     .map((name, i) => {
       const caption = captions.get(stem(name).toLowerCase()) ?? captionFromName(name);

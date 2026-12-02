@@ -14,10 +14,20 @@ still fits, then add it here.
 - **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
   like a probe: traces near it ring and flatten. The trace shape tells you the
   kind of work: smooth sine for hardware, square for software, in between for
-  both. Outside work the signal "changes instrument": `swing` (a 2:1 triplet
-  pulse) for jazz and `stroke` (a sharp catch that decays, once per stroke) for
-  dragon boat. This is the one signature motion. Don't add competing
-  background effects.
+  both. This is the signature motion on the engineering pages. Don't add
+  competing background effects there.
+- **After hours scenes.** Below the After hours intro (which keeps the signal,
+  "changing instrument" as you hover each hobby), every hobby spread swaps the
+  signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
+  canvas 2D). Each is printed linework in the field's ink with the accent spent
+  on one detail: dragon boat crews pulling across engraved water under a low
+  Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
+  drifting with a swing-time tune that lights up at a playhead (pointer bends
+  the staves), gym barbells doing reps as a Muybridge-style chronophotograph
+  with a depth line that flashes, a camera viewfinder with AF points locking
+  on, a light meter and a breathing aperture, and a soccer tactics board with
+  dashed pass arrows. Flat, editorial, never cartoonish. One scene per hobby;
+  new hobbies get a new scene in the same spirit, not the signal.
 - **Contact sheet.** The Journal is a roll of film: frames on a black strip with
   orange edge markings. Casual posts, photo first.
 
@@ -99,8 +109,15 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Photos drift slightly against the scroll inside a look.
 - Home chapters: decks deal in, then shuffle every few seconds (paused on hover
   or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
-- After hours: small icons (notes, dragon boat, weight plates, camera, ball)
-  ride the lead trace (`riders` on `Background`).
+- After hours intro: small icons (notes, dragon boat, weight plates, camera,
+  ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
+  screen; with reduced motion they draw one still frame and redraw only on
+  pointer move.
+- Team and club marks: a `logo.png`/`.svg` in a hobby's photo folder. A round
+  crest (Iron Dragons) fills the photo slot until photos arrive, then shrinks
+  to a badge by the title; a wide wordmark (Skule Orchestra) is printed on the
+  record sleeve, then becomes a badge on a paper chip. Logos keep their own
+  colours; they're the one place brand colour beats the muted palette.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages; on After hours a compact row of 4:5
