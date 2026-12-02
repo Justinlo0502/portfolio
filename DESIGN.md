@@ -102,10 +102,10 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 ## Sound
 
 - Quiet UI sound, synthesised in `src/scripts/sound.ts` (Web Audio, no files).
-  The palette is a jazz rhythm section played softly: a sax key-pad "thock" for
-  buttons, a paper flick plus tuck for the Shuffle button, and one vibraphone
-  note per page change. Each tab owns a note of a D-flat 6/9 chord, so moving
-  around the site plays a voicing. Toggling on plays a rising fifth.
+  Every cue is a small mechanical click, like a good keyboard switch: one click
+  for buttons, a paper flick plus a soft click for the Shuffle button, a
+  press-and-release pair when changing page, and a switch flicked up or down
+  for the sound toggle. Justin asked for button clicks, not chimes.
 - Nothing plays before the visitor's first click, tap or key press. Automatic
   deck shuffles, hovers and scrolling stay silent. Only deliberate actions make
   sound.
@@ -115,8 +115,8 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - The control is shaped as a small player: its empty `.now` slot is where the
   planned Spotify "Playing …" line goes. Grow it sideways; don't add a second
   corner widget.
-- Keep new cues in the same family (acoustic, short, low level). No chimes,
-  whooshes, game blips or sounds on hover.
+- Keep new cues in the same family (short mechanical clicks, low level). No
+  chimes, musical notes, whooshes, game blips or sounds on hover.
 
 ## Banned
 
