@@ -65,7 +65,8 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <script>
       import { initSignals, destroySignals } from '../scripts/signal';
       import { initMotion } from '../scripts/motion';
-      document.addEventListener('astro:page-load', () => { initSignals(); initMotion(); });
+      import { initFit } from '../scripts/fit';
+      document.addEventListener('astro:page-load', () => { initSignals(); initFit(); initMotion(); });
       document.addEventListener('astro:before-swap', destroySignals);
     </script>
   </body>
