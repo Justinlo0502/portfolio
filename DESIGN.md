@@ -92,6 +92,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 
 - **Lenis** smooth scroll, synced to GSAP ScrollTrigger.
 - **SplitText** line reveals on display titles only (lines slide up out of a mask).
+  Titles stay hidden (CSS) until they're split, so they never flash at full
+  size first. A title that morphs in from the previous page skips the reveal:
+  the morph is its entrance.
 - **View transitions** between pages (Astro `ClientRouter`); a project's title
   morphs from the home page into its page header.
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
@@ -105,7 +108,12 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with
-  `node scripts/check-motion.cjs` against `astro preview`.
+  `node scripts/check-motion.cjs` against `astro preview`; it also fails any
+  title whose reveal didn't visibly play, including after page changes and Back.
+- Motion starts as soon as the page is parsed, not on window load. Before
+  building tweens after a view transition, `initMotion` brings GSAP's clock up
+  to date (painting pauses during the swap, and with `lagSmoothing(0)` new
+  tweens would otherwise start already finished).
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 
