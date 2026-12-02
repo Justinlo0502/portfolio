@@ -1,0 +1,88 @@
+# Design brief: Signal / Lookbook
+
+The site is Justin Lo's engineering portfolio: PCBs, FPGAs, firmware and the
+software on top. It should read like a fashion lookbook made by an engineer,
+not like a developer template. Every Claude session working on this repo
+follows this file. If a choice isn't covered here, pick the bolder option that
+still fits, then add it here.
+
+## The idea
+
+- **Lookbook.** Each project is a "look": a full-height spread on its own
+  saturated colour field, a big photo, a huge title, and credits where a
+  lookbook would list garments, except they list parts and specs.
+- **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
+  like a probe: traces near it ring and flatten. The trace shape tells you the
+  kind of work: smooth sine for hardware, square for software, in between for
+  both. This is the one signature motion. Don't add competing background effects.
+- **Contact sheet.** The Journal is a roll of film: frames on a black strip with
+  orange edge markings. Casual posts, photo first.
+
+## Type
+
+| Role | Face | Notes |
+|---|---|---|
+| Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
+| Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
+| Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
+
+Fonts are fetched by Astro's Fonts API at build time (`astro.config.mjs`) and
+self-hosted. Don't add Google Fonts links. Don't use Inter, Bodoni, Playfair,
+Space Grotesk, Satoshi or system fonts as a display voice.
+
+## Colour
+
+Paper `#efeee9` and ink `#131316` are the neutral base. Colour comes in large
+flat fields that run to the screen edges, one per look (`src/looks.ts`):
+
+| Look | Ground | Ink | Accent |
+|---|---|---|---|
+| cobalt | `#2433ff` | `#f3f2ee` | `#d6ff3d` |
+| vermilion | `#ff4f1a` | `#15110f` | `#15110f` |
+| board | `#0c5a45` | `#eef3e6` | `#d6ff3d` |
+| lime | `#d6ff3d` | `#121212` | `#2433ff` |
+| lilac | `#c9b8ff` | `#16161a` | `#ff4f1a` |
+| carbon | `#17171a` | `#f1f0ec` | `#ff4f1a` |
+
+The cover is cobalt. The footer is film black `#141414` with lime type. A
+project keeps the same colour on the home page and its own page. Secondary text
+on a colour field is the field's ink at reduced opacity, never grey.
+
+## Layout
+
+- Full-bleed colour bands, content max 1320px, gutter `max(5vw, 16px)`.
+- Looks alternate photo left / photo right on desktop, stack on phones
+  (title, photo, credits).
+- Project pages open on the look's colour field with the title, then the cover
+  photo overlaps the field's bottom edge, then the article with a sticky side
+  column of role, tools and links.
+- Photos are the content. Big, cropped with intent, never in small card grids.
+
+## Motion
+
+- **Lenis** smooth scroll, synced to GSAP ScrollTrigger.
+- **SplitText** line reveals on display titles only (lines slide up out of a mask).
+- **View transitions** between pages (Astro `ClientRouter`); a project's title
+  morphs from the home page into its page header.
+- **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
+  canvas 2D fallback.
+- Photos drift slightly against the scroll inside a look.
+- Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
+  traces drawn once and redrawn only on pointer move.
+
+## Banned
+
+- Fade-up on every section; identical entrances everywhere.
+- Kicker or eyebrow labels above headings; numbered section labels as decoration.
+- Card grids of icon + heading + text; rounded soft-shadow boxes.
+- Gradient text, glassmorphism, neon-on-black, purple gradients.
+- React component kits (React Bits, Aceternity, Magic UI) used as-is.
+- Monospace used as a "techy" costume outside data.
+- Placeholder copy like "Lorem" or "Your text here" on the live site.
+
+## Checking work
+
+Build and look at it before calling it done: home, one project page, a team
+page and the Journal, at 390px and 1440px wide. Use the skills in
+`.claude/skills/` (`frontend-design`, `impeccable`, `gsap-*`) and run an
+Impeccable critique on big changes.

@@ -1,9 +1,33 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
-// Set `site` to your real domain once you have one (used for sitemaps, social cards).
+// Typefaces come from Fontshare (free for commercial use) and are downloaded
+// and self-hosted at build time by Astro's Fonts API. See DESIGN.md.
+// Set OFFLINE_FONTS=1 to build without network access (falls back to system fonts).
+const offline = process.env.OFFLINE_FONTS === '1';
+
 export default defineConfig({
   // site: 'https://example.com',
   integrations: [mdx()],
+  fonts: offline
+    ? []
+    : [
+        {
+          provider: fontProviders.fontshare(),
+          name: 'Panchang',
+          cssVariable: '--font-panchang',
+          weights: [700, 800],
+          styles: ['normal'],
+          fallbacks: ['Arial Black', 'sans-serif'],
+        },
+        {
+          provider: fontProviders.fontshare(),
+          name: 'Switzer',
+          cssVariable: '--font-switzer',
+          weights: [400, 500, 600],
+          styles: ['normal', 'italic'],
+          fallbacks: ['system-ui', 'sans-serif'],
+        },
+      ],
 });

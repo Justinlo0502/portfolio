@@ -3,7 +3,10 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
-import { getTeams, formatRange } from '../../lib';
+import FeatureHeader from '../../components/FeatureHeader.astro';
+import StandIn from '../../components/StandIn.astro';
+import { getTeams, getLookEntries, formatRange } from '../../lib';
+import { lookStyle } from '../../looks';
 
 export async function getStaticPaths() {
   const teams = await getTeams();
@@ -13,49 +16,80 @@ export async function getStaticPaths() {
 const { team } = Astro.props;
 const { data } = team;
 const { Content } = await render(team);
+const entries = await getLookEntries();
+const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
+const next = entries[(me.index + 1) % entries.length];
 ---
-<Base title={`${data.name} · Justin Lo`} description={data.summary}>
-  <article>
-    <p><a href="/">← Home</a></p>
-    <h1>{data.fullName}</h1>
-    <p>{data.summary}</p>
-    <p class="muted">{formatRange(data.start, data.end)} · {data.role}</p>
+<Base title={`${data.name} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="work">
+  <FeatureHeader
+    look={me.look}
+    transitionName={`title-team-${team.id}`}
+    meta={['Design team', formatRange(data.start, data.end)]}
+    title={data.name}
+    deck={data.fullName}
+    summary={data.summary}
+    domain={data.domain}
+    credits={[{ label: 'Role', value: data.role }, ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
+    cover={data.cover}
+    coverAlt={data.coverAlt}
+  />
 
-    {data.cover && <Image src={data.cover} alt={data.coverAlt ?? ''} width={1600} />}
-    {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} />)}
+  <div class="band body" style={`--look:${me.look.accent}`}>
+    <div class="wrap">
+      {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} />)}
+      <div class="prose"><Content /></div>
+    </div>
+  </div>
 
-    <div class="prose"><Content /></div>
-
-    <section class="contributions">
-      {data.contributions.map((c) => (
-        <div>
-          {c.image && <Image src={c.image} alt={c.imageAlt ?? ''} width={900} />}
-          <h3>{c.name}</h3>
-          <p>{c.summary}</p>
-          {c.specs.length > 0 && <p class="muted">{c.specs.map((s) => `${s.label}: ${s.value}`).join(' · ')}</p>}
-          {c.links.map((l) => <a href={l.url}>{l.label}</a>)}
+  {data.contributions.length > 0 && (
+    <section class="band boards">
+      <div class="wrap">
+        <div class="head"><h2 class="display">The boards</h2><p class="mono muted">{data.contributions.length} contributions</p></div>
+        <div class="list">
+          {data.contributions.map((c, i) => (
+            <article data-reveal>
+              <div class="pic">
+                {c.image ? <Image src={c.image} alt={c.imageAlt ?? ''} width={900} /> : <StandIn seed={c.name} ratio="4 / 3" tone={me.look.accent} label="" />}
+              </div>
+              <p class="mono muted">{String(i + 1).padStart(2, '0')}{c.domain && <> · {c.domain}</>}</p>
+              <h3 class="display">{c.name}</h3>
+              <p>{c.summary}</p>
+              {c.specs.length > 0 && <dl class="credits">{c.specs.map((s) => (<><dt>{s.label}</dt><dd>{s.value}</dd></>))}</dl>}
+              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} ↗</a>)}
+            </article>
+          ))}
         </div>
-      ))}
+      </div>
     </section>
+  )}
 
-    {data.gallery.length > 0 && (
-      <section class="gallery">
-        {data.gallery.map((g) => (
-          <figure>
-            <Image src={g.src} alt={g.alt} width={1200} />
-            {g.caption && <figcaption class="muted">{g.caption}</figcaption>}
-          </figure>
-        ))}
-      </section>
-    )}
+  {data.links.length > 0 && (
+    <div class="band links"><div class="wrap mono">{data.links.map((l) => <a href={l.url}>{l.label} ↗</a>)}</div></div>
+  )}
 
-    {data.links.length > 0 && <ul>{data.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>}
-  </article>
+  {next && next.id !== team.id && (
+    <a class="next band" href={next.href} style={lookStyle(next.look)}>
+      <div class="wrap"><p class="mono">Next look</p><p class="display nt">{next.title} →</p></div>
+    </a>
+  )}
 </Base>
 
 <style>
-  article { max-width: 1100px; margin: 0 auto; display: grid; gap: 1.5rem; }
-  .prose { max-width: var(--measure); }
-  .contributions, .gallery { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  figure { margin: 0; }
+  .body { padding-block: clamp(40px, 6vw, 96px); }
+  .boards { padding-bottom: clamp(40px, 6vw, 96px); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid currentColor; padding-bottom: 10px; }
+  .head h2 { font-size: clamp(30px, 4.6vw, 64px); }
+  .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; margin-top: 28px; }
+  .list article p { margin: 8px 0; }
+  .list h3 { font-size: clamp(18px, 1.6vw, 22px); margin-top: 4px; }
+  .pic { margin-bottom: 12px; background: var(--film); }
+  .pic :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .list .credits { margin: 10px 0; }
+  .links { padding-bottom: 56px; }
+  .links .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
+  .next p { margin: 0; }
+  .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
+  @media (max-width: 960px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .list { grid-template-columns: 1fr; } }
 </style>

@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { LOOK_NAMES } from './looks';
 
 // Shared bits ------------------------------------------------------------------
 
@@ -50,6 +51,8 @@ const projects = defineCollection({
       // Videos live on YouTube / Vimeo / Cloudflare Stream; paste the share URL.
       videos,
       links,
+      // Pin a colour field for this project's look (see src/looks.ts). Optional.
+      look: z.enum(LOOK_NAMES).optional(),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
@@ -70,6 +73,7 @@ const teams = defineCollection({
       start: z.coerce.date(),
       end: z.coerce.date().optional(), // leave out while still on the team
       domain,
+      look: z.enum(LOOK_NAMES).optional(),
       tools: z.array(z.string()).default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),

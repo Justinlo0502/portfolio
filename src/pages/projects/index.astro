@@ -1,13 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getProjects } from '../../lib';
-const projects = await getProjects();
+// Old URL: the home page is now the index of all work.
 ---
-<Base title="Projects · Justin Lo">
-  <h1>Projects</h1>
-  <ul>
-    {projects.map((p) => (
-      <li><a href={`/projects/${p.id}/`}>{p.data.title}</a> <span class="muted">{p.data.date.getFullYear()}</span></li>
-    ))}
-  </ul>
-</Base>
+<meta http-equiv="refresh" content="0; url=/#work" />
+<link rel="canonical" href="/#work" />
+<a href="/#work">All work</a>

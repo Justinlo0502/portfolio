@@ -1,12 +1,10 @@
 ---
-// Placeholder for the interactive background (dot grid / waveform / etc.).
-// It sits fixed behind the page. The chosen concept will replace the script below.
+// A live "Signal" trace field that fills its parent (the parent needs
+// position: relative). Trace colour follows the parent's text colour.
+interface Props { id?: string; wave?: 'analog' | 'digital' | 'mixed'; lines?: number; opacity?: number }
+const { id, wave = 'analog', lines = 3, opacity = 0.55 } = Astro.props;
 ---
-<canvas id="bg" aria-hidden="true"></canvas>
+<canvas data-signal id={id} data-wave={wave} data-lines={lines} aria-hidden="true" style={`opacity:${opacity}`}></canvas>
 <style>
-  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 </style>
-<script>
-  import { initBackground } from '../scripts/background';
-  initBackground(document.getElementById('bg') as HTMLCanvasElement);
-</script>
