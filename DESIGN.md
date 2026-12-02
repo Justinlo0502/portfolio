@@ -99,6 +99,25 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 
+## Sound
+
+- Quiet UI sound, synthesised in `src/scripts/sound.ts` (Web Audio, no files).
+  The palette is a jazz rhythm section played softly: a sax key-pad "thock" for
+  buttons, a paper flick plus tuck for the Shuffle button, and one vibraphone
+  note per page change. Each tab owns a note of a D-flat 6/9 chord, so moving
+  around the site plays a voicing. Toggling on plays a rising fifth.
+- Nothing plays before the visitor's first click, tap or key press. Automatic
+  deck shuffles, hovers and scrolling stay silent. Only deliberate actions make
+  sound.
+- Corner control (`SoundToggle.astro`), bottom left, film black with ochre type,
+  persisted across view transitions. The choice is saved in `localStorage`.
+  With no saved choice sound starts on, or off under `prefers-reduced-motion`.
+- The control is shaped as a small player: its empty `.now` slot is where the
+  planned Spotify "Playing …" line goes. Grow it sideways; don't add a second
+  corner widget.
+- Keep new cues in the same family (acoustic, short, low level). No chimes,
+  whooshes, game blips or sounds on hover.
+
 ## Banned
 
 - Fade-up on every section; identical entrances everywhere.
