@@ -1,0 +1,62 @@
+---
+title: RC Rover Controller
+summary: A handheld controller and rover for ECE342, from a custom KiCad PCB to a full-duplex radio link, taken all the way to a working demo.
+date: 2026-04-03
+status: complete
+domain: both
+tags: [embedded, pcb, radio, stm32]
+context: ECE342 Computer Hardware, University of Toronto
+# REVIEW: solo or team project? If team, name your part, e.g. "Controller PCB and firmware".
+role: PCB design, firmware, radio link
+tools: [KiCad, C, STM32]
+# REVIEW: part numbers are my guesses from commit messages (INA = current sensor, MPU = IMU, nRF = 2.4 GHz radio). Correct them.
+specs:
+  - label: MCU
+    value: STM32
+  - label: Radio
+    value: nRF24 2.4 GHz, full duplex
+  - label: Inputs
+    value: Linear potentiometers
+  - label: Display
+    value: OLED
+  - label: Sensing
+    value: INA current monitor, MPU IMU
+  - label: PCB
+    value: Custom controller board, KiCad
+links:
+  - label: Source and KiCad files
+    url: https://github.com/Justinlo0502/ece342_RCRover_Controller
+featured: true
+draft: false
+---
+
+{/* REVIEW: drafted from the repo's commit history (the repo has no README). Rewrite in your voice. */}
+
+## The brief
+
+ECE342 (Computer Hardware) ends with a project: build something real on a
+microcontroller. I built a remote-controlled rover and the handheld controller
+that drives it.
+
+## The board
+
+The controller runs on a custom PCB I laid out in KiCad: power management first,
+then the connections to the MCU, radio, display and inputs, and finally the
+silkscreen for V1.
+
+## The firmware
+
+Bring-up went one peripheral at a time: the OLED and the linear potentiometers
+first, then the INA current monitor, the MPU motion sensor and the nRF radio.
+Before the hardware was ready, separate controller and rover simulators let me
+test the radio protocol on dev boards.
+
+## The link
+
+The last step was a full-duplex radio system, so the controller sends drive
+commands while the rover sends telemetry back on the same link. Two days later
+it was demoed and done.
+
+## What I learned
+
+{/* REVIEW: one or two honest lessons, e.g. what you'd change in rev 2. */}

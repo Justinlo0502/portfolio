@@ -1,0 +1,63 @@
+---
+name: HPVDT
+fullName: University of Toronto Human Powered Vehicle Design Team
+summary: Electronics for Typhoon, a human-powered speed bike built to race at the World Human Powered Speed Challenge in Battle Mountain, Nevada.
+# REVIEW: your official title on the team (member, electrical lead, ...)?
+role: Electrical team member, PCB design and STM32 firmware
+start: 2024-06-01
+domain: hardware
+tools: [KiCad, STM32, C, CAN]
+contributions:
+  - name: Typhoon motherboard
+    summary: The vehicle's main board. Took the PCB through Rev 1 finalization and production files, updated the voltage regulation, and brought up the STM32 firmware from blinky to CAN loopback to talking with the speed and cadence board.
+    domain: both
+    specs:
+      - label: MCU
+        value: STM32
+      - label: Bus
+        value: CAN
+    links:
+      - label: Repository
+        url: https://github.com/hpvdt/typhoon_motherboard
+  - name: Power monitor
+    summary: Rev 2 board and production files, plus the first firmware.
+    domain: both
+    links:
+      - label: Repository
+        url: https://github.com/hpvdt/typhoon_power_monitor
+  - name: Speed and cadence sensor
+    summary: Board work, firmware, and the CAN prototype code that feeds speed and pedalling cadence to the rest of the bike.
+    domain: both
+    links:
+      - label: Repository
+        url: https://github.com/hpvdt/typhoon_speed_cadence
+  - name: Environmental sensors
+    summary: Board revisions and production files.
+    domain: hardware
+    links:
+      - label: Repository
+        url: https://github.com/hpvdt/typhoon_environmentals
+  - name: Data downlink
+    summary: Rerouted and finalized the Rev 2 board, including the debugger header connections.
+    domain: hardware
+    links:
+      - label: Repository
+        url: https://github.com/hpvdt/downlink
+# REVIEW: roll_detection is forked in your account. Did you work on it? If yes, add it here.
+links:
+  - label: Team website
+    url: https://hpvdt.ca/
+  - label: Team GitHub
+    url: https://github.com/hpvdt
+draft: false
+---
+
+{/* REVIEW: drafted from your GitHub profile README. Add the story: what Typhoon is, top speed goals, race results. */}
+
+HPVDT designs and builds fully faired, human-powered bikes that chase speed records
+on a straight desert highway in Nevada. Typhoon's electronics are a network of
+small custom boards talking over CAN: a motherboard, power monitoring, speed and
+cadence sensing, environmental sensors and a telemetry downlink to the chase car.
+
+I work on the electrical side, designing boards in KiCad and writing the STM32
+firmware that runs on them.

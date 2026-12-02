@@ -1,0 +1,67 @@
+---
+title: FPGA Music Synthesizer
+summary: A 12-note polyphonic synthesizer written in Verilog, with four waveforms, UART pitch bend and a built-in song player.
+# REVIEW: date is a guess (ECE241 is usually fall of second year). Fix the month/year.
+date: 2024-12-01
+status: complete
+domain: hardware
+tags: [fpga, verilog, audio, digital-design]
+context: ECE241 Digital Systems, University of Toronto
+# REVIEW: solo or with a partner?
+role: Digital design, Verilog
+tools: [Verilog, Quartus, DE-series FPGA board]
+specs:
+  - label: Clock
+    value: 50 MHz
+  - label: Polyphony
+    value: 12 notes
+  - label: Range
+    value: C4 to B5, two octaves
+  - label: Waveforms
+    value: 50% square, 25% square, quiet square, short pulse
+  - label: Control
+    value: GPIO keys, switches, UART pitch bend
+  - label: Audio
+    value: On-board codec, 32-bit samples
+links:
+  - label: Verilog source
+    url: https://github.com/Justinlo0502/FPGA_minor
+featured: true
+draft: false
+---
+
+{/* REVIEW: README says "DE2 board's audio codec"; most ECE241 sections use the DE1-SoC. Which was it? */}
+
+## The idea
+
+A playable instrument built entirely from digital logic, no processor involved.
+Twelve GPIO inputs act as keys, and every one of them can sound at once.
+
+## How it works
+
+A top-level tone generator mixes twelve note channels. Each channel counts
+50 MHz clock cycles to the period of its note (19-bit resolution), switches
+octave in real time, and shapes the output into one of four waveforms. The duty
+cycle sets both the timbre and the loudness.
+
+Two extras sit on top:
+
+- **Pitch bend.** A value arriving over UART nudges every note's period, for
+  smooth bends while you play.
+- **Song player.** A small sequencer plays a pre-programmed tune at 100 BPM, with
+  play and pause on a push button.
+
+## Controls
+
+| Input | Does |
+|---|---|
+| KEY[0] | Reset |
+| KEY[1] | Play / pause the song |
+| SW[9:8] | Octave |
+| SW[7] | Pitch bend on |
+| SW[6:5] | Waveform |
+| GPIO × 12 | Notes C through B |
+
+## What I learned
+
+{/* REVIEW: add a line or two. */}

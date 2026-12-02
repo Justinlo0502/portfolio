@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getJournal } from '../../lib';
+const posts = await getJournal();
+---
+<Base title="Journal · Justin Lo">
+  <p><a href="/">← Home</a></p>
+  <h1>Journal</h1>
+  {posts.length === 0 && <p class="muted">No posts yet.</p>}
+  <ul class="sheet">
+    {posts.map((p) => (
+      <li>
+        <a href={`/journal/${p.id}/`}>
+          {p.data.photos[0] && <Image src={p.data.photos[0].src} alt={p.data.photos[0].alt} width={500} />}
+          <p>{p.data.title}{p.data.draft && <span class="muted"> (draft)</span>}</p>
+          <p class="muted">{p.data.date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+<style>
+  .sheet { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .sheet a { text-decoration: none; }
+</style>

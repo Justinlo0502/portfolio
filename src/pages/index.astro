@@ -2,9 +2,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
-import { getProjects } from '../lib';
+import { getProjects, getTeams, getExperience, formatRange } from '../lib';
 
 const projects = await getProjects();
+const teams = await getTeams();
+const experience = await getExperience();
 ---
 <Base>
   <Background slot="background" />
@@ -12,7 +14,7 @@ const projects = await getProjects();
   <header data-reveal>
     <p class="muted">Placeholder home page</p>
     <h1>Justin Lo</h1>
-    <p>Hardware and software engineer. Real design coming soon.</p>
+    <p>Electrical and computer engineering at the University of Toronto. Digital design, FPGA, PCBs and embedded firmware, plus some software.</p>
   </header>
 
   <section>
@@ -22,7 +24,8 @@ const projects = await getProjects();
       {projects.map((p) => (
         <li data-reveal>
           <a href={`/projects/${p.id}/`}>
-            <Image src={p.data.cover} alt={p.data.coverAlt} width={800} />
+            {p.data.cover && <Image src={p.data.cover} alt={p.data.coverAlt ?? ''} width={800} />}
+            <p class="muted">{p.data.date.getUTCFullYear()} · {p.data.domain}{p.data.status !== 'complete' && <> · {p.data.status}</>}</p>
             <h3>{p.data.title}{p.data.draft && <span class="muted"> (draft)</span>}</h3>
             <p class="muted">{p.data.summary}</p>
           </a>
@@ -30,6 +33,40 @@ const projects = await getProjects();
       ))}
     </ul>
   </section>
+
+  {teams.length > 0 && (
+    <section>
+      <h2>Teams</h2>
+      <ul class="grid">
+        {teams.map((t) => (
+          <li data-reveal>
+            <a href={`/teams/${t.id}/`}>
+              {t.data.cover && <Image src={t.data.cover} alt={t.data.coverAlt ?? ''} width={800} />}
+              <p class="muted">{formatRange(t.data.start, t.data.end)}</p>
+              <h3>{t.data.name}{t.data.draft && <span class="muted"> (draft)</span>}</h3>
+              <p class="muted">{t.data.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {experience.length > 0 && (
+    <section>
+      <h2>Experience</h2>
+      <ul class="experience">
+        {experience.map((e) => (
+          <li data-reveal>
+            <h3>{e.data.role} · {e.data.company}{e.data.draft && <span class="muted"> (draft)</span>}</h3>
+            <p class="muted">{formatRange(e.data.start, e.data.end)}{e.data.location && <> · {e.data.location}</>}</p>
+            <p>{e.data.summary}</p>
+            {e.data.highlights.length > 0 && <ul>{e.data.highlights.map((h) => <li>{h}</li>)}</ul>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>
 
 <script>
@@ -40,4 +77,5 @@ const projects = await getProjects();
 <style>
   .grid { list-style: none; padding: 0; display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
   .grid a { text-decoration: none; }
+  .experience { list-style: none; padding: 0; display: grid; gap: var(--gutter); }
 </style>

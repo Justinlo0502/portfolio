@@ -20,12 +20,19 @@ const { Content } = await render(project);
     <h1>{data.title}</h1>
     <p>{data.summary}</p>
     <p class="muted">
-      {data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}
+      {data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
+      {data.context && <> · {data.context}</>}
       {data.role && <> · {data.role}</>}
       {data.tools.length > 0 && <> · {data.tools.join(', ')}</>}
     </p>
 
-    <Image src={data.cover} alt={data.coverAlt} width={1600} />
+    {data.cover && <Image src={data.cover} alt={data.coverAlt ?? ''} width={1600} />}
+
+    {data.specs.length > 0 && (
+      <dl class="specs">
+        {data.specs.map((s) => (<><dt>{s.label}</dt><dd>{s.value}</dd></>))}
+      </dl>
+    )}
 
     {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} />)}
 
@@ -53,4 +60,7 @@ const { Content } = await render(project);
   .prose { max-width: var(--measure); }
   .gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   figure { margin: 0; }
+  .specs { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.5rem; margin: 0; }
+  .specs dt { color: var(--muted, #777); }
+  .specs dd { margin: 0; }
 </style>

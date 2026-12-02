@@ -1,7 +1,22 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Shared bits ------------------------------------------------------------------
+
+// What kind of engineering a piece of work is. Used for filtering and labels.
+const domain = z.enum(['hardware', 'software', 'both']);
+
+// Magazine-style "credits": short label/value pairs, e.g. { label: 'MCU', value: 'STM32G4' }.
+const specs = z.array(z.object({ label: z.string(), value: z.string() })).default([]);
+
+const videos = z
+  .array(z.object({ url: z.string().url(), title: z.string().optional() }))
+  .default([]);
+
+const links = z.array(z.object({ label: z.string(), url: z.string().url() })).default([]);
+
+// Projects ---------------------------------------------------------------------
 // One folder per project in src/content/projects/<slug>/
 //   index.mdx   -> the write-up (frontmatter below + body)
 //   *.jpg/png   -> photos, referenced relatively (./cover.jpg)
@@ -12,26 +27,113 @@ const projects = defineCollection({
       title: z.string(),
       summary: z.string(),
       date: z.coerce.date(),
-      // e.g. ['hardware', 'firmware', 'pcb', 'software']
+      // complete: finished and demoed. in-progress: being built. placeholder: a teaser only.
+      status: z.enum(['complete', 'in-progress', 'placeholder']).default('complete'),
+      domain,
+      // Free-form topic tags, e.g. ['fpga', 'pcb', 'embedded', 'web'].
       tags: z.array(z.string()).default([]),
-      // Short "credits" line, magazine style: role, tools, collaborators.
+      // Where it came from: a course, a hackathon, personal.
+      context: z.string().optional(),
+      // Set when the project was done for a team (see src/content/teams/).
+      team: reference('teams').optional(),
       role: z.string().optional(),
       tools: z.array(z.string()).default([]),
-      cover: image(),
-      coverAlt: z.string(),
+      specs,
+      // Photos are optional while drafting; add a cover before it goes live.
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
       gallery: z
         .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
         .default([]),
       // Videos live on YouTube / Vimeo / Cloudflare Stream; paste the share URL.
-      videos: z
-        .array(z.object({ url: z.string().url(), title: z.string().optional() }))
-        .default([]),
-      links: z
-        .array(z.object({ label: z.string(), url: z.string().url() }))
-        .default([]),
+      videos,
+      links,
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });
 
-export const collections = { projects };
+// Teams ------------------------------------------------------------------------
+// Student design teams and clubs: src/content/teams/<slug>/index.mdx
+// Each team lists the boards/systems worked on as `contributions`. A contribution
+// big enough for its own write-up can also be a project with `team: <slug>`.
+const teams = defineCollection({
+  loader: glob({ pattern: '**/index.{md,mdx}', base: './src/content/teams' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(), // short name, e.g. "HPVDT"
+      fullName: z.string(),
+      summary: z.string(),
+      role: z.string(),
+      start: z.coerce.date(),
+      end: z.coerce.date().optional(), // leave out while still on the team
+      domain,
+      tools: z.array(z.string()).default([]),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      contributions: z
+        .array(
+          z.object({
+            name: z.string(),
+            summary: z.string(),
+            domain: domain.optional(),
+            specs,
+            image: image().optional(),
+            imageAlt: z.string().optional(),
+            links,
+          }),
+        )
+        .default([]),
+      gallery: z
+        .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
+        .default([]),
+      videos,
+      links,
+      draft: z.boolean().default(false),
+    }),
+});
+
+// Experience -------------------------------------------------------------------
+// Jobs and internships: src/content/experience/<slug>.md (or a folder with photos).
+const experience = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/experience' }),
+  schema: ({ image }) =>
+    z.object({
+      company: z.string(),
+      role: z.string(),
+      team: z.string().optional(), // group inside the company
+      location: z.string().optional(),
+      start: z.coerce.date(),
+      end: z.coerce.date().optional(), // leave out for a current role
+      domain,
+      summary: z.string(),
+      highlights: z.array(z.string()).default([]),
+      tools: z.array(z.string()).default([]),
+      logo: image().optional(),
+      links,
+      draft: z.boolean().default(false),
+    }),
+});
+
+// Journal ------------------------------------------------------------------------
+// Casual hobby posts, laid out like a contact sheet: src/content/journal/<slug>/index.mdx
+// Mostly photos with short captions; the body can be a few lines or empty.
+const journal = defineCollection({
+  loader: glob({ pattern: '**/index.{md,mdx}', base: './src/content/journal' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      summary: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      photos: z
+        .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
+        .default([]),
+      videos,
+      // Link a journal post to a project when it's a behind-the-scenes note.
+      project: reference('projects').optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects, teams, experience, journal };

@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { getJournal } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getJournal();
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+---
+<Base title={`${data.title} · Journal · Justin Lo`} description={data.summary}>
+  <article>
+    <p><a href="/journal/">← Journal</a></p>
+    <h1>{data.title}</h1>
+    <p class="muted">{data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</p>
+    <div class="prose"><Content /></div>
+    <section class="sheet">
+      {data.photos.map((ph) => (
+        <figure>
+          <Image src={ph.src} alt={ph.alt} width={800} />
+          {ph.caption && <figcaption class="muted">{ph.caption}</figcaption>}
+        </figure>
+      ))}
+    </section>
+    {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} />)}
+  </article>
+</Base>
+<style>
+  article { max-width: 1100px; margin: 0 auto; display: grid; gap: 1.5rem; }
+  .prose { max-width: var(--measure); }
+  .sheet { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  figure { margin: 0; }
+</style>

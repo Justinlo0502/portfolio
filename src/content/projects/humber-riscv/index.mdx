@@ -1,0 +1,34 @@
+---
+title: Humber
+summary: A dual-core, cache-coherent RISC-V (RV32IMA) system in SystemVerilog for the DE1-SoC, built from the public specs. In progress.
+date: 2026-11-01
+status: placeholder
+domain: hardware
+tags: [risc-v, cpu, fpga, systemverilog, verification]
+context: Personal
+role: Architecture, RTL, verification
+tools: [SystemVerilog, Verilator, SymbiYosys, Spike]
+specs:
+  - label: ISA
+    value: RV32IMA
+  - label: Cores
+    value: 2, with L1 caches
+  - label: Coherence
+    value: Shared coherence unit
+  - label: Target
+    value: DE1-SoC
+  - label: Verification
+    value: riscv-tests, Spike lockstep, formal
+links:
+  - label: Repository
+    url: https://github.com/Justinlo0502/humber-rv32im
+draft: false
+---
+
+Coming soon. Humber is a two-core RISC-V system I'm designing from the public
+specifications: each core has its own pipeline and L1 cache, kept consistent by a
+coherence unit in front of memory and the SoC peripherals.
+
+The plan is to verify it three ways: the official riscv-tests, lockstep comparison
+against the Spike reference simulator, and formal checks with SymbiYosys. This page
+will become the build log as the design lands.
