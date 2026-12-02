@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
+import Gallery from '../../components/Gallery.astro';
 import { getProjects, getLookEntries, getJournal, categoryOf } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -77,14 +78,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
 
   {data.gallery.length > 0 && (
     <section class="band gallery">
-      <div class="wrap g">
-        {data.gallery.map((g, i) => (
-          <figure class={i % 3 === 0 ? 'wide' : ''} data-reveal>
-            <Image src={g.src} alt={g.alt} width={1600} />
-            {g.caption && <figcaption class="mono muted">{String(i + 1).padStart(2, '0')} · {g.caption}</figcaption>}
-          </figure>
-        ))}
-      </div>
+      <div class="wrap"><Gallery photos={data.gallery} /></div>
     </section>
   )}
 
@@ -114,17 +108,12 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
   .entries p { margin: 0; }
   .entries :global(.thumb) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
-  .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .g figure { margin: 0; }
-  .g .wide { grid-column: 1 / -1; }
-  .g figcaption { margin-top: 8px; }
   .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
   .next p { margin: 0; }
   .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; }
     .side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 20px; }
-    .g { grid-template-columns: 1fr; }
     .entries a { grid-template-columns: 1fr; gap: 8px; }
   }
 </style>

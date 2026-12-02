@@ -1,0 +1,90 @@
+import type { ImageMetadata } from 'astro';
+
+// Photo folders ------------------------------------------------------------------
+// Drop pictures into photos/<section>/<slug>/ and they show up on that page at
+// the next deploy. No frontmatter to edit. See photos/README.md.
+//
+//   photos/projects/fpga-synthesizer/IMG_2041.jpg   -> gallery on /projects/fpga-synthesizer/
+//   photos/teams/hpvdt/cover.jpg                     -> the big photo at the top
+//   photos/outside/jazz/captions.txt                 -> optional captions, one per line
+//
+// Order is by file name (phone photos are already in shooting order; prefix
+// 01-, 02- to force an order). A file called cover.* becomes the cover; otherwise
+// the first photo does, unless the write-up already sets `cover:`.
+
+export type Section = 'projects' | 'teams' | 'outside';
+export type Photo = { src: ImageMetadata; alt: string; caption?: string };
+
+const files = import.meta.glob<ImageMetadata>(
+  '/photos/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+const captionFiles = import.meta.glob<string>('/photos/*/*/captions.txt', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+
+const stem = (name: string) => name.replace(/\.[^.]+$/, '');
+const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
+
+// captions.txt: "IMG_2041.jpg: Rev B, first power-on". The extension is optional,
+// so a caption still matches after a HEIC photo is converted to JPG.
+function readCaptions(text = '') {
+  const map = new Map<string, string>();
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\s*([^:#=][^:=]*?)\s*[:=]\s*(.+?)\s*$/);
+    if (m) map.set(stem(m[1]).toLowerCase(), m[2]);
+  }
+  return map;
+}
+
+// A descriptive file name doubles as the caption: "02-first-power-on.jpg" ->
+// "First power on". Camera names (IMG_2041, PXL_2024..., DSC0001) get none.
+function captionFromName(name: string) {
+  const s = stem(name).replace(/^\d+[-_ .]+/, '');
+  if (!s || s.toLowerCase() === 'cover') return undefined;
+  if (/^(img|dsc[nf]?|pxl|mvimg|photo|image|screenshot|whatsapp|signal|gopr|dji|p)[-_ ]?\d/i.test(s)) return undefined;
+  if (/^[\d\s_\-.]+$/.test(s) || !/[a-z]/i.test(s)) return undefined;
+  const words = s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function folderPhotos(section: Section, slug: string, title: string) {
+  const dir = `/photos/${section}/${slug}/`;
+  const captions = readCaptions(captionFiles[`${dir}captions.txt`]);
+  const all = Object.keys(files)
+    .filter((p) => p.startsWith(dir))
+    .map((p) => p.slice(dir.length))
+    .sort(byName)
+    .map((name, i) => {
+      const caption = captions.get(stem(name).toLowerCase()) ?? captionFromName(name);
+      return { name, src: files[dir + name], caption, alt: caption ?? `${title}, photo ${i + 1}` };
+    });
+  const coverFile = all.find((f) => stem(f.name).toLowerCase() === 'cover');
+  const strip = ({ name, ...photo }: (typeof all)[number]): Photo => photo;
+  return { cover: coverFile && strip(coverFile), photos: all.filter((f) => f !== coverFile).map(strip) };
+}
+
+// Merge a folder into an entry: the folder fills in a missing cover, and its
+// photos follow any hand-captioned `gallery:` / `photos:` from the frontmatter.
+export function withFolder<
+  E extends { id: string; data: { cover?: ImageMetadata; coverAlt?: string } },
+  K extends keyof E['data'],
+>(section: Section, entry: E, title: string, listKey: K): E {
+  const { cover, photos } = folderPhotos(section, entry.id, title);
+  if (!cover && !photos.length) return entry;
+  const data = { ...entry.data } as E['data'];
+  let rest = photos;
+  if (!data.cover) {
+    const pick = cover ?? rest[0];
+    if (pick) {
+      data.cover = pick.src;
+      data.coverAlt ??= pick.caption ?? title;
+      if (!cover) rest = rest.slice(1);
+    }
+  }
+  const own = (data[listKey] as Photo[] | undefined) ?? [];
+  (data as any)[listKey] = [...own, ...rest];
+  return { ...entry, data };
+}

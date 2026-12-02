@@ -1,5 +1,9 @@
 # Adding photos, projects and build logs
 
+> **Just adding photos?** Upload them into `photos/<section>/<slug>/` on GitHub and the
+> site updates itself in about two minutes. Captions, order and covers are explained in
+> [`photos/README.md`](photos/README.md). Everything below is for writing stories.
+
 Everything on the site is a folder of Markdown plus the photos that go with it.
 Photos live **next to the text that uses them**, not in one big assets folder, so
 each story stays self-contained and Astro resizes and compresses them at build time.
@@ -13,9 +17,14 @@ each story stays self-contained and Astro resizes and compresses them at build t
 | A design team | `src/content/teams/<slug>/index.mdx` | Design teams |
 | A job | `src/content/experience/<slug>.md` (logo beside it) | Experience |
 | A hobby | `src/content/outside/<slug>/index.mdx` | After hours |
+| Photos for a page (no writing needed) | `photos/projects/<slug>/`, `photos/teams/<slug>/`, `photos/outside/<slug>/` | That page's gallery, automatically |
 | Raw photos and notes for Claude | `inbox/<slug>/` | Nowhere until written up |
 
 ## Photos in a post
+
+Photos in `photos/<section>/<slug>/` need none of this. Use frontmatter when a
+photo belongs at a specific spot in the story or needs a hand-written caption;
+those come first, then the folder's photos follow.
 
 ```mdx
 ---

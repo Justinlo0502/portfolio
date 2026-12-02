@@ -1,0 +1,35 @@
+---
+// Photo gallery for a feature page. Fed by `gallery:` in the frontmatter plus
+// anything dropped into photos/<section>/<slug>/ (see src/photos.ts).
+// compact: a row of small prints, for the After hours spreads.
+import { Image } from 'astro:assets';
+import type { Photo } from '../photos';
+
+interface Props { photos: Photo[]; compact?: boolean }
+const { photos, compact = false } = Astro.props;
+---
+{photos.length > 0 && (
+  <div class:list={['g', { compact }]}>
+    {photos.map((g, i) => (
+      <figure class={!compact && i % 3 === 0 ? 'wide' : ''} data-reveal>
+        <Image src={g.src} alt={g.alt} width={compact ? 700 : 1600} />
+        {g.caption && <figcaption class="mono muted">{String(i + 1).padStart(2, '0')} · {g.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+)}
+
+<style>
+  .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .g figure { margin: 0; }
+  .g .wide { grid-column: 1 / -1; }
+  .g figcaption { margin-top: 8px; }
+  .g :global(img) { display: block; width: 100%; height: auto; }
+  .compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .compact :global(img) { aspect-ratio: 4 / 5; object-fit: cover; }
+  .compact figcaption { font-size: 12px; color: inherit; opacity: 0.75; }
+  @media (max-width: 860px) {
+    .g { grid-template-columns: 1fr; }
+    .compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

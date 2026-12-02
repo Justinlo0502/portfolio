@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Background from '../../components/Background.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
+import Gallery from '../../components/Gallery.astro';
 import { getOutside } from '../../lib';
 import { lookFor, lookStyle } from '../../looks';
 
@@ -77,6 +78,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
             {it.data.links.map((l) => <a class="cta" href={l.url}>{l.label} {l.url.startsWith('/') ? '→' : '↗'}</a>)}
           </div>
         </div>
+        {it.data.photos.length > 0 && <div class="wrap prints"><Gallery photos={it.data.photos} compact /></div>}
       </section>
     );
   })}
@@ -101,6 +103,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
   .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
   .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
+  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); }
   .title { font-size: clamp(30px, 5vw, 80px); }
   .where { font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 18px 0 0; }
   .sum { margin: 12px 0 18px; max-width: 46ch; opacity: 0.9; }
