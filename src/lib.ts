@@ -24,6 +24,33 @@ export async function getJournal() {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+export async function getOutside() {
+  const all = await getCollection('outside', visible);
+  return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+export type Category = 'academic' | 'personal';
+export function categoryOf(p: { data: { category?: Category; context?: string } }): Category {
+  return p.data.category ?? (/personal/i.test(p.data.context ?? '') ? 'personal' : 'academic');
+}
+
+// Sections of the site, in navigation order.
+export const SECTIONS = [
+  { key: 'experience', label: 'Experience', href: '/experience/' },
+  { key: 'teams', label: 'Design teams', href: '/teams/' },
+  { key: 'academic', label: 'Academic', href: '/academic/' },
+  { key: 'personal', label: 'Personal', href: '/personal/' },
+  { key: 'outside', label: 'Outside of work', href: '/outside/' },
+] as const;
+export type SectionKey = (typeof SECTIONS)[number]['key'];
+
+// Most-used tools across a set of entries, for the summary chapters.
+export function topTools(lists: string[][], n = 3) {
+  const c = new Map<string, number>();
+  lists.flat().forEach((t) => c.set(t, (c.get(t) ?? 0) + 1));
+  return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([t]) => t);
+}
+
 export function formatRange(start: Date, end?: Date) {
   const f = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
   return `${f(start)} – ${end ? f(end) : 'Present'}`;
@@ -33,7 +60,7 @@ export function formatRange(start: Date, end?: Date) {
 // The home page and every detail page use this so a project keeps the same
 // colour everywhere.
 export type LookEntry = {
-  kind: 'project' | 'team';
+  kind: 'project' | 'team' | 'experience';
   id: string;
   href: string;
   title: string;
@@ -47,9 +74,11 @@ export type LookEntry = {
 export async function getLookEntries(): Promise<LookEntry[]> {
   const projects = await getProjects();
   const teams = await getTeams();
+  const jobs = await getExperience();
   const raw = [
+    ...jobs.map((j) => ({ kind: 'experience' as const, id: j.id, href: `/experience/${j.id}/`, title: j.data.company, domain: j.data.domain, sort: j.data.start.valueOf(), pin: undefined as string | undefined })),
     ...projects.map((p) => ({ kind: 'project' as const, id: p.id, href: `/projects/${p.id}/`, title: p.data.title, domain: p.data.domain, sort: p.data.date.valueOf(), pin: p.data.look })),
-    ...teams.map((t) => ({ kind: 'team' as const, id: t.id, href: `/teams/${t.id}/`, title: t.data.name, domain: t.data.domain, sort: t.data.start.valueOf(), pin: t.data.look ?? 'carbon' })),
+    ...teams.map((t) => ({ kind: 'team' as const, id: t.id, href: `/teams/${t.id}/`, title: t.data.name, domain: t.data.domain, sort: t.data.start.valueOf(), pin: t.data.look ?? 'moss' })),
   ].sort((a, b) => b.sort - a.sort);
   return raw.map((e, index) => ({ ...e, index, look: lookFor(index, e.pin) }));
 }

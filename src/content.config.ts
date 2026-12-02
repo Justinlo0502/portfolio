@@ -142,4 +142,32 @@ const journal = defineCollection({
     }),
 });
 
-export const collections = { projects, teams, experience, journal };
+// Outside of work -------------------------------------------------------------
+// Hobbies and the rest of life: src/content/outside/<slug>/index.mdx
+// Each one gets its own signal: jazz swings, dragon boat strokes.
+const outside = defineCollection({
+  loader: glob({ pattern: '**/index.{md,mdx}', base: './src/content/outside' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      // Short line under the title, e.g. "Skule Orchestra".
+      where: z.string().optional(),
+      summary: z.string(),
+      // Background trace for this section of the Outside page.
+      wave: z.enum(['analog', 'digital', 'mixed', 'swing', 'stroke']).default('analog'),
+      look: z.enum(LOOK_NAMES).optional(),
+      since: z.coerce.date().optional(),
+      facts: specs,
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      photos: z
+        .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
+        .default([]),
+      videos,
+      links,
+      order: z.number().default(0),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects, teams, experience, journal, outside };

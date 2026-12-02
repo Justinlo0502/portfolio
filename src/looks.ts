@@ -5,13 +5,14 @@
 export type Look = { name: string; bg: string; ink: string; accent: string };
 
 export const LOOKS: Look[] = [
-  { name: 'cobalt', bg: '#2433ff', ink: '#f3f2ee', accent: '#d6ff3d' },
-  { name: 'vermilion', bg: '#ff4f1a', ink: '#15110f', accent: '#15110f' },
-  { name: 'board', bg: '#0c5a45', ink: '#eef3e6', accent: '#d6ff3d' },
-  { name: 'lime', bg: '#d6ff3d', ink: '#121212', accent: '#2433ff' },
-  { name: 'lilac', bg: '#c9b8ff', ink: '#16161a', accent: '#ff4f1a' },
-  { name: 'carbon', bg: '#17171a', ink: '#f1f0ec', accent: '#ff4f1a' },
-];
+  // Muted, print-like colours: think two-colour record sleeves and old lab gear.
+  { name: 'indigo', bg: '#2c3a63', ink: '#f1ece2', accent: '#e0b25a' },
+  { name: 'clay', bg: '#b4573a', ink: '#f7f0e6', accent: '#1f1a16' },
+  { name: 'moss', bg: '#4f5f47', ink: '#eeede2', accent: '#e0b25a' },
+  { name: 'ochre', bg: '#d9a948', ink: '#1e1a13', accent: '#2c3a63' },
+  { name: 'rose', bg: '#d9b9a6', ink: '#221a17', accent: '#b4573a' },
+  { name: 'graphite', bg: '#26262a', ink: '#ece7dd', accent: '#e0b25a' },
+]
 
 export const LOOK_NAMES = LOOKS.map((l) => l.name) as [string, ...string[]];
 
