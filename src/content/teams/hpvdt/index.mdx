@@ -2,14 +2,19 @@
 name: HPVDT
 fullName: University of Toronto Human Powered Vehicle Design Team
 summary: Electronics for Typhoon, a human-powered speed bike built to race at the World Human Powered Speed Challenge in Battle Mountain, Nevada.
-# REVIEW: your official title on the team (member, electrical lead, ...)?
-role: Electrical team member, PCB design and STM32 firmware
-start: 2024-06-01
+role: Head of Electronics, Technical Director
+start: 2023-09-01
 domain: hardware
 tools: [KiCad, STM32, C, CAN]
 contributions:
+  - name: Nexus (in progress)
+    summary: Leading a modular electrical system built around a Raspberry Pi 5, for real-time video processing with sensor data overlaid on the rider's view, plus advanced lighting control.
+    domain: both
+    specs:
+      - label: Compute
+        value: Raspberry Pi 5
   - name: Typhoon motherboard
-    summary: The vehicle's main board. Took the PCB through Rev 1 finalization and production files, updated the voltage regulation, and brought up the STM32 firmware from blinky to CAN loopback to talking with the speed and cadence board.
+    summary: The centre of Typhoon's electrical system, collecting telemetry, power, speed and environmental data over I2C, UART and CAN. Took the PCB through Rev 1 finalization and production files, updated the voltage regulation, and brought up the STM32 firmware from blinky to CAN loopback to talking with the speed and cadence board.
     domain: both
     specs:
       - label: MCU
@@ -52,12 +57,15 @@ links:
 draft: false
 ---
 
-{/* REVIEW: drafted from your GitHub profile README. Add the story: what Typhoon is, top speed goals, race results. */}
+{/* REVIEW: add the story: top speed goals, race results. */}
 
 HPVDT designs and builds fully faired, human-powered bikes that chase speed records
 on a straight desert highway in Nevada. Typhoon's electronics are a network of
 small custom boards talking over CAN: a motherboard, power monitoring, speed and
 cadence sensing, environmental sensors and a telemetry downlink to the chase car.
 
-I work on the electrical side, designing boards in KiCad and writing the STM32
-firmware that runs on them.
+I lead the electronics team, about 30 people, as Head of Electronics and
+Technical Director. I architected Typhoon's electrical system and run the full
+hardware cycle: prototyping on Arduino and Pi Pico, KiCad layout, assembly and
+reflow, then the next revision. I also set up the team's GitHub workflow and
+documentation, and mentor new members.

@@ -58,8 +58,10 @@ const experience = await getExperience();
       <ul class="experience">
         {experience.map((e) => (
           <li data-reveal>
+            {e.data.logo ? <Image src={e.data.logo} alt={`${e.data.company} logo`} height={32} /> : e.data.logoUrl && <img src={e.data.logoUrl} alt={`${e.data.company} logo`} height="32" loading="lazy" />}
             <h3>{e.data.role} · {e.data.company}{e.data.draft && <span class="muted"> (draft)</span>}</h3>
             <p class="muted">{formatRange(e.data.start, e.data.end)}{e.data.location && <> · {e.data.location}</>}</p>
+            {e.data.about && <p class="muted">{e.data.about}</p>}
             <p>{e.data.summary}</p>
             {e.data.highlights.length > 0 && <ul>{e.data.highlights.map((h) => <li>{h}</li>)}</ul>}
           </li>
