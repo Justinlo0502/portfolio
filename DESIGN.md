@@ -29,6 +29,11 @@ still fits, then add it here.
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
+Display titles never break inside a word. When a long word (ENGINEERING,
+DEMODULATOR) is wider than its column, `src/scripts/fit.ts` shrinks that
+title until the word fits; don't use `overflow-wrap: anywhere` or hyphens on
+display type.
+
 Fonts are fetched by Astro's Fonts API at build time (`astro.config.mjs`) and
 self-hosted. Don't add Google Fonts links. Don't use Inter, Bodoni, Playfair,
 Space Grotesk, Satoshi or system fonts as a display voice.
