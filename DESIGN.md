@@ -85,6 +85,11 @@ of photos and a link to the tab, then a list of tabs. No slogans about
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
 - Home chapters: stats count up, photo piles are tossed in one print at a time.
+- Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
+- Buttons press to `scale(0.97)` on `:active`; no bounce.
+- All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
+  one `gsap.matchMedia()`, in document order. Check it with
+  `node scripts/check-motion.cjs` against `astro preview`.
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 

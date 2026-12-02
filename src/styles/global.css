@@ -87,3 +87,6 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Buttons give under the finger: a small press, no bounce. */
+:where(.go, .cta, .chips a, .back):active { transform: scale(0.97); }

@@ -90,7 +90,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: clamp(24px, 3vw, 40px); }
   .intro { margin: 0; max-width: 48ch; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; color: #d8d2c6; }
   .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
-  .chips a { display: inline-block; padding: 10px 16px; border: 1.5px solid currentColor; border-radius: 999px; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s; }
+  .chips a { display: inline-block; padding: 10px 16px; border: 1.5px solid currentColor; border-radius: 999px; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
   .chips a:hover, .chips a:focus-visible { background: #ece7dd; color: #22201d; }
 
   .hobby { position: relative; overflow: hidden; padding-block: clamp(64px, 8vw, 120px); }
@@ -103,7 +103,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .sum { margin: 12px 0 18px; max-width: 46ch; opacity: 0.9; }
   .body { font-size: 17px; }
   .credits { border-top: 1px solid currentColor; padding-top: 14px; max-width: 420px; margin-top: 10px; }
-  .cta { display: inline-flex; margin-top: 26px; margin-right: 12px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s; }
+  .cta { display: inline-flex; margin-top: 26px; margin-right: 12px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
   .cta:hover { background: var(--fg); color: var(--bg); }
 
   /* The record turns slowly; the crew pulls together, a stroke a second. */
