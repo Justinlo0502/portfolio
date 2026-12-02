@@ -13,7 +13,7 @@ highlights:
   - Kept RF traces at about 50 Ω using a VNA and Smith-chart analysis, with via stitching and ground-plane keep-outs for signal integrity.
   - Programmed the first revision of an EV steering system on an STM32G431, with closed-loop control of linear actuators using encoder feedback.
 tools: [KiCad, Zephyr RTOS, nRF SDK, MQTT, VNA, STM32, PlatformIO]
-# Vector trace of EDL's logo (the only copy was 300 px wide). Swap in an official SVG if EDL can send one.
+# Vector trace of the high-resolution EDL logo Justin supplied, recoloured to the page maroon.
 logo: ./edl-logo.svg
 # A deeper maroon than EDL's bright logo red, to sit with the rest of the palette.
 brand: { bg: '#6e1e2c', ink: '#f6eee6', accent: '#e7c7a0', logoBg: '#f6eee6' }
