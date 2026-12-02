@@ -62,7 +62,7 @@ export function initMotion() {
 
     // Journal frames develop in, like prints in the tray.
     gsap.utils.toArray<HTMLElement>('[data-develop]').forEach((el) => {
-      gsap.from(el.querySelectorAll('.frame'), {
+      gsap.from(el.querySelectorAll('.frame:not(.blank)'), {
         filter: 'brightness(2.2) contrast(0.4)',
         opacity: 0.2,
         duration: 1.2,
