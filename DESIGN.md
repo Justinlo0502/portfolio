@@ -102,6 +102,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - After hours: small icons (notes, dragon boat, weight plates, camera, ball)
   ride the lead trace (`riders` on `Background`).
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
+- Galleries (`src/components/Gallery.astro`): two columns with every third photo
+  full width on project and team pages; on After hours a compact row of 4:5
+  prints under each hobby spread. Photos come from `photos/<section>/<slug>/`.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with

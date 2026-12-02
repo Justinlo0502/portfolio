@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import StandIn from '../../components/StandIn.astro';
+import Gallery from '../../components/Gallery.astro';
 import { getTeams, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -64,6 +65,12 @@ const next = entries[(me.index + 1) % entries.length];
     </section>
   )}
 
+  {data.gallery.length > 0 && (
+    <section class="band gallery">
+      <div class="wrap"><Gallery photos={data.gallery} /></div>
+    </section>
+  )}
+
   {data.links.length > 0 && (
     <div class="band links"><div class="wrap mono">{data.links.map((l) => <a href={l.url}>{l.label} ↗</a>)}</div></div>
   )}
@@ -86,6 +93,7 @@ const next = entries[(me.index + 1) % entries.length];
   .pic { margin-bottom: 12px; background: var(--film); }
   .pic :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .list .credits { margin: 10px 0; }
+  .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .links { padding-bottom: 56px; }
   .links .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
   .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }

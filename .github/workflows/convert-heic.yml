@@ -1,0 +1,52 @@
+# iPhone photos uploaded as HEIC can't be read by the site's image pipeline.
+# This turns any HEIC in photos/ into a JPG and commits it back; Vercel then
+# redeploys with the JPG. The original HEIC is removed.
+name: Convert HEIC photos
+
+on:
+  push:
+    branches: [main]
+    paths: ['photos/**/*.heic', 'photos/**/*.HEIC', 'photos/**/*.heif', 'photos/**/*.HEIF']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: convert-heic
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install converter
+        run: sudo apt-get update -q && sudo apt-get install -y -q libheif-examples
+      - name: Convert
+        run: |
+          set -euo pipefail
+          shopt -s nullglob globstar nocaseglob
+          n=0
+          for f in photos/**/*.heic photos/**/*.heif; do
+            out="${f%.*}.jpg"
+            # Convert in a scratch folder: heif-convert can also write depth maps
+            # and burst frames, and only the main picture should land in the repo.
+            tmp=$(mktemp -d)
+            heif-convert -q 88 "$f" "$tmp/photo.jpg"
+            main="$tmp/photo.jpg"; [ -f "$main" ] || main=$(ls "$tmp"/photo-*.jpg | sort -V | head -1)
+            mv "$main" "$out"
+            rm -rf "$tmp"
+            git rm -q "$f"
+            git add "$out"
+            n=$((n+1))
+          done
+          echo "converted=$n" >> "$GITHUB_ENV"
+      - name: Commit
+        if: env.converted != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898799+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Convert HEIC photos to JPG"
+          git pull --rebase -q
+          git push

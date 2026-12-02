@@ -1,5 +1,8 @@
 # Inbox
 
+> Only want photos on a page? Skip the inbox and upload them into `photos/` instead:
+> they go live on their own. Use the inbox when you want Claude to write a story.
+
 Drop raw material here, one folder per story, then ask Claude to write it up.
 
 ```

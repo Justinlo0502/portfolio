@@ -2,6 +2,9 @@
 
 - Read `DESIGN.md` before any visual change. It is the design brief and wins over
   your defaults. Update it when a design decision changes.
+- Photos Justin uploads go in `photos/<projects|teams|outside>/<slug>/` and render
+  automatically (`src/photos.ts`, merged in the `get*` helpers in `src/lib.ts`).
+  Don't move them into `src/content/`; add captions via the folder's `captions.txt`.
 - Content lives in `src/content/` (schema in `src/content.config.ts`); lines
   marked `REVIEW:` are questions for Justin and never render.
 - Design skills are committed in `.claude/skills/`: `frontend-design`,
