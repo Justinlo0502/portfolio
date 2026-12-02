@@ -101,6 +101,25 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 
+## Sound
+
+- Quiet UI sound, synthesised in `src/scripts/sound.ts` (Web Audio, no files).
+  Every cue is a small mechanical click, like a good keyboard switch: one click
+  for buttons, a paper flick plus a soft click for the Shuffle button, a
+  press-and-release pair when changing page, and a switch flicked up or down
+  for the sound toggle. Justin asked for button clicks, not chimes.
+- Nothing plays before the visitor's first click, tap or key press. Automatic
+  deck shuffles, hovers and scrolling stay silent. Only deliberate actions make
+  sound.
+- Corner control (`SoundToggle.astro`), bottom left, film black with ochre type,
+  persisted across view transitions. The choice is saved in `localStorage`.
+  With no saved choice sound starts on, or off under `prefers-reduced-motion`.
+- The control is shaped as a small player: its empty `.now` slot is where the
+  planned Spotify "Playing …" line goes. Grow it sideways; don't add a second
+  corner widget.
+- Keep new cues in the same family (short mechanical clicks, low level). No
+  chimes, musical notes, whooshes, game blips or sounds on hover.
+
 ## Banned
 
 - Fade-up on every section; identical entrances everywhere.
