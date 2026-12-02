@@ -18,12 +18,16 @@ const HIDDEN=`(() => {
   return bad.slice(0,12);
 })()`;
 // Runs in the page before its scripts. For every [data-split] title, remember the lowest its first line was
-// seen in its mask (as a share of line height), and whether it was ever on screen visible but not yet split.
+// seen in its mask while on screen (as a share of line height), whether its reveal finished on screen or out of
+// sight (a title you jumped past is completed off screen, which is fine), and whether it was ever on screen
+// visible but not yet split.
 const WATCH=`(()=>{const seen=new WeakMap();window.__titles=seen;
   const tick=()=>{document.querySelectorAll('[data-split]').forEach(el=>{
-    const s=seen.get(el)||{low:0,flash:false};const line=el.querySelector(':scope > div > div');
-    if(line){const m=getComputedStyle(line).transform.match(/-?[\\d.]+/g);const h=line.offsetHeight||1;if(m)s.low=Math.max(s.low,(+m[5])/h);}
-    else{const r=el.getBoundingClientRect();if(r.width&&r.top<innerHeight&&r.bottom>0&&getComputedStyle(el).visibility==='visible'&&!('morphed' in el.dataset))s.flash=true;}
+    const s=seen.get(el)||{low:0,flash:false,done:false,doneInView:false};const line=el.querySelector(':scope > div > div');
+    const r=el.getBoundingClientRect();const inView=r.width&&r.top<innerHeight&&r.bottom>0;
+    if(line){const m=getComputedStyle(line).transform.match(/-?[\\d.]+/g);const y=m?(+m[5])/(line.offsetHeight||1):0;
+      if(inView)s.low=Math.max(s.low,y);if(!s.done&&y<0.02){s.done=true;s.doneInView=!!inView;}}
+    else if(inView&&getComputedStyle(el).visibility==='visible'&&!('morphed' in el.dataset))s.flash=true;
     seen.set(el,s);});requestAnimationFrame(later)};
   // Sample after every other frame callback (GSAP's included) has run, so we see what was actually painted.
   const later=()=>setTimeout(tick,0);requestAnimationFrame(later)})()`;
@@ -34,7 +38,7 @@ const TITLES=`(() => {
   document.querySelectorAll('[data-split]').forEach(el=>{
     const s=window.__titles.get(el); const name=el.textContent.trim().slice(0,28);
     if('morphed' in el.dataset){ if(getComputedStyle(el).visibility!=='visible') bad.push('morphed title hidden: '+name); return; }
-    if(!s||s.low<0.5) bad.push('no reveal: '+name+(s?' (lowest '+Math.round(s.low*100)+'%)':''));
+    if(!s||(s.low<0.5&&!(s.done&&!s.doneInView))) bad.push('no reveal: '+name+(s?' (lowest '+Math.round(s.low*100)+'%)':''));
     if(s&&s.flash) bad.push('flashed before split: '+name);
   });
   return bad.slice(0,12);

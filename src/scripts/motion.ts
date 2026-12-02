@@ -16,7 +16,10 @@ function ensureLenis() {
   lenis = new Lenis({ lerp: 0.1, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
+  // Treat any frame longer than 200ms (page setup on a slow phone, a busy
+  // first paint) as a normal 33ms frame, so a long frame can't skip a title's
+  // reveal to its end. Lenis's usual lagSmoothing(0) did exactly that.
+  gsap.ticker.lagSmoothing(200, 33);
 }
 
 // Expo-out, the site's one entrance curve: fast start, long soft settle.
@@ -105,7 +108,7 @@ let refreshTimer = 0;
 // Called on every page load (including after a view transition).
 export function initMotion() {
   // The browser stops painting while a view transition swaps the page, so
-  // GSAP's clock stalls, and with lagSmoothing(0) the next frame jumps it ahead
+  // GSAP's clock stalls, and the next frame can jump it ahead
   // by the whole stall. Tweens created now would start already finished
   // (titles appeared without their reveal after every navigation). Bring the
   // clock up to date first so new tweens start from zero.

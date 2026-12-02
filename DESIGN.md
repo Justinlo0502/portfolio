@@ -112,8 +112,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   title whose reveal didn't visibly play, including after page changes and Back.
 - Motion starts as soon as the page is parsed, not on window load. Before
   building tweens after a view transition, `initMotion` brings GSAP's clock up
-  to date (painting pauses during the swap, and with `lagSmoothing(0)` new
-  tweens would otherwise start already finished).
+  to date (painting pauses during the swap, so new tweens would otherwise start
+  already finished). GSAP's lag smoothing is `lagSmoothing(200, 33)`, not
+  Lenis's usual `0`, so one long frame on a slow phone can't skip a reveal.
 - Everything respects `prefers-reduced-motion`: no smooth scroll, no reveals,
   traces drawn once and redrawn only on pointer move.
 
