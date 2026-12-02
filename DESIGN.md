@@ -60,7 +60,9 @@ grey. No fully saturated or fluorescent colours.
 ## Sections
 
 Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
-(the Journal hangs off After hours). The home page is a Wrapped-style scroll:
+(the Journal hangs off After hours), About. About is one spread: a
+headshot on a rose field (crop marks and a trace until the photo lands in
+`src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
 an intro with Justin's name and one line about him, then one full-height
 chapter per section with a line of story, a shuffling deck of that section's
 cards (projects, roles, boards, hobbies) and a link to the tab, then a list of

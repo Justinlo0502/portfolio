@@ -1,0 +1,101 @@
+---
+// About: a headshot and a short, human background. One spread, no résumé.
+// The headshot is optional: put it at src/assets/about/headshot.(jpg|png|webp)
+// and it replaces the drawn stand-in.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import Background from '../components/Background.astro';
+import { lookFor } from '../looks';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/about/headshot.{jpg,jpeg,png,webp}', { eager: true });
+const headshot = Object.values(shots)[0]?.default;
+const look = lookFor(0, 'rose');
+
+// REVIEW: Justin, check the wording below reads like you. Shorter is fine.
+const credits: { label: string; value: string; href?: string }[] = [
+  { label: 'Studying', value: 'ECE, University of Toronto', href: 'https://www.ece.utoronto.ca/' },
+  { label: 'Now', value: 'Altera, Systems RTL (PEY)', href: '/experience/altera/' },
+  { label: 'Before', value: 'Engineering Design Lab', href: '/experience/edl/' },
+  { label: 'Team', value: 'HPVDT, Head of Electronics', href: '/teams/hpvdt/' },
+  { label: 'Plays', value: 'Alto sax, flute, guitar', href: '/outside/#jazz' },
+  { label: 'Also', value: 'Dragon boat, the gym', href: '/outside/#dragon-boat' },
+  { label: 'Based', value: 'Toronto' },
+];
+---
+<Base title="About · Justin Lo" description="Justin Lo: electrical and computer engineering at the University of Toronto." current="about">
+  <section class="about band">
+    <Background wave="analog" lines={2} opacity={0.4} />
+    <div class="wrap spread">
+      <figure class="shot" style={`background:${look.bg};color:${look.ink}`} data-reveal>
+        {headshot ? (
+          <Image src={headshot} alt="Justin Lo" width={1200} class="img" loading="eager" />
+        ) : (
+          <>
+            <Background wave="analog" lines={3} opacity={0.5} />
+            <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span>
+            <span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+            <figcaption class="mono">Headshot coming soon</figcaption>
+          </>
+        )}
+      </figure>
+
+      <div class="copy">
+        <h1 class="display t" data-split>Hi, I'm Justin</h1>
+        <p class="lede" data-rise>I study electrical and computer engineering at U of T, and right now I'm on a PEY year at Altera, designing RTL for their FPGAs.</p>
+        <div class="body" data-rise>
+          <p>Before that I spent a summer at Engineering Design Lab, building a cellular telemetry board and its firmware for electric vehicles. On campus I lead electronics on the Human Powered Vehicle Design Team, where we're building Typhoon, a speed bike for the races at Battle Mountain.</p>
+          <p>Off the clock it's mostly music. I play alto sax, flute and guitar: flute and piccolo in Skule Orchestra, and jazz in the pit band for Skule Nite. I also paddle dragon boat and spend too long at the gym.</p>
+        </div>
+        <dl class="credits" data-credits>
+          {credits.map((c) => (
+            <>
+              <dt>{c.label}</dt>
+              <dd>{c.href ? <a href={c.href}>{c.value}</a> : c.value}</dd>
+            </>
+          ))}
+        </dl>
+        <div class="links">
+          <a class="cta" href="https://github.com/Justinlo0502">GitHub ↗</a>
+          <a class="cta" href="https://linkedin.com/in/jchlo">LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { position: relative; overflow: hidden; padding-block: clamp(48px, 8vw, 128px) clamp(64px, 9vw, 140px); }
+  .about > :global(canvas) { color: var(--clay); }
+  .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
+
+  .shot { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+  .shot :global(.img) { width: 100%; height: 100%; object-fit: cover; }
+  .shot figcaption { position: absolute; left: 18px; bottom: 14px; opacity: 0.75; z-index: 1; }
+  /* Printer's crop marks, so the empty frame reads as a print waiting for its photo. */
+  .crop { position: absolute; width: 22px; height: 22px; border: 0 solid currentColor; opacity: 0.7; z-index: 1; }
+  .tl { top: 16px; left: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .tr { top: 16px; right: 16px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .bl { bottom: 44px; left: 16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .br { bottom: 44px; right: 16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+  .t { font-size: clamp(34px, 6vw, 96px); max-width: 10ch; }
+  .lede { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.4; font-weight: 500; margin: clamp(20px, 2.6vw, 32px) 0 0; max-width: 34ch; }
+  .body p { margin: 18px 0 0; max-width: 54ch; }
+  .credits { border-top: 1px solid currentColor; padding-top: 14px; margin-top: 30px; max-width: 460px; }
+  .credits a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .credits a:hover { text-decoration-color: currentColor; }
+  .links { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta { display: inline-flex; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
+  .cta:hover { background: var(--ink); color: var(--paper); }
+
+  @media (max-width: 860px) {
+    .spread { grid-template-columns: 1fr; }
+    /* Phones: title, then the photo, then the words (DESIGN.md stacking order). */
+    .spread { gap: 0; }
+    .copy { display: contents; }
+    .copy > * { order: 2; }
+    .copy > .t { order: 0; }
+    .shot { order: 1; max-width: 420px; margin-top: 28px; }
+  }
+</style>
