@@ -142,6 +142,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
   we won; never a stat wall), muted looping clips, then **The roll**.
+- `headline: true` on a hobby turns its `where` into the page's magazine
+  headline: the club name huge in Panchang in the accent colour (IRON DRAGONS
+  in yellow), the hobby as a small letterspaced kicker over a rule above it.
 - The roll (`src/components/Reel.astro`, `src/scripts/reel.ts`) is the
   slideshow: one photo at a time on a lightbox stage a shade darker than the
   field, never cropped (Frosh photos are collages). Frames wipe in from the side

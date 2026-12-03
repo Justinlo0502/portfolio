@@ -170,6 +170,9 @@ const outside = defineCollection({
       title: z.string(),
       // Short line under the title, e.g. "Skule Orchestra".
       where: z.string().optional(),
+      // headline: true makes `where` the page's big magazine headline, with the
+      // title as the small kicker above it (Dragon boat -> IRON DRAGONS).
+      headline: z.boolean().default(false),
       summary: z.string(),
       // Background trace for this section of the Outside page.
       wave: z.enum(['analog', 'digital', 'mixed', 'swing', 'stroke']).default('analog'),
