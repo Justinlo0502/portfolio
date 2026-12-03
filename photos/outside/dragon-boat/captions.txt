@@ -28,6 +28,3 @@ IMG_5349.JPEG:
 IMG_4877.JPEG:
 # The whole club with medals, July 2026.
 20260720_1004390.jpg:
-# Someone fast asleep after a long race day? Delete this line and the photo
-# still shows, at the end. Delete the photo itself to take it off the site.
-IMG_8503.JPEG:

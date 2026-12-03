@@ -138,15 +138,17 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
 - Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
-  field with its scene (dimmed so copy reads), the crest as the coin beside the
-  title, the wide cover overlapping the field's edge, the story with a sticky
+  field with its scene (dimmed so copy reads), the crest as a still medallion beside
+  the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
   we won; never a stat wall), muted looping clips, then **The roll**.
 - The roll (`src/components/Reel.astro`, `src/scripts/reel.ts`) is the
   slideshow: one photo at a time on a lightbox stage a shade darker than the
   field, never cropped (Frosh photos are collages). Frames wipe in from the side
-  they came from; a hairline timer sweeps while a frame holds (5 s); it plays
-  only on screen and pauses on hover, keyboard focus or reduced motion. Big
+  they came from; a hairline timer sweeps while a frame holds (4 s). It keeps
+  rolling the whole time it's on screen, even on hover (Justin wants it always
+  moving); only the pause button stops it. Reduced motion swaps frames without
+  the wipe. Big
   frame counter in the accent, the caption beside it, the whole roll as a
   numbered contact strip underneath. Arrows, swipe, ← → and full screen.
   `#frame-3` opens it on that frame.

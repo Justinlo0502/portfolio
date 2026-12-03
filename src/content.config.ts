@@ -191,6 +191,8 @@ const outside = defineCollection({
         .default([]),
       // Results worth naming, newest first. Shown beside the story, not as a stat wall.
       results: z.array(z.object({ year: z.string(), event: z.string(), result: z.string() })).default([]),
+      // Line above the video clips on the hobby's page.
+      clipsLabel: z.string().optional(),
       videos,
       links,
       order: z.number().default(0),

@@ -1,7 +1,8 @@
 // Slideshows (src/components/Reel.astro). Each new frame is wiped in over the
-// last one from the side it came from, the hairline timer sweeps while a
-// frame is held, and the reel only plays while it's on screen and nobody is
-// hovering, focusing or has asked for reduced motion.
+// last one from the side it came from and the hairline timer sweeps while a
+// frame is held. It keeps rolling the whole time it's on screen (Justin wants
+// it always moving); the pause button stops it, and moving by hand carries on
+// rolling from there. With reduced motion frames swap without the wipe.
 
 type Reel = { destroy: () => void };
 let reels: Reel[] = [];
@@ -20,9 +21,7 @@ function setup(root: HTMLElement): Reel {
   const playBtn = root.querySelector<HTMLButtonElement>('[data-reel-play]');
   const n = frames.length;
   let at = 0;
-  let userPaused = still();
-  let hovering = false;
-  let focused = false;
+  let userPaused = false;
   let visible = false;
   const off: (() => void)[] = [];
   const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, ev: K | string, fn: (e: any) => void, opts?: AddEventListenerOptions) => {
@@ -30,7 +29,7 @@ function setup(root: HTMLElement): Reel {
     off.push(() => el.removeEventListener(ev, fn, opts));
   };
 
-  const playing = () => !userPaused && !hovering && !focused && visible && n > 1 && !document.hidden;
+  const playing = () => !userPaused && visible && n > 1 && !document.hidden;
   function sync() {
     root.classList.toggle('paused', !playing());
     playBtn?.setAttribute('aria-pressed', String(userPaused));
@@ -88,11 +87,6 @@ function setup(root: HTMLElement): Reel {
     if (e.key === 'ArrowRight') { go(at + 1, 1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft') { go(at - 1, -1); e.preventDefault(); }
   });
-  // Hover pauses with a mouse only; a tap on a phone shouldn't stop it for good.
-  on(root, 'pointerenter', (e: PointerEvent) => { if (e.pointerType === 'mouse') { hovering = true; sync(); } });
-  on(root, 'pointerleave', () => { hovering = false; sync(); });
-  on(root, 'focusin', (e: FocusEvent) => { focused = (e.target as HTMLElement).matches(':focus-visible'); sync(); });
-  on(root, 'focusout', () => { focused = false; sync(); });
   on(document, 'visibilitychange', sync);
 
   // Swipe on touch screens.
@@ -114,7 +108,7 @@ function setup(root: HTMLElement): Reel {
     on(full, 'click', () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()));
   }
 
-  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.35 });
+  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 });
   io.observe(stage);
 
   // #frame-3 opens the reel on that frame.
