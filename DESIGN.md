@@ -136,8 +136,32 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   at home.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
-  full width on project and team pages; on After hours a compact row of 4:5
-  prints under each hobby spread. Photos come from `photos/<section>/<slug>/`.
+  full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
+- Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
+  field with its scene (dimmed so copy reads), the crest as a still medallion beside
+  the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
+  side column (results as a small card in the club's colours: year, event, what
+  we won; never a stat wall), muted looping clips, then **The roll**.
+- `headline: true` on a hobby turns its `where` into the page's magazine
+  headline: the club name huge in Panchang in the accent colour (IRON DRAGONS
+  in yellow), the hobby as a small letterspaced kicker over a rule above it.
+- The roll (`src/components/Reel.astro`, `src/scripts/reel.ts`) is the
+  slideshow: one photo at a time on a lightbox stage a shade darker than the
+  field, never cropped (Frosh photos are collages). Frames wipe in from the side
+  they came from; a hairline timer sweeps while a frame holds (4 s). It keeps
+  rolling the whole time it's on screen, even on hover (Justin wants it always
+  moving); only the pause button stops it. Reduced motion swaps frames without
+  the wipe. Big
+  frame counter in the accent, the caption beside it, the whole roll as a
+  numbered contact strip underneath. Arrows, swipe, ← → and full screen.
+  `#frame-3` opens it on that frame.
+- After hours spreads for hobbies with a page stay short (title, summary,
+  credits) and link to it; under each, four 4:5 prints that open the roll on
+  that frame plus an "All the photos" tile. A hobby with a wide cover names an
+  upright `spread:` photo for the 4:5 slot.
+- Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
+  autoplay muted on a loop with no controls, like moving photos. Clips of mixed
+  shapes share one row at equal height (flex-grow = aspect ratio).
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with
