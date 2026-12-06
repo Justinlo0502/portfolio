@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import { lookFor, type Look } from './looks';
-import { withFolder, folderLogos } from './photos';
+import { withFolder, folderLogos, folderPhotos } from './photos';
 
 // Drafts show up while running `npm run dev`, never on the live site.
 const visible = ({ data }: { data: { draft: boolean } }) => import.meta.env.DEV || !data.draft;
@@ -26,7 +26,12 @@ export async function getJournal() {
 }
 
 export async function getOutside() {
-  const all = (await getCollection('outside', visible)).map((o) => ({ ...withFolder('outside', o, o.data.title, 'photos'), logos: folderLogos('outside', o.id) }));
+  const all = (await getCollection('outside', visible)).map((o) => {
+    // roll: every photo in the folder, cover included, in slideshow order.
+    const { cover, photos } = folderPhotos('outside', o.id, o.data.title);
+    const roll = [...(cover ? [cover] : []), ...o.data.photos, ...photos];
+    return { ...withFolder('outside', o, o.data.title, 'photos'), logos: folderLogos('outside', o.id), roll };
+  });
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
