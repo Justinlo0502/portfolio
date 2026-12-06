@@ -1,3 +1,5 @@
+> Folded into the live page: edit src/content/projects/ece342-rc-rover/index.mdx from now on (this file isn't shown on the site). Your original draft is kept below.
+
 The course really didn't require use to make any of the hardware but me and my teammate Michael Cheng [https://www.linkedin.com/in/chenghymichael/] have decided we wanted to take things further.
 
 

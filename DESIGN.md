@@ -135,6 +135,13 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   badge on a paper chip. The section takes the club's colours so the logo is
   at home.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
+- Project, team and experience write-ups are informal technical articles: text at
+  reading measure, photos placed inline with `<Figure>` / `<Figures>` / `<Clip>`
+  (`src/components/`), breaking out to the full article column. Captions in
+  Switzer with a mono "FIG. 01" counter in the look's colour. Upright photos never
+  run full width; rows share one height (each item's width follows its aspect
+  ratio). Side notes fold into `<details>`. Inline photos are dropped from the
+  gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
 - Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's

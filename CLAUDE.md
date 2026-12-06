@@ -14,6 +14,9 @@
   the link under `videos:` with `quiet: true` in that entry's write-up (use
   `youtube.com/shorts/<id>` for upright clips so they lay out 9:16) and delete
   the raw file. Never publish a video as Public. No API keys.
+- Write-ups are articles with photos placed inline: `<Figure src="<file in the photo folder>">`,
+  `<Figures>`, `<Clip file=... url=...>` (no imports needed; see photos/README.md).
+  Personal-story gaps are `{/* TODO(Justin): ... */}` comments, never invented.
 - Content lives in `src/content/` (schema in `src/content.config.ts`); lines
   marked `REVIEW:` are questions for Justin and never render.
 - Design skills are committed in `.claude/skills/`: `frontend-design`,

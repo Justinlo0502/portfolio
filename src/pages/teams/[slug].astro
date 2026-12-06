@@ -6,6 +6,10 @@ import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import StandIn from '../../components/StandIn.astro';
 import Gallery from '../../components/Gallery.astro';
+import Figure from '../../components/Figure.astro';
+import Figures from '../../components/Figures.astro';
+import Clip from '../../components/Clip.astro';
+import { notInline } from '../../photos';
 import { getTeams, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -17,6 +21,7 @@ export async function getStaticPaths() {
 const { team } = Astro.props;
 const { data } = team;
 const { Content } = await render(team);
+const gallery = notInline(data.gallery, team.body);
 const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
 const next = entries[(me.index + 1) % entries.length];
@@ -39,7 +44,7 @@ const next = entries[(me.index + 1) % entries.length];
   <div class="band body" style={`--look:${me.look.accent}`}>
     <div class="wrap">
       {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} />)}
-      <div class="prose"><Content /></div>
+      <div class="prose article"><Content components={{ Figure, Figures, Clip }} /></div>
     </div>
   </div>
 
@@ -65,9 +70,9 @@ const next = entries[(me.index + 1) % entries.length];
     </section>
   )}
 
-  {data.gallery.length > 0 && (
+  {gallery.length > 0 && (
     <section class="band gallery">
-      <div class="wrap"><Gallery photos={data.gallery} /></div>
+      <div class="wrap"><Gallery photos={gallery} /></div>
     </section>
   )}
 
@@ -93,6 +98,7 @@ const next = entries[(me.index + 1) % entries.length];
   .pic { margin-bottom: 12px; background: var(--film); }
   .pic :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .list .credits { margin: 10px 0; }
+  .body :global(.prose.article) { max-width: 1040px; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .links { padding-bottom: 56px; }
   .links .wrap { display: flex; gap: 24px; flex-wrap: wrap; }

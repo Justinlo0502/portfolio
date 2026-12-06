@@ -68,6 +68,25 @@ and removes the raw file from this folder. No API, no extra cost.
 - **A new project** needs a write-up first, so ask Claude to start one; its folder
   name here must match the project's folder name in `src/content/projects/`.
 
+## Photos inside the write-up
+
+Each project page reads like an article, with photos placed between the
+paragraphs. The text lives in `src/content/projects/<slug>/index.mdx` (teams:
+`src/content/teams/<slug>/index.mdx`), and a photo from this folder goes in with
+one line:
+
+```
+<Figure src="IMG_7195.JPEG" caption="Subsystem B, fully stuffed." />
+```
+
+- `src` is the file name in this folder (subfolders work: `nexus/telemetry/assembled.JPEG`).
+- Two or three side by side: wrap them in `<Figures> ... </Figures>`.
+- A video clip: `<Clip file="demo.MP4" url="https://youtube.com/shorts/..." upright caption="..." />`.
+  Until `url` is filled in, nothing shows on the live site.
+- A photo placed in the text doesn't repeat in the gallery at the bottom.
+- Lines like `{/* TODO(Justin): ... */}` are notes to you and never show.
+- `photos/work/<company>/` works the same way for the Experience pages.
+
 The story behind the photos (what happened, why it mattered) still comes from you.
 Ask Claude: "write a build log for fpga-synthesizer from the new photos" and it will
 draft one in your voice.

@@ -1,3 +1,5 @@
+> Folded into the live page: edit src/content/teams/hpvdt/index.mdx from now on (this file isn't shown on the site). Your original draft is kept below.
+
 I started out as a structural team member where I has some fun with composite materials such ascarbon fibre (by that I mean getting splinters) and learning way more about how bikes operate in general and their mechanical components. During that time the team was working on a human powered aircraft and I helped manufacture their ribs and spars for the wings in the aircraft. 
 
 Soon after I joined the electronics member where I got my hands on my first experience of my life in electronics on a roll-over detection circuitry [embedd link to the project], this simple circuit is what paved the way to my inevitable transition into the Hardware Electrical world. 

@@ -4,6 +4,8 @@ fullName: University of Toronto Human Powered Vehicle Design Team
 summary: Electronics for Typhoon, a human-powered speed bike built to race at the World Human Powered Speed Challenge in Battle Mountain, Nevada.
 role: Head of Electronics, Technical Director
 start: 2023-09-01
+# REVIEW: you said you're not on the team anymore, so I ended it when your PEY started. Change the month if that's off.
+end: 2026-04-30
 domain: hardware
 tools: [KiCad, STM32, C, CAN]
 contributions:
@@ -15,6 +17,8 @@ contributions:
         value: Raspberry Pi 5
   - name: Typhoon motherboard
     summary: The centre of Typhoon's electrical system, collecting telemetry, power, speed and environmental data over I2C, UART and CAN. Took the PCB through Rev 1 finalization and production files, updated the voltage regulation, and brought up the STM32 firmware from blinky to CAN loopback to talking with the speed and cadence board.
+    image: ../../../../photos/teams/hpvdt/nexus/motherboard/photos/photos/asset/rev1_pcb_layout.png
+    imageAlt: Typhoon motherboard Rev 1 layout in KiCad
     domain: both
     specs:
       - label: MCU
@@ -26,6 +30,8 @@ contributions:
         url: https://github.com/hpvdt/typhoon_motherboard
   - name: Power monitor
     summary: Rev 2 board and production files, plus the first firmware.
+    image: ../../../../photos/teams/hpvdt/nexus/power/frankenstein.JPEG
+    imageAlt: The power monitor prototype, bodge wires and all
     domain: both
     links:
       - label: Repository
@@ -44,11 +50,12 @@ contributions:
         url: https://github.com/hpvdt/typhoon_environmentals
   - name: Data downlink
     summary: Rerouted and finalized the Rev 2 board, including the debugger header connections.
+    image: ../../../../photos/teams/hpvdt/nexus/telemetry/assembled.JPEG
+    imageAlt: The assembled telemetry downlink board with its 2.4 GHz radio module
     domain: hardware
     links:
       - label: Repository
         url: https://github.com/hpvdt/downlink
-# REVIEW: roll_detection is forked in your account. Did you work on it? If yes, add it here.
 links:
   - label: Team website
     url: https://hpvdt.ca/
@@ -57,15 +64,93 @@ links:
 draft: false
 ---
 
-{/* REVIEW: add the story: top speed goals, race results. */}
+HPVDT designs and builds fully faired, human-powered vehicles that chase speed
+records. Our bike, Typhoon, carries a network of small custom boards talking over
+CAN: a motherboard, power monitoring, speed and cadence sensing, environmental
+sensors and a telemetry downlink to the chase car. I ended up leading the
+electronics team as Head of Electronics and Technical Director. It didn't start
+anywhere near electronics, though.
 
-HPVDT designs and builds fully faired, human-powered bikes that chase speed records
-on a straight desert highway in Nevada. Typhoon's electronics are a network of
-small custom boards talking over CAN: a motherboard, power monitoring, speed and
-cadence sensing, environmental sensors and a telemetry downlink to the chase car.
+<Figure src="otw_waterford.JPEG" ratio="4 / 3" focus="center 30%" caption="On the way to Waterford, Typhoon in the back of the truck." />
 
-I lead the electronics team, about 30 people, as Head of Electronics and
-Technical Director. I architected Typhoon's electrical system and run the full
-hardware cycle: prototyping on Arduino and Pi Pico, KiCad layout, assembly and
-reflow, then the next revision. I also set up the team's GitHub workflow and
-documentation, and mentor new members.
+{/* TODO(Justin): one line on Waterford. Which event or test was it, and how did Typhoon do? Race results and speed goals would also fit in this intro. */}
+
+## Splinters first
+
+I started out on the structures team, where I had some fun with composites like
+carbon fibre (by which I mean getting splinters) and learned way more about how
+bikes work and their mechanical parts. At the time the team was also building a
+human-powered aircraft, and I helped manufacture the ribs and spars for its wings.
+
+## My first circuit
+
+Soon after, I joined the electronics team and got my hands on electronics for the
+first time in my life: a roll-over detection circuit. This simple circuit is what
+paved the way to my inevitable move into the hardware and electrical world.
+
+<Clip file="nexus/rollover/prototype_demo.MP4" upright caption="The roll-over detection prototype on a breadboard. Tip it, and the lights react." />
+
+The prototype (February 2024) is an Arduino Nano reading an MPU6050 over I2C
+twenty times a second. Lean past about ten degrees in any direction and a pair of
+LEDs, blue and white, left and right, lights up to show which way you're going
+over.
+([code](https://github.com/Justinlo0502/roll_detection))
+
+{/* TODO(Justin): what was it for in the vehicle? A warning for the rider, or a signal to the chase car? Did it ever ride in Typhoon or the aircraft? */}
+
+## Boards after boards
+
+After that there was no going back. Designing PCBs after PCBs, frying FETs after
+FETs, ordering wrong boards after boards (the list of things that went wrong goes
+on for quite a while). Typhoon's electronics grew into a family of boards, all
+laid out in KiCad, assembled and reflowed by the team, and revised every season.
+
+<Figure src="nexus/typhoon_og_boards.PNG" caption="Typhoon's boards side by side in KiCad, before the ratsnest got tidied up." />
+
+The motherboard is the one I spent the most time with: it collects power,
+speed, cadence and environmental data from the other boards and passes it on.
+Looking back at the first version is a little painful.
+
+<Figure src="nexus/motherboard/photos/photos/asset/first_design_ohhowfarwevecome.PNG" size="inset" caption="My first motherboard design. Oh, how far we've come." />
+
+<Figures>
+  <Figure src="nexus/motherboard/photos/photos/asset/rev0_3d.png" caption="Rev 0 in 3D: an ESP32-S3 module with a keep-out zone under the antenna." />
+  <Figure src="nexus/motherboard/photos/photos/asset/rev0_layout.png" caption="Rev 0 copper, ground pours cut back around the antenna." />
+</Figures>
+
+<Figure src="nexus/motherboard/photos/photos/asset/rev1_schematics.png" caption="The Rev 1 schematic." />
+
+<Clip file="nexus/motherboard/photos/photos/asset/battery_working.MP4" upright caption="The motherboard running off a single lithium cell on the bench." />
+
+The smaller boards each got their own prototypes before they got their own PCBs.
+
+<Figures>
+  <Clip file="nexus/speedCadence/prototype_demo.MP4" caption="Speed and cadence sensing on the breadboard, readout on a little OLED." />
+  <Clip file="nexus/telemetry/demo.MP4" upright caption="The telemetry downlink board alive on the bench." />
+</Figures>
+
+{/* REVIEW: I matched these captions to the folder names and what's visible in the clips. Fix anything I misread, especially which MCU each motherboard revision uses. */}
+
+## The people
+
+Most importantly, I'm so proud of the culture I helped build on this team, and of
+being able to pass down the mentorship torch. I wouldn't be where I am without
+the amazing mentorship from the team's alumni, like
+[Jaden](https://www.linkedin.com/in/jaden-stanshall/),
+[Aryan](https://www.linkedin.com/in/aryan-gh0sh) and especially
+[Savo](https://savobajic.ca/) (check out his website for even cooler engineering
+stuff). I can't name all of you, but the people on this team showed me how to be
+a better leader and a better person.
+
+A lot of the first-years who joined my team have grown into distinguished
+engineers and later Heads of Electronics themselves, and I'm so proud to have been
+a small part of their engineering journey. Shout-out to
+[Oliver](https://www.linkedin.com/in/oliver-cai813/) (Head of Electronics 2T5–6),
+[Cheryl](https://www.linkedin.com/in/cheryl-chen-ee/) and
+[Noah](https://www.linkedin.com/in/noah-richards-673070308/) (Heads of
+Electronics 2T7–8), [Daniel](https://www.linkedin.com/in/daniel-dot/),
+[Georgia](https://www.linkedin.com/in/georgiazh/) and
+[Lara](https://www.linkedin.com/in/lara-askovic/). We still keep in touch even
+though I'm not on the team anymore.
+
+<Figure src="inbike_1.jpg" ratio="16 / 9" caption="Typhoon rolling out on the track." />

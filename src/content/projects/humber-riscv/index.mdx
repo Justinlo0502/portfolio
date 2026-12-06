@@ -1,37 +1,70 @@
 ---
 title: Humber
-# REVIEW: deck is a drafted subtitle; rewrite or delete.
-deck: Two RISC-V cores that have to agree on memory.
-summary: A dual-core, cache-coherent RISC-V (RV32IMA) system in SystemVerilog for the DE1-SoC, built from the public specs. In progress.
-date: 2026-11-01
-status: placeholder
+deck: Two RISC-V cores of my own, sharing memory without lying to each other.
+summary: A dual-core, cache-coherent RISC-V (RV32IMA) system in SystemVerilog for the DE1-SoC, built from the public specs. The core is the foundation; the memory system is the point. In progress.
+date: 2026-11-30
+status: in-progress
 domain: hardware
 category: personal
 tags: [risc-v, cpu, fpga, systemverilog, verification]
 context: Personal
 role: Architecture, RTL, verification
-tools: [SystemVerilog, Verilator, SymbiYosys, Spike]
+tools: [SystemVerilog, Verilator, Quartus Prime, Spike, SymbiYosys]
 specs:
   - label: ISA
-    value: RV32IMA
-  - label: Cores
-    value: 2, with L1 caches
+    value: RV32IMA, machine mode
+  - label: Core
+    value: 5-stage, in order
+  - label: Caches
+    value: Private L1 per core, write-back
   - label: Coherence
-    value: Shared coherence unit
+    value: Snooping bus, MSI then MESI
   - label: Target
-    value: DE1-SoC
+    value: DE1-SoC (Cyclone V)
   - label: Verification
-    value: riscv-tests, Spike lockstep, formal
+    value: Verilator unit tests, riscv-tests, Spike lockstep, formal
 links:
   - label: Repository
     url: https://github.com/Justinlo0502/humber-rv32im
 draft: false
 ---
 
-Coming soon. Humber is a two-core RISC-V system I'm designing from the public
-specifications: each core has its own pipeline and L1 cache, kept consistent by a
-coherence unit in front of memory and the SoC peripherals.
+A RISC-V core in Verilog is probably the most common hardware project there is,
+and most of them stop at a five-stage pipeline in simulation. So in Humber the
+core is only the foundation. The headline is the memory system: two of my own
+cores, each with its own write-back cache, kept consistent by a coherence protocol
+I design, running on a real FPGA.
 
-The plan is to verify it three ways: the official riscv-tests, lockstep comparison
-against the Spike reference simulator, and formal checks with SymbiYosys. This page
-will become the build log as the design lands.
+The name is the Humber River in Toronto, where I paddle.
+
+## The plan
+
+1. **A quick core.** A 5-stage, in-order RV32IM pipeline that passes the official
+   riscv-tests, runs in lockstep against the Spike reference simulator, and boots
+   CoreMark on the DE1-SoC, loaded by the board's ARM side.
+2. **Caches and atomics.** Instruction and data caches for one core, plus the A
+   extension: LR/SC reservations and atomic memory operations.
+3. **Two coherent cores.** A shared snooping bus with a round-robin arbiter, an MSI
+   protocol first and MESI after, with the protocol's core rules proven formally
+   (one writer or many readers, never both).
+4. **Measure everything.** Memory-model litmus tests running on the hardware with
+   outcome histograms, a measured MSI-versus-MESI comparison on the same
+   workloads, and the Fmax cost of adding coherence.
+
+## Where it is now
+
+Stage one, block by block. Each piece gets its own Verilator testbench before it
+joins the pipeline:
+
+- **Smoke test.** A counter in simulation and on the board, to prove the
+  Verilator and Quartus flows work end to end.
+- **ALU** with its opcode set and a testbench.
+- **Register file**, 32 × 32 bits with x0 hard-wired to zero, block diagram and
+  testbench.
+- **Decoder** for the RV32IM instruction formats, verified.
+- **Immediate generator** for every immediate type, verified.
+
+Next up is wiring them into the pipeline: forwarding, the load-use stall and
+branch flushing.
+
+{/* TODO(Justin): this page becomes the build log as Humber lands. Waveform screenshots, the regfile block diagram (docs/core/regfile/regfile.png in the repo), and the first time it runs a real program on the board would all fit here. */}

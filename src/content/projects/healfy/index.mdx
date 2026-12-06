@@ -1,54 +1,77 @@
 ---
 title: Healfy
-# REVIEW: deck is a drafted subtitle; rewrite or delete.
-deck: Strava, Garmin and a coach that reads my own numbers.
-summary: A personal training dashboard and AI coach that turns my Strava and Garmin data into training-load insight, with a chatbot that answers questions from my own numbers.
-# REVIEW: date is a guess. Use when it first worked end to end.
-date: 2026-09-01
+deck: My lifting program, my runs, my recovery and my weight, finally on one page. With Claude as the coach.
+summary: A single-athlete training dashboard. It pulls my lifting from Hevy, runs from Strava, recovery from Garmin and body weight from Renpho, compares each session with the plan, and lets Claude Code read it all to brief workouts and push next week's loads back to Hevy.
+date: 2026-09-22
 status: in-progress
 domain: software
 category: personal
 tags: [web, data, ai]
 context: Personal
 role: Design and full-stack development
-tools: [Next.js, TypeScript, Prisma, Postgres, Vercel, Claude API]
+tools: [Next.js, TypeScript, Prisma, Postgres, Vercel, MCP, Claude Code]
 specs:
   - label: Data
-    value: Strava (official OAuth), Garmin Connect (opt-in)
+    value: Hevy, Strava (OAuth + webhooks), Garmin Connect, Renpho
   - label: Metrics
-    value: HR zones, ACWR training load, aerobic efficiency, HR drift
+    value: HR zones, training load (ACWR), aerobic efficiency, HR drift, estimated 1RM
   - label: Coach
-    value: LLM with tool calls into my own database
+    value: Claude Code over an MCP server, no API key
   - label: Sync
-    value: Strava webhooks + nightly cron
+    value: Webhooks plus nightly Vercel cron jobs
 links:
   - label: Source code
     url: https://github.com/Justinlo0502/healfy
-# REVIEW: add a live link if you want it public (probably not, it's your health data).
 draft: false
 ---
 
-## Why
+Strava knows my runs, Garmin knows my sleep and recovery, Hevy knows my lifts and
+my smart scale knows my weight. None of them talk to each other, and none of them
+can tell me whether this week's training actually matched the plan. Healfy is
+the one page that does.
 
-Strava knows my runs, Garmin knows my recovery, and neither tells me whether this
-week's plan actually matched what I did. Healfy puts both in one place.
+{/* TODO(Justin): screenshots carry this page. The Today page, a program week with planned vs done, and a lift's e1RM chart would be ideal (crop out anything you'd rather keep private). Drop them in photos/projects/healfy/. */}
 
-## What it does
+## What's on it
 
-- Pulls activities and heart-rate and pace streams from Strava, with webhooks so
-  a new run shows up within seconds.
-- Optionally pulls Body Battery, HRV and training readiness from Garmin Connect.
-  Only an encrypted session token is stored, never the password.
-- Computes real training-science metrics: HR zones, acute-to-chronic workload
-  ratio, aerobic efficiency and HR drift. The math lives in one pure module with
-  no I/O, so it is easy to test.
-- Compares the plan with what actually happened.
-- An AI coach answers questions like "am I overtraining?" by querying the
-  database through tool calls, so its answers come from my data, not guesses.
+- **Today.** The next session in the program with its loads, recovery from
+  Garmin, the last seven days, body weight, and recent lifts and runs together.
+- **Program.** The current training block week by week. Each logged session sits
+  next to what was planned, set by set, with a check mark once it's done.
+- **Lifts.** One card per main lift: best set, estimated 1RM (Epley) and the
+  trend.
+- **Runs.** Pace and heart-rate streams from Strava, time in each HR zone, and
+  heart-rate drift over the run.
+- **Body.** Weight and body composition from the Renpho scale.
 
-## Stack
+## The plumbing
 
-Next.js (App Router) on Vercel, Prisma with Postgres, the Strava API, the
-community `garmin-connect` client, and the Claude API for the coach.
+It's a Next.js app on Vercel with Prisma and Postgres. Each source has its own
+sync: Strava through its official OAuth and a webhook, so a run shows up seconds
+after I finish it; Garmin through the community `garmin-connect` client (only an
+encrypted session token is stored, never my password); Hevy through its API and
+Renpho by logging in the way its app does. Four Vercel cron jobs re-sync everything every night in case a webhook
+gets missed.
 
-{/* REVIEW: screenshots of the dashboard and a chat answer would carry this page. */}
+All the training-science maths lives in one pure module with no I/O: LTHR-based
+heart-rate zones, acute-to-chronic workload ratio, aerobic efficiency, HR drift
+and grade-adjusted pace. That makes it easy to test, and it encodes a few
+opinions. Zone breakdowns only show for things like runs, rides and the paddling
+erg, because heart rate while steering a dragon boat says nothing about how hard
+I was working.
+
+## The coach is Claude, and it costs nothing extra
+
+The first version had an AI coach chat built into the site, calling the Claude
+API. I've since ripped it out. Instead, an MCP server exposes Healfy's data as
+tools, and Claude Code (or Claude Desktop) reads it directly, so there's no API
+key and no per-message bill.
+
+On top of that sits a skill called `healfy-update`. After a workout I type
+"update:" with how it felt, and it syncs Hevy, compares each new session with
+the plan, writes a short briefing, revises the remaining weeks' loads from what I
+actually lifted, and pushes the updated routines back to Hevy. It has one hard
+rule: everything comes from real logs. If a set wasn't logged, it says so instead
+of guessing.
+
+{/* TODO(Justin): write it under a "## Where it's going" heading here: what's next for Healfy, and has it actually changed how you train? A sentence or two in your voice. */}

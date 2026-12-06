@@ -1,0 +1,81 @@
+---
+title: PCB Christmas Ornaments
+deck: Broke student, lots of friends, one KiCad file. Christmas gifts that blink.
+summary: Little tree-shaped circuit boards with eight blinking LEDs, an ATtiny1616 and a mode button, designed in KiCad and built in a batch as Christmas presents.
+date: 2024-12-20
+status: complete
+domain: hardware
+category: personal
+tags: [pcb, embedded, attiny, kicad]
+context: Personal
+role: Design, PCB layout, assembly, firmware
+tools: [KiCad, ATtiny1616, UPDI, Arduino]
+specs:
+  - label: MCU
+    value: ATtiny1616, 3 × 3 mm QFN
+  - label: LEDs
+    value: 8 × 3 mm, each on its own pin
+  - label: Controls
+    value: One MODE button
+  - label: Power
+    value: Battery pack, 3 V
+  - label: Programming
+    value: UPDI, through an Arduino
+  - label: Board
+    value: 2-layer, 1.6 mm, KiCad, curved traces
+links:
+  - label: KiCad files
+    url: https://github.com/Justinlo0502/christmas-ornament
+  - label: The project that started it (Savo Bajic)
+    url: https://savobajic.ca/projects/personal/ornaments/
+draft: false
+---
+
+I was very much into PCBs at the time, and my bank account was running extremely
+thin (thanks, Toronto) right when Christmas gifts were due. Then I read about my
+mentor [Savo](https://savobajic.ca/projects/personal/ornaments/)'s PCB ornaments
+and found my answer. It was also the perfect excuse to practise soldering and to
+learn firmware on the ATtiny family.
+
+<Figures>
+  <Clip file="demo.MP4" upright caption="The finished tree, lit up." />
+  <Figure src="howdoesitlook.JPEG" caption="First board off the line. Hand-wired to the programmer, checking how it looks." />
+</Figures>
+
+## The circuit
+
+There isn't much to it, which is the point. An ATtiny1616 sits in the middle of
+the tree with eight LEDs as the ornaments, each on its own GPIO pin through a
+330 Ω resistor, so every light can be switched on its own. A single push button
+labelled MODE (with a 10 kΩ pull-up) cycles through patterns. A pair of cells in
+a battery pack plugs into a header on the back, and a three-pin header brings out
+UPDI, the ATtiny's one-wire programming and debug interface.
+
+The board itself is the tree. The outline is drawn in KiCad and the copper is
+routed with curved tracks, which look more like garland than circuit.
+
+{/* REVIEW: the KiCad file has a +3V0 rail and a 2-pin battery header, and the photos show AA holders. If that's 2 × AA, say so in the specs. */}
+
+## Built in a batch
+
+Nobody wants to hand-solder a 3 × 3 mm QFN fifteen times, so these were built
+like a tiny production run: boards taped down to the bench, a stencil over them,
+solder paste squeegeed through, parts placed, then reflow.
+
+{/* REVIEW: I'm assuming reflow (hot plate or oven) from the stencil photo. Correct me if you hand-soldered them or used hot air. */}
+
+<Figures ratio="3 / 4">
+  <Figure src="soldermask.JPEG" caption="The paste stencil lifted off a batch of boards taped down for printing." />
+  <Figure src="programmingsetup.JPEG" caption="Programming setup: the layout on screen, an Arduino on the bench working as the UPDI programmer." />
+</Figures>
+
+## Firmware
+
+An Arduino Uno doubles as a UPDI programmer, so flashing each ornament takes
+three wires and a click.
+
+{/* TODO(Justin): the firmware isn't in the GitHub repo or on your Desktop that I could find. What patterns did you write, and how does MODE switch them? Did you use sleep modes to stretch the batteries? If you can find the code, push it to the christmas-ornament repo and I'll write this section up properly. */}
+
+<Figure src="programmingsetup2.jpg" size="tall" caption="Flashing one more tree straight off the breadboard." />
+
+{/* TODO(Justin): write it under a "## Merry Christmas" heading here: who got them and how they went down. Did anyone hang it on a real tree? Any that didn't survive the trip? */}

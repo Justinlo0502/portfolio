@@ -1,0 +1,24 @@
+---
+// A short silent video inside a write-up: a moving photo that loops, muted.
+//   <Clip file="vivalavida.MP4" url="https://youtube.com/shorts/…" caption="…" />
+// `file` names Justin's raw clip so whoever uploads it to YouTube knows where
+// the link goes. Until `url` is filled in, nothing shows on the live site; in
+// `npm run dev` a placeholder marks the spot.
+import VideoEmbed from './VideoEmbed.astro';
+interface Props { file?: string; url?: string; caption?: string; upright?: boolean; start?: number; end?: number; sound?: boolean }
+const { file, url, caption, upright = false, start, end, sound = false } = Astro.props;
+const embedUrl = url && upright && !url.includes('/shorts/') && /youtu/.test(url)
+  ? `https://www.youtube.com/shorts/${new URL(url).searchParams.get('v') ?? url.split('/').pop()}`
+  : url;
+---
+{embedUrl ? (
+  <figure class:list={['fig', 'clip', { upright }]} style={`--ar:${upright ? 0.5625 : 1.7778}`} data-reveal>
+    <VideoEmbed url={embedUrl} title={caption ?? 'Clip'} start={start} end={end} quiet={!sound} />
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+) : import.meta.env.DEV ? (
+  <figure class:list={['fig', 'clip', 'pending', { upright }]} style={`--ar:${upright ? 0.5625 : 1.7778}`}>
+    <div class="ph mono">Video waiting for upload · {file}</div>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+) : null}
