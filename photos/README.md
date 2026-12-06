@@ -47,8 +47,24 @@ two minutes. Full-size phone photos are fine: the site resizes and compresses th
 - **iPhone HEIC photos** are converted to JPG automatically a minute after upload.
 - **Removing a photo:** open it on GitHub, click **⋯ → Delete file**, commit.
 - **Formats:** JPG, PNG, WebP, AVIF, HEIC. Keep each file under 25 MB (GitHub's
-  upload limit). Videos go on YouTube (unlisted is fine) and the link goes under
-  `videos:` in the write-up.
+  upload limit).
+
+## Videos
+
+**Drop videos in the same folders, the same way as photos, then tell Claude in the
+project chat: "upload my new videos".** Claude uploads each one to your YouTube
+channel as **unlisted**, gives it a title from what's in the clip, adds it to the
+unlisted "Portfolio clips" playlist, puts it on the page as a muted looping clip,
+and removes the raw file from this folder. No API, no extra cost.
+
+- It runs in the Claude desktop app's browser on your computer, so the app needs to
+  be open and you need to be signed in to YouTube there (you already are).
+- **25 MB limit on github.com**, roughly 20 seconds of 1080p iPhone video. For
+  longer clips, send the video to Claude in the project chat instead (it can push
+  files up to 100 MB), or export a 720p copy first.
+- Want a different title, or a clip removed? Just say so in the chat.
+- Formats: MOV, MP4, M4V, WebM.
+
 - **A new project** needs a write-up first, so ask Claude to start one; its folder
   name here must match the project's folder name in `src/content/projects/`.
 

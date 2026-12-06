@@ -21,7 +21,11 @@ npm-debug.log*
 # Vercel
 .vercel/
 
-# Don't commit raw video. Host it on YouTube / Vimeo / Cloudflare Stream.
+# Raw video stays out of the repo, except in photos/: the Process videos Action
+# turns uploads there into small web clips (see photos/README.md).
 *.mp4
 *.mov
 *.mkv
+!photos/**/*.mp4
+!photos/**/*.mov
+!photos/**/*.mkv
