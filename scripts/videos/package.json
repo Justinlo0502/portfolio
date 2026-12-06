@@ -1,0 +1,9 @@
+{
+  "name": "portfolio-videos",
+  "private": true,
+  "type": "module",
+  "description": "Used only by the Process videos GitHub Action, not by the site build.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

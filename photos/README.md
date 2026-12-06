@@ -47,8 +47,35 @@ two minutes. Full-size phone photos are fine: the site resizes and compresses th
 - **iPhone HEIC photos** are converted to JPG automatically a minute after upload.
 - **Removing a photo:** open it on GitHub, click **⋯ → Delete file**, commit.
 - **Formats:** JPG, PNG, WebP, AVIF, HEIC. Keep each file under 25 MB (GitHub's
-  upload limit). Videos go on YouTube (unlisted is fine) and the link goes under
-  `videos:` in the write-up.
+  upload limit).
+
+## Videos
+
+**Drop videos in the same folders, the same way as photos.** A few minutes later
+they're on the page as silent looping clips, titled.
+
+What happens after you commit (the "Process videos" Action, under the Actions tab):
+
+1. The video is shrunk to a small silent web clip (720p, no sound, at most 60
+   seconds, location data removed). A 10-second phone clip ends up around 1–2 MB.
+   The original upload is deleted.
+2. Claude looks at a few frames and writes a short title into the folder's
+   `captions.txt`, with a note above it. Edit or empty it like any caption, and
+   move its line to change the order of the clips.
+3. Vercel redeploys and the clip shows in the page's video row.
+
+Good to know:
+
+- **25 MB limit on github.com.** That's roughly 20 seconds of 1080p iPhone video.
+  For longer clips, export a smaller copy first (iPhone: set Camera → Record Video
+  to 1080p 30 fps; Mac Photos: File → Export → Movie Quality 720p), or send the
+  video to Claude in the project chat and it will add it for you.
+- **Formats:** MOV, MP4, M4V, WebM, MKV. iPhone HDR is converted to normal colour.
+- **Removing a clip:** delete the `.mp4` and its line in `clips.json` (or ask Claude).
+- **Titles need a key:** the Action uses the `ANTHROPIC_API_KEY` repository secret.
+  Without it, clips still appear, just with no title.
+- **Long videos with sound** (talks, demos with narration) are better on YouTube:
+  put the link under `videos:` in the write-up.
 - **A new project** needs a write-up first, so ask Claude to start one; its folder
   name here must match the project's folder name in `src/content/projects/`.
 

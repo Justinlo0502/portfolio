@@ -34,7 +34,7 @@ const date = data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone
           </figure>
         ))}
       </div>
-      {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} /></div>)}
+      {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} quiet={v.quiet} ratio={v.ratio} /></div>)}
 
       <nav class="pager mono" aria-label="More posts">
         {newer ? <a href={`/journal/${newer.id}/`}>← {newer.data.title}</a> : <span></span>}

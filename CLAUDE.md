@@ -5,6 +5,10 @@
 - Photos Justin uploads go in `photos/<projects|teams|outside>/<slug>/` and render
   automatically (`src/photos.ts`, merged in the `get*` helpers in `src/lib.ts`).
   Don't move them into `src/content/`; add captions via the folder's `captions.txt`.
+- Videos go in the same folders. `.github/workflows/process-videos.yml` runs
+  `scripts/videos/process.mjs` (ffmpeg + a Claude title) and writes `clips.json`;
+  only clips listed there render (`folderClips` in `src/photos.ts`). If Justin sends
+  a video in chat, put it in the folder and run the script locally (needs ffmpeg).
 - Content lives in `src/content/` (schema in `src/content.config.ts`); lines
   marked `REVIEW:` are questions for Justin and never render.
 - Design skills are committed in `.claude/skills/`: `frontend-design`,

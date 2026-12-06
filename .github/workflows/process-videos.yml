@@ -1,0 +1,55 @@
+# Videos dropped into photos/<section>/<slug>/ are shrunk to small silent loops,
+# titled by Claude, and committed back; Vercel then redeploys with the clip on the
+# page. See scripts/videos/process.mjs and photos/README.md.
+#
+# Titles need a repository secret called ANTHROPIC_API_KEY (Settings → Secrets and
+# variables → Actions). Without it, videos are still processed, just untitled.
+name: Process videos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'photos/**/*.[mM][oO][vV]'
+      - 'photos/**/*.[mM][pP]4'
+      - 'photos/**/*.[mM]4[vV]'
+      - 'photos/**/*.[wW][eE][bB][mM]'
+      - 'photos/**/*.[mM][kK][vV]'
+      - 'photos/**/*.[aA][vV][iI]'
+      - 'photos/**/*.3[gG][pP]'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: process-videos
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Install Claude SDK
+        run: npm ci --prefix scripts/videos --no-audit --no-fund
+      - name: Process
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/videos/process.mjs .
+      - name: Commit
+        # Keep the clips that worked even if one video failed.
+        if: success() || failure()
+        run: |
+          git add -A photos
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898799+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Process uploaded videos into web clips"
+          git pull --rebase -q
+          git push

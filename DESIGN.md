@@ -161,7 +161,11 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   upright `spread:` photo for the 4:5 slot.
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed
-  shapes share one row at equal height (flex-grow = aspect ratio).
+  shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
+  second row when there are many. Clips dropped into a photo folder are
+  self-hosted silent MP4 loops (`<video>`, no YouTube chrome), titled by Claude in
+  `captions.txt`; they pause off screen and stay still with tap-to-play under
+  reduced motion.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with

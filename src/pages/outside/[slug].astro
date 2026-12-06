@@ -93,10 +93,11 @@ const marks = it.logos.filter((l) => l !== crest);
         <p class="mono label">{data.clipsLabel ?? 'On the water'}</p>
         <div class="clips">
           {data.videos.map((v) => {
-            const upright = new URL(v.url).pathname.startsWith('/shorts/');
+            const r = v.ratio ?? (/youtube\.com\/shorts\//.test(v.url) ? 0.5625 : 1.7778);
+            const upright = r < 1;
             return (
-              <figure class:list={{ upright }} style={`--r:${upright ? 0.5625 : 1.7778}`}>
-                <VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} start={v.start} end={v.end} quiet={v.quiet} />
+              <figure class:list={{ upright }} style={`--r:${r}`}>
+                <VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} start={v.start} end={v.end} quiet={v.quiet} ratio={v.ratio} />
                 {v.title && <figcaption class="mono">{v.title}</figcaption>}
               </figure>
             );
@@ -171,8 +172,10 @@ const marks = it.logos.filter((l) => l !== crest);
   .film { padding-block: clamp(48px, 6vw, 96px); }
   /* Clips of any shape share one row at the same height: each one's share of
      the width is its aspect ratio, so Shorts and wide videos line up. */
-  .clips { display: flex; gap: clamp(10px, 1.4vw, 18px); align-items: flex-start; }
-  .clips figure { margin: 0; flex: var(--r) 1 0; min-width: 0; }
+  .clips { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.4vw, 18px); align-items: flex-start; }
+  /* The basis lets a long run of clips wrap onto a second row instead of
+     shrinking to stamps. */
+  .clips figure { margin: 0; flex: var(--r) 1 calc(var(--r) * 200px); min-width: 0; }
   .film .label { margin: 0 0 14px; opacity: 0.7; }
   .film figcaption { margin-top: 10px; opacity: 0.75; }
 
