@@ -1,0 +1,199 @@
+---
+// A hobby's own page, made for any hobby that has photos in
+// photos/outside/<slug>/: the club's colour field with its scene, the story
+// with results beside it, any video, then every photo as a slideshow.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import Reel from '../../components/Reel.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { getOutside } from '../../lib';
+import { lookFor, lookStyle } from '../../looks';
+
+export async function getStaticPaths() {
+  const items = await getOutside();
+  const looks = new Map(items.map((it, i) => [it.id, lookFor(i, it.data.look)]));
+  const withPages = items.filter((it) => it.roll.length > 0);
+  return withPages.map((it, i) => ({
+    params: { slug: it.id },
+    props: { it, look: looks.get(it.id)!, next: withPages[(i + 1) % withPages.length], nextLook: looks.get(withPages[(i + 1) % withPages.length].id)! },
+  }));
+}
+
+const { it, look, next, nextLook } = Astro.props;
+const { data } = it;
+const { Content } = await render(it);
+const crest = it.logos.find((l) => l.width / l.height < 1.4);
+const marks = it.logos.filter((l) => l !== crest);
+---
+<Base title={`${data.title} · Justin Lo`} description={data.summary} mastBg={look.bg} mastFg={look.ink} current="outside">
+  <section class="head band" style={lookStyle(look)}>
+    {data.scene && <Scene kind={data.scene} opacity={0.3} />}
+    <div class="wrap top">
+      <a class="back" href={`/outside/#${it.id}`}><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>After hours</a>
+      <div class="lede">
+        <div>
+          {data.headline && data.where ? (
+            <>
+              <p class="kicker">{data.title}</p>
+              <h1 class="display t headline" data-split>{data.where}</h1>
+            </>
+          ) : <h1 class="display t" data-split>{data.title}</h1>}
+          {data.where && !data.headline && (
+            <p class="where">
+              {marks.map((l) => <Image src={l} alt="" width={360} class="mark" style={`background:${look.ink}`} />)}
+              {data.where}
+            </p>
+          )}
+          <p class="sum">{data.summary}</p>
+        </div>
+        {crest && (
+          <div class="crest">
+            <Image src={crest} alt={`${data.where ?? data.title} crest`} width={600} />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {data.cover && (
+    <div class="band hero" style={`--bg:${look.bg}`}>
+      <div class="wrap"><Image src={data.cover} alt={data.coverAlt ?? ''} width={2400} widths={[900, 1600, 2400]} sizes="(max-width: 1440px) 92vw, 1320px" class="cov" loading="eager" /></div>
+    </div>
+  )}
+
+  <section class="story band" style={`--look:${look.bg}`}>
+    <div class="wrap cols">
+      <div class="prose body"><Content /></div>
+      <aside class="side">
+        {data.results.length > 0 && (
+          <div class="results" style={lookStyle(look)}>
+            <p class="mono label">Results</p>
+            <ol>
+              {data.results.map((r) => (
+                <li>
+                  <span class="mono yr">{r.year}</span>
+                  <span class="ev">{r.event}</span>
+                  <span class="res">{r.result}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {data.facts.length > 0 && <dl class="credits" data-credits>{data.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}</dl>}
+        <p class="links">{data.links.map((l) => <a href={l.url}>{l.label} ↗</a>)}</p>
+      </aside>
+    </div>
+  </section>
+
+  {data.videos.length > 0 && (
+    <section class="film band" style={lookStyle(look)}>
+      <div class="wrap">
+        <p class="mono label">{data.clipsLabel ?? 'On the water'}</p>
+        <div class="clips">
+          {data.videos.map((v) => {
+            const upright = new URL(v.url).pathname.startsWith('/shorts/');
+            return (
+              <figure class:list={{ upright }} style={`--r:${upright ? 0.5625 : 1.7778}`}>
+                <VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} start={v.start} end={v.end} quiet={v.quiet} />
+                {v.title && <figcaption class="mono">{v.title}</figcaption>}
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="roll band" style={lookStyle(look)}>
+    <div class="wrap">
+      <div class="rh">
+        <h2 class="display" data-split>The roll</h2>
+        <p class="mono hint">Tap either side of a photo, swipe, or use ← →</p>
+      </div>
+      <Reel photos={it.roll} label={`${data.title} photos`} />
+    </div>
+  </section>
+
+  {next && next.id !== it.id ? (
+    <a class="next band" href={`/outside/${next.id}/`} style={lookStyle(nextLook)}>
+      <div class="wrap"><p class="mono">Also after hours</p><p class="display nt">{next.data.title} →</p></div>
+    </a>
+  ) : (
+    <a class="next band" href="/outside/" style="background:#22201d;color:#ece7dd">
+      <div class="wrap"><p class="mono">Back to</p><p class="display nt">After hours →</p></div>
+    </a>
+  )}
+</Base>
+
+<style>
+  .head { position: relative; overflow: hidden; padding-block: clamp(28px, 4vw, 56px) clamp(130px, 15vw, 230px); }
+  .top { position: relative; z-index: 1; }
+  .back { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; margin-bottom: clamp(32px, 5vw, 72px); }
+  .back svg { width: 22px; height: 11px; transition: transform 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .back:hover svg { transform: translateX(-5px); }
+  .lede { display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 22vw, 300px); gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .t { font-size: clamp(36px, 7vw, 112px); max-width: 14ch; }
+  /* Magazine headline: the club's name set huge in its accent, the hobby as a kicker over a rule. */
+  .kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-weight: 600; font-size: clamp(14px, 1.2vw, 17px); letter-spacing: 0.16em; text-transform: uppercase; }
+  .kicker::after { content: ''; flex: 0 0 clamp(48px, 8vw, 120px); height: 2px; background: currentColor; }
+  .headline { font-size: clamp(54px, 10.5vw, 172px); line-height: 0.86; letter-spacing: -0.02em; color: var(--look); max-width: none; }
+  .headline + .sum { margin-top: clamp(20px, 2.4vw, 32px); }
+  .where { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 20px 0 0; }
+  .where :global(.mark) { width: auto; height: 40px; padding: 6px 10px; box-sizing: content-box; }
+  .sum { margin: 14px 0 0; max-width: 48ch; font-size: clamp(18px, 1.5vw, 20px); line-height: 1.5; opacity: 0.9; }
+  /* The crest as a still medallion (it has its own gold ring), no coin animation. */
+  .crest { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35); overflow: hidden; }
+  .crest :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
+  .hero :global(.cov) { width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; display: block; }
+
+  .story { padding-block: clamp(48px, 7vw, 110px); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .body :global(p) { margin: 0 0 1.1em; }
+  .side { position: sticky; top: 96px; display: grid; gap: 28px; }
+  /* Results as a printed card in the club's colours: year, event, what we won. */
+  .results { padding: 22px 22px 8px; }
+  .results .label { margin: 0 0 6px; opacity: 0.7; }
+  .results ol { list-style: none; margin: 0; padding: 0; }
+  .results li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 12px; padding: 14px 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .results li:first-child { border-top: 0; }
+  .yr { grid-row: span 2; padding-top: 3px; opacity: 0.75; }
+  .ev { font-size: 15px; line-height: 1.35; opacity: 0.85; }
+  .res { font-weight: 600; font-size: 17px; color: var(--look); }
+  .links { margin: 0; display: flex; flex-wrap: wrap; gap: 18px; }
+  .links:empty { display: none; }
+  .links a { display: inline-flex; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; line-height: 1.3; transition: background 0.25s, color 0.25s; }
+  .links a:hover { background: var(--ink); color: var(--paper); }
+
+  .film { padding-block: clamp(48px, 6vw, 96px); }
+  /* Clips of any shape share one row at the same height: each one's share of
+     the width is its aspect ratio, so Shorts and wide videos line up. */
+  .clips { display: flex; gap: clamp(10px, 1.4vw, 18px); align-items: flex-start; }
+  .clips figure { margin: 0; flex: var(--r) 1 0; min-width: 0; }
+  .film .label { margin: 0 0 14px; opacity: 0.7; }
+  .film figcaption { margin-top: 10px; opacity: 0.75; }
+
+  .roll { padding-block: clamp(48px, 6vw, 96px) clamp(56px, 7vw, 110px); }
+  .film + .roll { padding-top: 0; }
+  .rh { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; border-bottom: 3px solid currentColor; padding-bottom: 10px; margin-bottom: clamp(20px, 3vw, 36px); }
+  .rh h2 { font-size: clamp(30px, 4.6vw, 64px); }
+  .hint { margin: 0; opacity: 0.7; }
+
+  .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
+  .next p { margin: 0; }
+  .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
+
+  @media (max-width: 860px) {
+    .lede { grid-template-columns: 1fr; }
+    .crest { width: min(170px, 45vw); }
+    .cols { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .hero :global(.cov) { aspect-ratio: 4 / 3; }
+    .clips { flex-wrap: wrap; }
+    .clips figure:not(.upright) { flex: 1 1 100%; order: -1; }
+    .clips figure.upright { flex: 1 1 0; }
+  }
+</style>

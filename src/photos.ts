@@ -43,11 +43,14 @@ const stem = (name: string) => name.replace(/\.[^.]+$/, '');
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
 
 // captions.txt: "IMG_2041.jpg: Rev B, first power-on". The extension is optional,
-// so a caption still matches after a HEIC photo is converted to JPG.
+// so a caption still matches after a HEIC photo is converted to JPG. A line with
+// nothing after the colon is a photo with no caption yet, and the order of the
+// lines is the order of the photos (anything not listed follows, by file name).
+// Lines starting with # are notes and never show.
 function readCaptions(text = '') {
   const map = new Map<string, string>();
   for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*([^:#=][^:=]*?)\s*[:=]\s*(.+?)\s*$/);
+    const m = line.match(/^\s*([^:#=\s][^:=]*?)\s*[:=]\s*(.*?)\s*$/);
     if (m) map.set(stem(m[1]).toLowerCase(), m[2]);
   }
   return map;
@@ -60,6 +63,9 @@ function captionFromName(name: string) {
   if (!s || s.toLowerCase() === 'cover') return undefined;
   if (/^(img|dsc[nf]?|pxl|mvimg|photo|image|screenshot|whatsapp|signal|gopr|dji|p)[-_ ]?\d/i.test(s)) return undefined;
   if (/^[\d\s_\-.]+$/.test(s) || !/[a-z]/i.test(s)) return undefined;
+  // Event and camera codes (CDBC2025-DAY4-ENP-1-60, Frosh2T4_01, open2k) aren't
+  // captions: a real one has at least one plain word that isn't all capitals.
+  if (!s.split(/[-_\s.()]+/).some((w) => /^[A-Za-z]{3,}$/.test(w) && w !== w.toUpperCase())) return undefined;
   const words = s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -67,13 +73,19 @@ function captionFromName(name: string) {
 export function folderPhotos(section: Section, slug: string, title: string) {
   const dir = `/photos/${section}/${slug}/`;
   const captions = readCaptions(captionFiles[`${dir}captions.txt`]);
+  const listed = [...captions.keys()];
+  const rank = (name: string) => {
+    const i = listed.indexOf(stem(name).toLowerCase());
+    return i < 0 ? Infinity : i;
+  };
   const all = Object.keys(files)
     .filter((p) => p.startsWith(dir))
     .map((p) => p.slice(dir.length))
     .filter((name) => !isLogo(name))
-    .sort(byName)
+    .sort((a, b) => rank(a) - rank(b) || byName(a, b))
     .map((name, i) => {
-      const caption = captions.get(stem(name).toLowerCase()) ?? captionFromName(name);
+      const own = captions.get(stem(name).toLowerCase());
+      const caption = (own === undefined ? captionFromName(name) : own) || undefined;
       return { name, src: files[dir + name], caption, alt: caption ?? `${title}, photo ${i + 1}` };
     });
   const coverFile = all.find((f) => stem(f.name).toLowerCase() === 'cover');

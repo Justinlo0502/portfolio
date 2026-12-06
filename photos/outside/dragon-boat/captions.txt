@@ -1,0 +1,30 @@
+# Captions for the Dragon boat slideshow.
+#
+# One line per photo: the file name, a colon, then your caption. Leave the part
+# after the colon empty and that photo shows with no caption. Captions can be a
+# few sentences long.
+# The order of the lines is the order of the slideshow: cut and paste a line to
+# move a photo. Lines starting with # are notes to yourself and never show.
+
+# The race crew mid-stroke, you steering at the back. (Ed Nguyen Photography)
+IMG_6529.JPG:
+# Off the start at the 2025 Canadian championships, lots of spray. (Ed Nguyen Photography)
+CDBC2025-DAY4-ENP-1-60.jpg:
+# Racing in boat 3 at the 2025 Canadian championships, wide shot with the crowd. (Ed Nguyen Photography)
+CDBC2025-DAY4-ENP-1-83 (2).jpg:
+# Racing past the orange buoy, Skule jersey on the drum. (Ed Nguyen Photography)
+IMG_6527.JPG:
+# Racing next to the big red buoy, event logos in the corner. Which race was this?
+open2k.jpeg:
+# Sunset from the back of the boat, Toronto skyline ahead. The steerer's view.
+IMG_6817.JPEG:
+# Sunrise on the beach with the outrigger canoes pulled up on the sand.
+IMG_4884.JPEG:
+# Selfie from an outrigger canoe on the lake.
+IMG_4853.JPEG:
+# Selfie from the back of the dragon boat at practice, sun on the water.
+IMG_5349.JPEG:
+# Beach selfie with teammates.
+IMG_4877.JPEG:
+# The whole club with medals, July 2026.
+20260720_1004390.jpg:

@@ -6,7 +6,6 @@ import Background from '../../components/Background.astro';
 import Scene from '../../components/Scene.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
 import Coin from '../../components/Coin.astro';
-import Gallery from '../../components/Gallery.astro';
 import { getOutside } from '../../lib';
 import { lookFor, lookStyle } from '../../looks';
 
@@ -39,13 +38,19 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
     // Elsewhere, before photos, a crest is struck as a coin.
     const coin = !it.data.cover && !record ? crests[0] : undefined;
     const badges = it.logos.filter((l) => l !== sleeveMark && l !== labelMark && l !== coin);
+    // The spread wants an upright photo; a hobby can name one if its cover is wide.
+    const art = it.data.spread ?? it.data.cover;
+    const artAlt = it.data.spread ? it.data.spreadAlt : it.data.coverAlt;
+    const page = it.roll.length > 0;
+    // A few prints under the spread, each opening the slideshow on that frame.
+    const prints = it.roll.filter((p) => p.src.src !== art?.src).slice(0, 4);
     return (
       <section class:list={['hobby band', { flip: i % 2 === 1 }]} id={it.id} style={lookStyle(look)}>
         {it.data.scene ? <Scene kind={it.data.scene} />
           : <Background wave={it.data.wave} lines={3} opacity={0.38} riders={it.data.rider ? [it.data.rider, it.data.rider, it.data.rider].slice(0, it.data.rider === 'boat' ? 1 : 3) : []} />}
         <div class="wrap spread">
           <div class="art">
-            {it.data.cover ? <Image src={it.data.cover} alt={it.data.coverAlt ?? ''} width={1400} class="img" />
+            {art ? <a href={`/outside/${it.id}/`} class="art-link" aria-label={`${it.data.title}: the whole story and every photo`}><Image src={art} alt={artAlt ?? ''} width={1400} class="img" /></a>
               : coin ? (
                 <div class="coin-tile">
                   <Coin logo={coin} name={it.data.where ?? it.data.title} line="U of T Engineering" icon={it.data.rider} />
@@ -121,13 +126,25 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
               </p>
             )}
             <p class="sum">{it.data.summary}</p>
-            <div class="prose body"><Content /></div>
+            {/* Hobbies with their own page keep the story there; the spread stays short. */}
+            {!page && <div class="prose body"><Content /></div>}
             {it.data.facts.length > 0 && <dl class="credits" data-credits>{it.data.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}</dl>}
+            {page && <a class="cta solid" href={`/outside/${it.id}/`}>The whole story →</a>}
             {it.id === 'photography' && <a class="cta" href="/journal/">Open the Journal →</a>}
             {it.data.links.map((l) => <a class="cta" href={l.url}>{l.label} {l.url.startsWith('/') ? '→' : '↗'}</a>)}
           </div>
         </div>
-        {it.data.photos.length > 0 && <div class="wrap prints"><Gallery photos={it.data.photos} compact /></div>}
+        {page && prints.length > 0 && (
+          <div class="wrap prints">
+            {prints.map((p) => (
+              <a href={`/outside/${it.id}/#frame-${it.roll.indexOf(p) + 1}`} data-reveal>
+                <Image src={p.src} alt={p.alt} width={700} />
+                <span class="mono n">{String(it.roll.indexOf(p) + 1).padStart(2, '0')}</span>
+              </a>
+            ))}
+            <a class="more" href={`/outside/${it.id}/`} data-reveal><span class="display">All the photos</span><span aria-hidden="true">→</span></a>
+          </div>
+        )}
       </section>
     );
   })}
@@ -170,7 +187,20 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
   .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
   .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
-  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); }
+  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .prints a { position: relative; display: block; overflow: hidden; text-decoration: none; color: inherit; }
+  .prints :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
+  .prints a:hover :global(img) { transform: scale(1.04); }
+  .prints .n { position: absolute; left: 8px; bottom: 6px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); font-size: 11px; }
+  .prints .more { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; border: 1.5px solid currentColor; transition: background 0.25s, color 0.25s; }
+  .prints .more .display { font-size: clamp(16px, 1.5vw, 22px); line-height: 1.05; }
+  .prints .more span:last-child { font-size: 28px; }
+  .prints .more:hover { background: var(--fg); color: var(--bg); }
+  .art-link { display: block; overflow: hidden; }
+  .art-link :global(.img) { transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
+  .art-link:hover :global(.img) { transform: scale(1.03); }
+  .cta.solid { background: var(--fg); color: var(--bg); }
+  .cta.solid:hover { background: transparent; color: var(--fg); }
   .title { font-size: clamp(30px, 5vw, 80px); }
   .where { font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 18px 0 0; }
   .sum { margin: 12px 0 18px; max-width: 46ch; opacity: 0.9; }
@@ -190,5 +220,8 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
     .flip .art { order: 0; }
     .art { max-width: 460px; }
     .chips { justify-content: flex-start; }
+    .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prints a:nth-child(4) { display: none; }
+    .prints .more { padding: 10px; }
   }
 </style>

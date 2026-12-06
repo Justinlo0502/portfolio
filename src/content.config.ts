@@ -11,8 +11,16 @@ const domain = z.enum(['hardware', 'software', 'both']);
 // Magazine-style "credits": short label/value pairs, e.g. { label: 'MCU', value: 'STM32G4' }.
 const specs = z.array(z.object({ label: z.string(), value: z.string() })).default([]);
 
+// start/end trim a clip (seconds). quiet: plays muted on a loop, no controls,
+// like a moving photo.
 const videos = z
-  .array(z.object({ url: z.string().url(), title: z.string().optional() }))
+  .array(z.object({
+    url: z.string().url(),
+    title: z.string().optional(),
+    start: z.number().optional(),
+    end: z.number().optional(),
+    quiet: z.boolean().default(false),
+  }))
   .default([]);
 
 // Full URLs for other sites, or a path starting with / for a page on this one.
@@ -162,6 +170,9 @@ const outside = defineCollection({
       title: z.string(),
       // Short line under the title, e.g. "Skule Orchestra".
       where: z.string().optional(),
+      // headline: true makes `where` the page's big magazine headline, with the
+      // title as the small kicker above it (Dragon boat -> IRON DRAGONS).
+      headline: z.boolean().default(false),
       summary: z.string(),
       // Background trace for this section of the Outside page.
       wave: z.enum(['analog', 'digital', 'mixed', 'swing', 'stroke']).default('analog'),
@@ -172,11 +183,19 @@ const outside = defineCollection({
       look: z.enum(LOOK_NAMES).optional(),
       since: z.coerce.date().optional(),
       facts: specs,
+      // Wide photo at the top of the hobby's own page (and in its slideshow).
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      // Upright photo for the After hours spread, if the cover is too wide to crop to 4:5.
+      spread: image().optional(),
+      spreadAlt: z.string().optional(),
       photos: z
         .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
         .default([]),
+      // Results worth naming, newest first. Shown beside the story, not as a stat wall.
+      results: z.array(z.object({ year: z.string(), event: z.string(), result: z.string() })).default([]),
+      // Line above the video clips on the hobby's page.
+      clipsLabel: z.string().optional(),
       videos,
       links,
       order: z.number().default(0),

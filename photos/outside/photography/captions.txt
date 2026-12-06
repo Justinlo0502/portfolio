@@ -1,0 +1,40 @@
+# Captions for the Photography slideshow (F!rosh Week).
+#
+# One line per photo: the file name, a colon, then your caption. Leave the part
+# after the colon empty and that photo shows with no caption. Captions can be a
+# few sentences long.
+# The order of the lines is the order of the slideshow: cut and paste a line to
+# move a photo. Lines starting with # are notes to yourself and never show.
+
+# The whole frosh crowd on the field, shot from above.
+Frosh2T4_01.jpg:
+# Frosh crossing front campus by University College, with a group banner.
+Frosh2T4_02.jpg:
+# Convocation Hall packed with yellow hard hats.
+Frosh2T4_03.jpg:
+# Leedurs on stage in purple hard hats.
+Frosh2T4_04.jpg:
+# A frosh group in yellow shirts, arms crossed for the photo.
+Frosh2T4_05.jpg:
+# Racing across the grass.
+Frosh2T4_06.jpg:
+# Group N with their banner, everyone hyped.
+Frosh2T4_07.jpg:
+# A frosh group sitting on the cobblestones, purple everywhere.
+Frosh2T4_08.jpg:
+# The Omega banner at College and St. George.
+Frosh2T4_09.jpg:
+# The parade marching down the street, banners up.
+Frosh2T4_10.jpg:
+# Purple dye mid-air, motion blur and all.
+Frosh2T4_11.jpg:
+# A crowd on the field with the skyline behind.
+Frosh2T4_12.jpg:
+# Looking down on a build activity.
+Frosh2T4_13.jpg:
+# Purple from head to toe in the alley.
+Frosh2T4_14.jpg:
+# Group shot on the street, someone in full gear in front.
+Frosh2T4_15.jpg:
+# The purple crew lined up in the alley.
+Frosh2T4_16.jpg:
