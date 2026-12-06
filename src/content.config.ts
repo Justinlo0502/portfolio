@@ -12,8 +12,7 @@ const domain = z.enum(['hardware', 'software', 'both']);
 const specs = z.array(z.object({ label: z.string(), value: z.string() })).default([]);
 
 // start/end trim a clip (seconds). quiet: plays muted on a loop, no controls,
-// like a moving photo. Clips from a photo folder (see src/photos.ts) are added to
-// this list at build time, with a site path as url and their width/height ratio.
+// like a moving photo.
 const videos = z
   .array(z.object({
     url: z.string().url(),
@@ -21,7 +20,6 @@ const videos = z
     start: z.number().optional(),
     end: z.number().optional(),
     quiet: z.boolean().default(false),
-    ratio: z.number().optional(),
   }))
   .default([]);
 

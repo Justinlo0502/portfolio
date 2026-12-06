@@ -93,11 +93,10 @@ const marks = it.logos.filter((l) => l !== crest);
         <p class="mono label">{data.clipsLabel ?? 'On the water'}</p>
         <div class="clips">
           {data.videos.map((v) => {
-            const r = v.ratio ?? (/youtube\.com\/shorts\//.test(v.url) ? 0.5625 : 1.7778);
-            const upright = r < 1;
+            const upright = new URL(v.url).pathname.startsWith('/shorts/');
             return (
-              <figure class:list={{ upright }} style={`--r:${r}`}>
-                <VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} start={v.start} end={v.end} quiet={v.quiet} ratio={v.ratio} />
+              <figure class:list={{ upright }} style={`--r:${upright ? 0.5625 : 1.7778}`}>
+                <VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} start={v.start} end={v.end} quiet={v.quiet} />
                 {v.title && <figcaption class="mono">{v.title}</figcaption>}
               </figure>
             );

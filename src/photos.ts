@@ -115,39 +115,3 @@ export function withFolder<
   (data as any)[listKey] = [...own, ...rest];
   return { ...entry, data };
 }
-
-// Video clips ----------------------------------------------------------------------
-// Drop a phone video (.mov, .mp4, ...) into the same folders. The "Process videos"
-// GitHub Action (.github/workflows/process-videos.yml) shrinks it to a small silent
-// .mp4 loop, has Claude write a title into captions.txt, and records the clip's
-// shape in clips.json. Only clips listed in clips.json show, so a raw upload never
-// reaches the page before it has been processed.
-//
-//   photos/outside/dragon-boat/IMG_7001.mp4   -> muted looping clip on that page
-//   photos/outside/dragon-boat/clips.json     -> written by the Action, not by hand
-
-export type Clip = { url: string; title?: string; quiet: true; ratio: number };
-type ClipInfo = { width: number; height: number; seconds?: number };
-
-const clipFiles = import.meta.glob<string>('/photos/*/*/*.mp4', { eager: true, query: '?url', import: 'default' });
-const clipLists = import.meta.glob<Record<string, ClipInfo>>('/photos/*/*/clips.json', { eager: true, import: 'default' });
-
-export function folderClips(section: Section, slug: string): Clip[] {
-  const dir = `/photos/${section}/${slug}/`;
-  const info = clipLists[`${dir}clips.json`] ?? {};
-  const captions = readCaptions(captionFiles[`${dir}captions.txt`]);
-  const listed = [...captions.keys()];
-  const rank = (name: string) => {
-    const i = listed.indexOf(stem(name).toLowerCase());
-    return i < 0 ? Infinity : i;
-  };
-  return Object.keys(info)
-    .filter((name) => clipFiles[dir + name])
-    .sort((a, b) => rank(a) - rank(b) || byName(a, b))
-    .map((name) => {
-      const { width, height } = info[name];
-      const own = captions.get(stem(name).toLowerCase());
-      const title = (own === undefined ? captionFromName(name) : own) || undefined;
-      return { url: clipFiles[dir + name], title, quiet: true, ratio: width && height ? width / height : 16 / 9 };
-    });
-}

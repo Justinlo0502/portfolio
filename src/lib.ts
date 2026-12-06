@@ -1,23 +1,17 @@
 import { getCollection } from 'astro:content';
 import { lookFor, type Look } from './looks';
-import { withFolder, folderLogos, folderPhotos, folderClips, type Section } from './photos';
-
-// Folder clips follow any videos the write-up already lists.
-function withClips<E extends { id: string; data: { videos: { url: string; quiet: boolean }[] } }>(section: Section, entry: E): E {
-  const clips = folderClips(section, entry.id);
-  return clips.length ? { ...entry, data: { ...entry.data, videos: [...entry.data.videos, ...clips] } } : entry;
-}
+import { withFolder, folderLogos, folderPhotos } from './photos';
 
 // Drafts show up while running `npm run dev`, never on the live site.
 const visible = ({ data }: { data: { draft: boolean } }) => import.meta.env.DEV || !data.draft;
 
 export async function getProjects() {
-  const all = (await getCollection('projects', visible)).map((p) => withClips('projects', withFolder('projects', p, p.data.title, 'gallery')));
+  const all = (await getCollection('projects', visible)).map((p) => withFolder('projects', p, p.data.title, 'gallery'));
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 export async function getTeams() {
-  const all = (await getCollection('teams', visible)).map((t) => withClips('teams', withFolder('teams', t, t.data.name, 'gallery')));
+  const all = (await getCollection('teams', visible)).map((t) => withFolder('teams', t, t.data.name, 'gallery'));
   return all.sort((a, b) => b.data.start.valueOf() - a.data.start.valueOf());
 }
 
@@ -36,7 +30,7 @@ export async function getOutside() {
     // roll: every photo in the folder, cover included, in slideshow order.
     const { cover, photos } = folderPhotos('outside', o.id, o.data.title);
     const roll = [...(cover ? [cover] : []), ...o.data.photos, ...photos];
-    return { ...withClips('outside', withFolder('outside', o, o.data.title, 'photos')), logos: folderLogos('outside', o.id), roll };
+    return { ...withFolder('outside', o, o.data.title, 'photos'), logos: folderLogos('outside', o.id), roll };
   });
   return all.sort((a, b) => a.data.order - b.data.order);
 }

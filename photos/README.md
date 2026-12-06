@@ -51,31 +51,20 @@ two minutes. Full-size phone photos are fine: the site resizes and compresses th
 
 ## Videos
 
-**Drop videos in the same folders, the same way as photos.** A few minutes later
-they're on the page as silent looping clips, titled.
+**Drop videos in the same folders, the same way as photos, then tell Claude in the
+project chat: "upload my new videos".** Claude uploads each one to your YouTube
+channel as **unlisted**, gives it a title from what's in the clip, adds it to the
+unlisted "Portfolio clips" playlist, puts it on the page as a muted looping clip,
+and removes the raw file from this folder. No API, no extra cost.
 
-What happens after you commit (the "Process videos" Action, under the Actions tab):
+- It runs in the Claude desktop app's browser on your computer, so the app needs to
+  be open and you need to be signed in to YouTube there (you already are).
+- **25 MB limit on github.com**, roughly 20 seconds of 1080p iPhone video. For
+  longer clips, send the video to Claude in the project chat instead (it can push
+  files up to 100 MB), or export a 720p copy first.
+- Want a different title, or a clip removed? Just say so in the chat.
+- Formats: MOV, MP4, M4V, WebM.
 
-1. The video is shrunk to a small silent web clip (720p, no sound, at most 60
-   seconds, location data removed). A 10-second phone clip ends up around 1–2 MB.
-   The original upload is deleted.
-2. Claude looks at a few frames and writes a short title into the folder's
-   `captions.txt`, with a note above it. Edit or empty it like any caption, and
-   move its line to change the order of the clips.
-3. Vercel redeploys and the clip shows in the page's video row.
-
-Good to know:
-
-- **25 MB limit on github.com.** That's roughly 20 seconds of 1080p iPhone video.
-  For longer clips, export a smaller copy first (iPhone: set Camera → Record Video
-  to 1080p 30 fps; Mac Photos: File → Export → Movie Quality 720p), or send the
-  video to Claude in the project chat and it will add it for you.
-- **Formats:** MOV, MP4, M4V, WebM, MKV. iPhone HDR is converted to normal colour.
-- **Removing a clip:** delete the `.mp4` and its line in `clips.json` (or ask Claude).
-- **Titles need a key:** the Action uses the `ANTHROPIC_API_KEY` repository secret.
-  Without it, clips still appear, just with no title.
-- **Long videos with sound** (talks, demos with narration) are better on YouTube:
-  put the link under `videos:` in the write-up.
 - **A new project** needs a write-up first, so ask Claude to start one; its folder
   name here must match the project's folder name in `src/content/projects/`.
 

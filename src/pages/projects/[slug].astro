@@ -48,7 +48,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
         {data.links.length > 0 && <><p class="lbl">Links</p>{data.links.map((l) => <p><a href={l.url}>{l.label} ↗</a></p>)}</>}
       </aside>
       <article>
-        {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title ?? `${data.title} video`} quiet={v.quiet} ratio={v.ratio} /></div>)}
+        {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} /></div>)}
         <div class="prose"><Content /></div>
       </article>
     </div>
