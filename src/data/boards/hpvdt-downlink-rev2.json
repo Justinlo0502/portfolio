@@ -106,17 +106,17 @@
     }
   ],
   "counts": {
-    "parts": 52,
-    "top": 51,
+    "parts": 49,
+    "top": 48,
     "bottom": 1,
-    "conn": 8,
-    "passive": 33,
+    "passive": 32,
+    "conn": 6,
     "ic": 3,
     "switch": 3,
     "led": 4,
     "module": 1,
-    "vias": 36,
-    "tracks": 262
+    "vias": 39,
+    "tracks": 222
   },
   "main_parts": [
     {

@@ -97,3 +97,12 @@ one line:
 The story behind the photos (what happened, why it mattered) still comes from you.
 Ask Claude: "write a build log for fpga-synthesizer from the new photos" and it will
 draft one in your voice.
+
+## HPVDT board covers
+
+Each Nexus board has its own page. Its cover is a photo of the real board:
+upload it as `photos/teams/hpvdt/nexus/<board>/cover.jpg`, where `<board>` is
+`motherboard`, `telemetry`, `downlink`, `speed-cadence`, `power-meter`,
+`roll-over`, `lighting` or `heart-rate`. It shows on the home page, the HPVDT
+page and the top of that board's page.
+

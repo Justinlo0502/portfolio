@@ -1,3 +1,4 @@
+import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import { lookFor, type Look } from './looks';
 import { withFolder, folderLogos, folderPhotos } from './photos';
@@ -10,8 +11,27 @@ export async function getProjects() {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+// Board covers: photos/teams/<team>/nexus/<board>/cover.* (a photo of the real board).
+const boardCovers = import.meta.glob<ImageMetadata>('/photos/teams/*/nexus/*/cover.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true, import: 'default' });
+export async function getBoards(team?: string) {
+  const all = (await getCollection('boards', visible)).filter((b) => !team || b.data.team === team).map((b) => {
+    const key = Object.keys(boardCovers).find((k) => k.startsWith(`/photos/teams/${b.data.team}/nexus/${b.id}/cover.`));
+    return { ...b, cover: key ? boardCovers[key] : b.data.cover, href: `/teams/${b.data.team}/${b.id}/` };
+  });
+  return all.sort((a, b) => a.data.order - b.data.order);
+}
+
 export async function getTeams() {
-  const all = (await getCollection('teams', visible)).map((t) => withFolder('teams', t, t.data.name, 'gallery'));
+  const boards = await getBoards();
+  const all = (await getCollection('teams', visible)).map((t) => withFolder('teams', t, t.data.name, 'gallery')).map((t) => {
+    // A team's boards (src/content/boards/) become its contributions, each linking to its own page.
+    const mine = boards.filter((b) => b.data.team === t.id).map((b) => ({
+      name: b.data.name, summary: b.data.summary, domain: b.data.domain, specs: b.data.specs,
+      image: b.cover, imageAlt: b.data.coverAlt,
+      links: [{ label: 'Read about it', url: b.href }, ...(b.data.repo ? [{ label: 'Repository', url: b.data.repo }] : [])],
+    }));
+    return mine.length ? { ...t, data: { ...t.data, contributions: mine } } : t;
+  });
   return all.sort((a, b) => b.data.start.valueOf() - a.data.start.valueOf());
 }
 

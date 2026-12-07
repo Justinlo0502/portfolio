@@ -12,7 +12,7 @@ import Clip from '../../components/Clip.astro';
 import Compare from '../../components/Compare.astro';
 import Board from '../../components/Board.astro';
 import { notInline } from '../../photos';
-import { getTeams, getLookEntries, formatRange } from '../../lib';
+import { getTeams, getBoards, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
 
 export async function getStaticPaths() {
@@ -23,7 +23,9 @@ export async function getStaticPaths() {
 const { team } = Astro.props;
 const { data } = team;
 const { Content } = await render(team);
-const gallery = notInline(data.gallery, team.body);
+// Photos placed in this page or in one of its board pages stay out of the gallery.
+const boardBodies = (await getBoards(team.id)).map((b) => b.body ?? '').join('\n');
+const gallery = notInline(data.gallery, `${team.body ?? ''}\n${boardBodies}`);
 const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
 const next = entries[(me.index + 1) % entries.length];
@@ -57,14 +59,14 @@ const next = entries[(me.index + 1) % entries.length];
         <div class="list">
           {data.contributions.map((c, i) => (
             <article data-reveal>
-              <div class="pic">
-                {c.image ? <Image src={c.image} alt={c.imageAlt ?? ''} width={900} /> : <StandIn seed={c.name} ratio="4 / 3" tone={me.look.accent} label="" />}
-              </div>
+              <a class="pic" href={c.links[0]?.url} tabindex="-1" aria-hidden="true">
+                {c.image ? <Image src={c.image} alt={c.imageAlt ?? ''} width={900} /> : <StandIn seed={c.name} ratio="4 / 3" tone={me.look.accent} label="Photo to come" />}
+              </a>
               <p class="mono muted">{String(i + 1).padStart(2, '0')}{c.domain && <> · {c.domain}</>}</p>
               <h3 class="display">{c.name}</h3>
               <p>{c.summary}</p>
               {c.specs.length > 0 && <dl class="credits">{c.specs.map((s) => (<><dt>{s.label}</dt><dd>{s.value}</dd></>))}</dl>}
-              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} {l.url.startsWith('#') ? '↓' : '↗'}</a>)}
+              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} {l.url.startsWith('#') ? '↓' : l.url.startsWith('/') ? '→' : '↗'}</a>)}
             </article>
           ))}
         </div>
@@ -97,7 +99,7 @@ const next = entries[(me.index + 1) % entries.length];
   .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; margin-top: 28px; }
   .list article p { margin: 8px 0; }
   .list h3 { font-size: clamp(18px, 1.6vw, 22px); margin-top: 4px; }
-  .pic { margin-bottom: 12px; background: var(--film); }
+  .pic { display: block; margin-bottom: 12px; background: var(--film); }
   .pic :global(img) { display: block; width: 100%; height: auto; }
   .list .credits { margin: 10px 0; }
   .list article > a { display: inline-block; margin-right: 18px; }

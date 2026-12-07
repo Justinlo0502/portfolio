@@ -187,6 +187,15 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
     at a legend line lifts that layer. Several slugs give revision tabs. Flat
     printed colours, never glossy renders. Used on every HPVDT board and the
     Christmas ornament. Re-run the extractor when a board changes.
+    Layers sit 50px apart (30px on phones). A client board can be locked:
+    `<Board locked="<slug>">` shows a passcode form and decrypts
+    `public/locked/<slug>.bin` (made by `scripts/kicad/lock.mjs` from files kept
+    out of the repo) in the browser. Used for the EDL cellular module.
+  - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
+    one per HPVDT board. The cover is always a photo of the real board
+    (`photos/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
+    shows a "Photo to come" stand-in, never a KiCad render. The exploded view
+    opens the page, then the write-up. Home and the HPVDT page link straight here.
   - Before and after (`Compare.astro`): two photos in one frame with a drag
     handle (a real range input). The frame takes the first photo's ratio; both
     are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT

@@ -111,6 +111,30 @@ const teams = defineCollection({
     }),
 });
 
+// Boards -----------------------------------------------------------------------
+// One page per circuit board of a team: src/content/boards/<slug>.mdx -> /teams/<team>/<slug>/.
+// `boards` are the exploded views (src/data/boards/<slug>.json), oldest revision first.
+// The cover is a photo of the real board: photos/teams/<team>/nexus/<slug>/cover.jpg
+// wins, else `cover:`. The team page and home list these as its boards.
+const boards = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/boards' }),
+  schema: ({ image }) =>
+    z.object({
+      team: z.string(),
+      name: z.string(),
+      order: z.number(),
+      summary: z.string(),
+      domain: domain.optional(),
+      specs,
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      repo: z.string().url().optional(),
+      boards: z.array(z.string()).default([]),
+      boardCaption: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
 // Experience -------------------------------------------------------------------
 // Jobs and internships: src/content/experience/<slug>.md (or a folder with photos).
 const experience = defineCollection({
@@ -206,4 +230,4 @@ const outside = defineCollection({
     }),
 });
 
-export const collections = { projects, teams, experience, journal, outside };
+export const collections = { projects, teams, boards, experience, journal, outside };

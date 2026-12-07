@@ -46,7 +46,7 @@ const all: (Chapter | false)[] = [
     key: 'teams', look: look('moss'), wave: 'analog',
     heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
     text: lead.data.summary,
-    cards: lead.data.contributions.map((c) => ({ key: c.name, href: `/teams/${lead.id}/`, title: c.name, meta: c.domain ? `${lead.data.name} · ${c.domain}` : lead.data.name, cover: c.image, alt: c.imageAlt })),
+    cards: lead.data.contributions.map((c) => ({ key: c.name, href: c.links[0]?.url.startsWith('/') ? c.links[0].url : `/teams/${lead.id}/`, title: c.name, meta: c.domain ? `${lead.data.name} · ${c.domain}` : lead.data.name, cover: c.image, alt: c.imageAlt })),
   },
   academic.length > 0 && {
     key: 'academic', look: look('clay'), wave: 'mixed',
