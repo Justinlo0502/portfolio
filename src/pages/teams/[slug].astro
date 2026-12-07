@@ -51,7 +51,7 @@ const next = entries[(me.index + 1) % entries.length];
   {data.contributions.length > 0 && (
     <section class="band boards">
       <div class="wrap">
-        <div class="head"><h2 class="display">The boards</h2><p class="mono muted">{data.contributions.length} contributions</p></div>
+        <div class="head"><h2 class="display">The boards</h2><p class="mono muted">{data.contributions.length} boards</p></div>
         <div class="list">
           {data.contributions.map((c, i) => (
             <article data-reveal>
@@ -62,7 +62,7 @@ const next = entries[(me.index + 1) % entries.length];
               <h3 class="display">{c.name}</h3>
               <p>{c.summary}</p>
               {c.specs.length > 0 && <dl class="credits">{c.specs.map((s) => (<><dt>{s.label}</dt><dd>{s.value}</dd></>))}</dl>}
-              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} ↗</a>)}
+              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} {l.url.startsWith('#') ? '↓' : '↗'}</a>)}
             </article>
           ))}
         </div>
@@ -98,6 +98,7 @@ const next = entries[(me.index + 1) % entries.length];
   .pic { margin-bottom: 12px; background: var(--film); }
   .pic :global(img) { display: block; width: 100%; height: auto; }
   .list .credits { margin: 10px 0; }
+  .list article > a { display: inline-block; margin-right: 18px; }
   .body :global(.prose.article) { max-width: 1040px; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .links { padding-bottom: 56px; }

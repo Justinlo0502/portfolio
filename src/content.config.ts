@@ -24,7 +24,7 @@ const videos = z
   .default([]);
 
 // Full URLs for other sites, or a path starting with / for a page on this one.
-const links = z.array(z.object({ label: z.string(), url: z.string().refine((u) => u.startsWith('/') || /^https?:\/\//.test(u), 'Use a full URL or a path starting with /') })).default([]);
+const links = z.array(z.object({ label: z.string(), url: z.string().refine((u) => u.startsWith('/') || u.startsWith('#') || /^https?:\/\//.test(u), 'Use a full URL, a path starting with /, or a #section on the same page') })).default([]);
 
 // Projects ---------------------------------------------------------------------
 // One folder per project in src/content/projects/<slug>/
