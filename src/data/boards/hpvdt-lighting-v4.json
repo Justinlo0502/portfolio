@@ -1,0 +1,159 @@
+{
+  "slug": "hpvdt-lighting-v4",
+  "name": "Lighting system",
+  "rev": "Version 4",
+  "source": "Nexus_lighting_v4.kicad_pcb",
+  "size_mm": [
+    103.3,
+    67.7
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    141.408,
+    22.616,
+    107.276,
+    77.073
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    }
+  ],
+  "counts": {
+    "parts": 86,
+    "top": 86,
+    "bottom": 0,
+    "conn": 13,
+    "passive": 45,
+    "ic": 14,
+    "led": 11,
+    "switch": 2,
+    "module": 1,
+    "vias": 126,
+    "tracks": 730
+  },
+  "main_parts": [
+    {
+      "ref": "U1",
+      "value": "ESP32-S3-WROOM-1",
+      "footprint": "ESP32-S3-WROOM-1",
+      "side": "F"
+    },
+    {
+      "ref": "U9",
+      "value": "TLC5917",
+      "footprint": "D16",
+      "side": "F"
+    },
+    {
+      "ref": "Q7",
+      "value": "NMOS",
+      "footprint": "QNMOS1G2D3S_PG-SOT223_INF",
+      "side": "F"
+    },
+    {
+      "ref": "Q10",
+      "value": "NMOS",
+      "footprint": "QNMOS1G2D3S_PG-SOT223_INF",
+      "side": "F"
+    },
+    {
+      "ref": "Q4",
+      "value": "NMOS",
+      "footprint": "QNMOS1G2D3S_PG-SOT223_INF",
+      "side": "F"
+    },
+    {
+      "ref": "Q9",
+      "value": "NMOS",
+      "footprint": "QNMOS1G2D3S_PG-SOT223_INF",
+      "side": "F"
+    },
+    {
+      "ref": "Q8",
+      "value": "NMOS",
+      "footprint": "QNMOS1G2D3S_PG-SOT223_INF",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "TLV76133DCY",
+      "footprint": "SOT-223-3_TabPin2",
+      "side": "F"
+    }
+  ]
+}

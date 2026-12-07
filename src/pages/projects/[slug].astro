@@ -9,7 +9,7 @@ import Figure from '../../components/Figure.astro';
 import Figures from '../../components/Figures.astro';
 import Clip from '../../components/Clip.astro';
 import Compare from '../../components/Compare.astro';
-import Exploded from '../../components/Exploded.astro';
+import Board from '../../components/Board.astro';
 import { notInline } from '../../photos';
 import { getProjects, getLookEntries, getJournal, categoryOf } from '../../lib';
 import { lookStyle } from '../../looks';
@@ -56,7 +56,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
       </aside>
       <article>
         {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} /></div>)}
-        <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Exploded }} /></div>
+        <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Board }} /></div>
       </article>
     </div>
   </div>

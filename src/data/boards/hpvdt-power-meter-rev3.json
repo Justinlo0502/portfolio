@@ -1,0 +1,133 @@
+{
+  "slug": "hpvdt-power-meter-rev3",
+  "name": "Power meter",
+  "rev": "Rev 3",
+  "source": "nexus_power_rev3.kicad_pcb",
+  "size_mm": [
+    48.0,
+    34.1
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    127.032,
+    81.589,
+    52.006,
+    44.058
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    }
+  ],
+  "counts": {
+    "parts": 22,
+    "top": 22,
+    "bottom": 0,
+    "module": 1,
+    "passive": 13,
+    "led": 3,
+    "conn": 3,
+    "ic": 2,
+    "vias": 32,
+    "tracks": 153
+  },
+  "main_parts": [
+    {
+      "ref": "U2",
+      "value": "ESP32-S3-WROOM-1",
+      "footprint": "ESP32-S3-WROOM-1",
+      "side": "F"
+    },
+    {
+      "ref": "U1",
+      "value": "ADS131M03",
+      "footprint": "WQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "ICM-42670-P1",
+      "footprint": "LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+      "side": "F"
+    }
+  ]
+}

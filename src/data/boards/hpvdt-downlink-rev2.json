@@ -1,0 +1,147 @@
+{
+  "slug": "hpvdt-downlink-rev2",
+  "name": "Downlink",
+  "rev": "Rev 2",
+  "source": "downlink_board_rev2.kicad_pcb",
+  "size_mm": [
+    65.0,
+    56.0
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "color": "Green",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "color": "Green",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    98.0,
+    42.0,
+    75.438,
+    60.0
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    },
+    {
+      "file": "parts-bottom.svg",
+      "label": "Parts, bottom side",
+      "kind": "parts"
+    }
+  ],
+  "counts": {
+    "parts": 52,
+    "top": 51,
+    "bottom": 1,
+    "conn": 8,
+    "passive": 33,
+    "ic": 3,
+    "switch": 3,
+    "led": 4,
+    "module": 1,
+    "vias": 36,
+    "tracks": 262
+  },
+  "main_parts": [
+    {
+      "ref": "U4",
+      "value": "nRF24L01",
+      "footprint": "nRF24L01_Breakout",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "STM32F103C8Tx",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "side": "F"
+    },
+    {
+      "ref": "U1",
+      "value": "AZ1117-3.3",
+      "footprint": "SOT-223-3_TabPin2",
+      "side": "F"
+    },
+    {
+      "ref": "U2",
+      "value": "TPS563208DDCR",
+      "footprint": "TSOT-23-6",
+      "side": "F"
+    }
+  ]
+}

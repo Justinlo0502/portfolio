@@ -179,10 +179,14 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   (unlisted, "Portfolio clips" playlist) and embed with `quiet: true`.
 - **Effects** (chosen from the effects exploration, 2026-12-07; liquid
   distortion and goo buttons were ruled out as off-brand):
-  - Exploded view (`Exploded.astro`, hook `[data-explode]`): a board drawn as a
-    flat isometric assembly drawing in the indigo field, layers opening as it
-    scrolls up the screen, numbered callouts and a legend. Datasheet linework,
-    never glossy 3D. Used on the Christmas ornament.
+  - Exploded view (`Board.astro`, hook `[data-board]`): a real circuit board
+    traced from its KiCad file by `scripts/kicad/extract.py` (one SVG per layer
+    in `public/boards/<slug>/`, metadata in `src/data/boards/<slug>.json`,
+    legend wording in `src/data/boards/legends.json`). Layers stack in CSS 3D in
+    their real positions and open as the figure scrolls up the screen; pointing
+    at a legend line lifts that layer. Several slugs give revision tabs. Flat
+    printed colours, never glossy renders. Used on every HPVDT board and the
+    Christmas ornament. Re-run the extractor when a board changes.
   - Before and after (`Compare.astro`): two photos in one frame with a drag
     handle (a real range input). The frame takes the first photo's ratio; both
     are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT

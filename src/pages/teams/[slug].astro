@@ -10,7 +10,7 @@ import Figure from '../../components/Figure.astro';
 import Figures from '../../components/Figures.astro';
 import Clip from '../../components/Clip.astro';
 import Compare from '../../components/Compare.astro';
-import Exploded from '../../components/Exploded.astro';
+import Board from '../../components/Board.astro';
 import { notInline } from '../../photos';
 import { getTeams, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
@@ -46,7 +46,7 @@ const next = entries[(me.index + 1) % entries.length];
   <div class="band body" style={`--look:${me.look.accent}`}>
     <div class="wrap">
       {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} />)}
-      <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Exploded }} /></div>
+      <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Board }} /></div>
     </div>
   </div>
 

@@ -1,0 +1,133 @@
+{
+  "slug": "hpvdt-speed-cadence-v2",
+  "name": "Speed and cadence",
+  "rev": "Version 2",
+  "source": "SpeedCadence.kicad_pcb",
+  "size_mm": [
+    50.0,
+    31.0
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    141.2,
+    84.368,
+    54.0,
+    35.0
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    }
+  ],
+  "counts": {
+    "parts": 35,
+    "top": 35,
+    "bottom": 0,
+    "conn": 6,
+    "switch": 2,
+    "ic": 3,
+    "passive": 23,
+    "led": 1,
+    "vias": 53,
+    "tracks": 252
+  },
+  "main_parts": [
+    {
+      "ref": "U2",
+      "value": "STM32F103C8Tx",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "TCAN3414DR",
+      "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+      "side": "F"
+    },
+    {
+      "ref": "U4",
+      "value": "TPSM861253RDXR",
+      "footprint": "VREG_TPSM861253RDXR",
+      "side": "F"
+    }
+  ]
+}

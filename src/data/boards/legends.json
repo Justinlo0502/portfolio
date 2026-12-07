@@ -1,0 +1,101 @@
+{
+ "christmas-ornament": {
+  "parts-top.svg": "Top parts: eight 3 mm through-hole LEDs and the battery header, nothing else",
+  "silk-top.svg": "Top silkscreen: three white garland bands, LED outlines and \"MERRY CHRISTMAS! -J. Lo\"",
+  "mask-top.svg": "Top solder mask, openings only for the LED and header pads",
+  "f-cu.svg": "Top copper: a solid ground pour, no tracks",
+  "core.svg": "FR-4 core, 1.6 mm, tree outline with trunk, 61 x 77 mm, no vias",
+  "b-cu.svg": "Bottom copper: all 89 tracks, 45-degree fan-out from the ATtiny1616 to eight 330 ohm resistors, ground pour",
+  "silk-bottom.svg": "Bottom silkscreen: PWR ON / OFF, SETTINGS and BATT boxes",
+  "parts-bottom.svg": "Bottom parts: ATtiny1616 QFN, nine 0603 resistors, button, UPDI and power headers"
+ },
+ "hpvdt-downlink-rev2": {
+  "parts-top.svg": "Top parts: STM32F103C8, nRF24L01 module socket, TPS563208 5 V buck, AZ1117 LDO, USB-C, STDC14 and 3-pin SWD headers, three buttons",
+  "silk-top.svg": "Top silkscreen: outlines for the radio module, buttons, LEDs and headers",
+  "mask-top.svg": "Top solder mask: openings for the 40-pin header, LQFP-48, USB-C and battery wire pads",
+  "f-cu.svg": "Top copper: GND pour with +5V, +BATT and buck switch-node islands, STM32 fan-out, short USB D+/D- pair, keep-out at top right",
+  "core.svg": "FR4 core, 1.6 mm: 65 x 56 mm HAT outline, display-cable notch, four M2.5 holes",
+  "b-cu.svg": "Bottom copper: +3.3 V pour, Pi UART and button lines, SWD clock and reset runs",
+  "silk-bottom.svg": "Bottom silkscreen: outline of the Pi GPIO socket",
+  "parts-bottom.svg": "Bottom side: the 2x20 Pi GPIO socket (J3), the only part underneath"
+ },
+ "hpvdt-heart-rate": {
+  "parts-top.svg": "Top parts: three LMV358 dual op-amps, IR LED and photodiode side by side, USB-C, BAT54, 0805 passives",
+  "silk-top.svg": "Top silk: part outlines, the Detection box around the LED and photodiode, +5V / Gnd / OUT",
+  "mask-top.svg": "Top mask: openings for SOIC-8 and 0805 pads, USB-C pads, 5 mm LED and header holes",
+  "f-cu.svg": "Top copper: almost all signal routing across the op-amp chain, 0.4 mm 5 V traces, 5 V pour",
+  "core.svg": "1.6 mm FR-4: 19 vias (15 ground stitching) plus LED, photodiode and header holes",
+  "b-cu.svg": "Bottom copper: ground pour with short jumps for the photodiode node and the OUT line",
+  "silk-bottom.svg": "Bottom silk: the team credit, \"J. Lo | Anna G. | Lara A. | Kate S.\", and the output header",
+  "parts-bottom.svg": "Bottom parts: just the 3-pin +5V/GND/OUT header"
+ },
+ "hpvdt-lighting-v4": {
+  "parts-top.svg": "Parts, all on top: ESP32-S3 with its antenna past the top edge, roll-over LED bar with BMI323 and TLC5917, five SOT-223 light switches, fuses and JST light connectors along the bottom",
+  "silk-top.svg": "Silkscreen: channel and fuse labels (HL, DL, TLL, TLR, BL), LED1-8, CAN_H/CAN_L with the 120 ohm jumper note, 'Nexus Lighting v4 / Georgia Z.'",
+  "mask-top.svg": "Top solder mask: openings for the ESP32 pads, 0805 passives, SOT-223 tabs and connector pins",
+  "f-cu.svg": "Top copper: almost all routing in 0.2 mm tracks, +3.3 V pour with +BATT, +12 V and +5 V islands",
+  "core.svg": "FR4 core, 1.6 mm, two layers: 126 vias and four 2.1 mm corner mounting holes",
+  "b-cu.svg": "Bottom copper: full ground pour, cut by short crossings for +12V_2A, +5V and the CAN TX/RX lines"
+ },
+ "hpvdt-motherboard-rev1": {
+  "parts-top.svg": "Parts, all on top: ESP32-S3 module at the top edge, BQ25895 charger mid-board, two TPS63802 buck-boosts below it, USB-C on the left, CAN and telemetry JSTs on the right",
+  "silk-top.svg": "Top silkscreen: part outlines and the HPVDT logo",
+  "mask-top.svg": "Top solder mask: openings for the ESP32 castellations, the charger's 24-pin QFN and the connector pads",
+  "f-cu.svg": "Top copper: 3.3 V pour, ESP32 fan-out, 0.4 mm power traces from USB-C through the charger to the 3.3 V and 5 V regulators",
+  "core.svg": "1.6 mm core with 72 vias and the through-holes for the XT30, JSTs, NTC and headers",
+  "b-cu.svg": "Bottom copper: solid ground pour with crossovers for UART, LED, boot and charger I2C/control lines"
+ },
+ "hpvdt-motherboard-rev0": {
+  "parts-top.svg": "Parts, all on top: ESP32-S3 module at the top, six status LEDs on the left, TPS63060 boost and 5 V output connectors along the bottom",
+  "silk-top.svg": "Top silkscreen: part outlines",
+  "mask-top.svg": "Top solder mask: openings for the ESP32, regulators and connector pads",
+  "f-cu.svg": "Top copper: 3.3 V pour, a 5 V pour around the boost converter and outputs, 0.2 mm signal and power traces",
+  "core.svg": "FR4 core, 1.6 mm, with 76 vias and the through-holes for XT30, JSTs and headers",
+  "b-cu.svg": "Bottom copper: ground pour cut back under the ESP32 antenna, with LED, UART and 3.3 V crossovers",
+  "silk-bottom.svg": "Bottom silkscreen: \"Designed by Jaden Stanshall, Justin Lo\""
+ },
+ "hpvdt-power-meter-rev4": {
+  "parts-top.svg": "All 32 parts on top: ESP32-S3-WROOM-1 with its antenna over the top edge, HX711 and PNP excitation transistor, ICM-42670-P gyro, MCP1825S LDO, USB-C, 12-pin breakout and 4-pin strain-gauge JSTs",
+  "silk-top.svg": "Top silkscreen: part and connector outlines (USB-C, 12-pin and 4-pin JSTs, reset button)",
+  "mask-top.svg": "Top solder mask: openings for the ESP32 module pads, HX711 SOIC-16, gyro LGA-14 and 0805 passives",
+  "f-cu.svg": "Top copper: 3.3 V pour, SPI and HX711 fan-out from the ESP32, USB-C power and data, strain-gauge inputs",
+  "core.svg": "1.6 mm FR4 core: 35 vias plus the holes for the JST headers, reset button, USB-C shell and ESP32 ground pad",
+  "b-cu.svg": "Bottom copper: solid ground pour with short SPI, gyro-interrupt, HX711 and VBUS crossovers"
+ },
+ "hpvdt-rollover-rev2": {
+  "parts-top.svg": "Parts, top: JST battery in, TPSM861253 buck, BMI323 IMU, TLC5917, ATtiny1616, eight 3 mm LEDs along the edge",
+  "silk-top.svg": "Top silk: LED outlines, IMU x/y marks, part outlines",
+  "mask-top.svg": "Top mask: openings for the SOIC-20 ATtiny, SOIC-16 TLC5917, buck module and the LED row",
+  "f-cu.svg": "Top copper: whole-board +6.4 V pour for the LED anodes, ATtiny fan-out to the IMU and LED driver",
+  "core.svg": "FR-4 core, 1.6 mm: 46 vias, eight LED through-holes, four M2 holes",
+  "b-cu.svg": "Bottom copper: solid ground pour, SPI and LED-driver lines hopping under",
+  "silk-bottom.svg": "Bottom silkscreen: the designers' credit, Daniel D and Oliver C"
+ },
+ "hpvdt-speed-cadence-v2": {
+  "parts-top.svg": "Parts, all on top: STM32F103C8 (LQFP-48), TCAN3414 CAN transceiver, TPSM861253 3.3 V buck module, USB-C, four JST-XH headers, STDC14 debug header",
+  "silk-top.svg": "Top silkscreen: outlines for the headers, switches, ICs and passives",
+  "mask-top.svg": "Top solder mask: openings over the LQFP-48, SOIC-8, buck module, 0805 pads and the four M2 holes",
+  "f-cu.svg": "Top copper: most of the routing (212 of 252 segments), 0.4 mm power traces, the CANH/CANL pair to the CAN header, small +3.3 V and +V_IN patches under the buck module",
+  "core.svg": "FR4 core, 1.51 mm (1.6 mm board), drilled for 53 vias, the through-hole JST headers and four M2 mounting holes",
+  "b-cu.svg": "Bottom copper: GND pour over the whole board, cut by 40 short jumper traces",
+  "silk-bottom.svg": "Bottom silkscreen: the \"Speed and Cadence V2\" label"
+ },
+ "hpvdt-telemetry-rev1": {
+  "parts-top.svg": "Parts, all on top: STM32F103C8 in the centre, STDC14 debug header left, JST-EH UART/3.3 V input top, nRF24L01 module overhanging the right edge, 3 LEDs bottom-left, 4 M2.5 holes",
+  "silk-top.svg": "Top silkscreen: part outlines and the \"TYPHOON TELEMETRY / J. LO\" knockout block",
+  "mask-top.svg": "Top solder mask: openings for the LQFP-48, the 1.27 mm debug header and the radio/UART header pads; vias tented",
+  "f-cu.svg": "Top copper: almost all the routing (153 of 180 tracks, all 0.2 mm), with SPI to the radio, SWD and VCP to the debug header, and a +3.3 V pour",
+  "core.svg": "FR-4 core, 1.6 mm: 35 vias (0.3 mm drill), the 8-pin radio and 4-pin JST holes, four M2.5 mounting holes",
+  "b-cu.svg": "Bottom copper: a solid ground pour stitched by 13 vias, plus 27 short hop tracks under the MCU",
+  "silk-bottom.svg": "Bottom silkscreen: \"Typhoon Telemetry Transmitter, Designed By: Justin Lo\""
+ },
+ "hpvdt-telemetry-rev0": {
+  "parts-top.svg": "Parts, all on top: STM32F103C8, STDC14 debug header, JST-EH UART/3.3 V input, nRF24L01 module overhanging the right edge, 3 LEDs, 4 M2.5 holes",
+  "silk-top.svg": "Top silkscreen: part outlines and pin-1 marks",
+  "mask-top.svg": "Top solder mask: pad openings only; vias tented",
+  "f-cu.svg": "Top copper: almost all the routing, plus a +3.3 V pour",
+  "core.svg": "FR-4 core, 1.6 mm: 35 vias, radio and JST through-holes, four M2.5 mounting holes",
+  "b-cu.svg": "Bottom copper: a ground pour stitched by 13 vias, plus short hop tracks",
+  "silk-bottom.svg": "Bottom silkscreen: \"Typhoon Telemetry Transmitter, Designed By: Justin Lo\""
+ }
+}

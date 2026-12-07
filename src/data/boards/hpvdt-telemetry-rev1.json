@@ -1,0 +1,84 @@
+{
+  "slug": "hpvdt-telemetry-rev1",
+  "name": "Telemetry transmitter",
+  "rev": "Rev 1",
+  "source": "typhoon_telemetry_transmitter_rev1.kicad_pcb",
+  "size_mm": [
+    45.0,
+    30.0
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    117.108,
+    91.108,
+    65.72,
+    34.036
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    }
+  ],
+  "counts": {
+    "parts": 22,
+    "top": 22,
+    "bottom": 0,
+    "passive": 14,
+    "conn": 3,
+    "led": 3,
+    "module": 1,
+    "ic": 1,
+    "vias": 35,
+    "tracks": 180
+  },
+  "main_parts": [
+    {
+      "ref": "U2",
+      "value": "NRF24L01_Breakout",
+      "footprint": "nRF24L01_Breakout",
+      "side": "F"
+    },
+    {
+      "ref": "U1",
+      "value": "STM32F103C8Tx",
+      "footprint": "LQFP-48_7x7mm_P0.5mm",
+      "side": "F"
+    }
+  ]
+}

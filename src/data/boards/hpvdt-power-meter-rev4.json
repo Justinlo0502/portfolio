@@ -1,0 +1,141 @@
+{
+  "slug": "hpvdt-power-meter-rev4",
+  "name": "Power meter",
+  "rev": "Rev 4",
+  "source": "final hpv power.kicad_pcb",
+  "size_mm": [
+    39.2,
+    44.1
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    116.7,
+    67.25,
+    43.19,
+    53.877
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    }
+  ],
+  "counts": {
+    "parts": 32,
+    "top": 32,
+    "bottom": 0,
+    "conn": 3,
+    "passive": 21,
+    "module": 1,
+    "ic": 4,
+    "led": 2,
+    "switch": 1,
+    "vias": 35,
+    "tracks": 348
+  },
+  "main_parts": [
+    {
+      "ref": "U1",
+      "value": "ESP32-S3-WROOM-1",
+      "footprint": "ESP32-S3-WROOM-1",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "SOP127P600X180-16N",
+      "footprint": "SOP127P600X180-16N",
+      "side": "F"
+    },
+    {
+      "ref": "U2",
+      "value": "SOT-223-3_TabPin2",
+      "footprint": "SOT-223-3_TabPin2",
+      "side": "F"
+    },
+    {
+      "ref": "ICM-42670-P1",
+      "value": "LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+      "footprint": "LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+      "side": "F"
+    },
+    {
+      "ref": "Q1",
+      "value": "SOT-23",
+      "footprint": "SOT-23",
+      "side": "F"
+    }
+  ]
+}

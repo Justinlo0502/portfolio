@@ -78,13 +78,11 @@ const BUILDERS: Record<string, (el: HTMLElement) => void> = {
   parallax: (el) => {
     gsap.fromTo(el, { yPercent: 5 }, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   },
-  // Exploded views (Exploded.astro): the stack starts closed and opens layer by
-  // layer as it scrolls up the screen, callouts fading in once it's apart.
-  explode: (el) => {
-    const layers = el.querySelectorAll<SVGGElement>('[data-layer]');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 45%', scrub: 0.6 } });
-    tl.from(layers, { y: (_i, t: SVGGElement) => -Number(t.dataset.shift || 0), ease: 'power2.inOut', duration: 1 }, 0);
-    tl.from(el.querySelectorAll('[data-callout]'), { autoAlpha: 0, duration: 0.35, stagger: 0.04 }, 0.6);
+  // Real boards (Board.astro): the layer stack opens from closed as it scrolls in.
+  board: (el) => {
+    el.querySelectorAll<HTMLElement>('.stack').forEach((stack) => {
+      gsap.fromTo(stack, { '--open': 0.08 }, { '--open': 1, ease: 'power2.inOut', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: 0.6 } });
+    });
   },
   // Journal frames develop in, like prints in the tray.
   develop: (el) => {

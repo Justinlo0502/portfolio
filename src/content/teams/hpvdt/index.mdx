@@ -1,7 +1,7 @@
 ---
 name: HPVDT
 fullName: University of Toronto Human Powered Vehicle Design Team
-summary: Nexus, the electrical system for our human-powered speedbikes. A family of small boards around an ESP32-S3 motherboard, for power, speed, cadence, environment, lighting, roll-over warning and a radio link to the chase crew.
+summary: Nexus, the electrical system for our human-powered speedbikes. A family of small boards around an ESP32-S3 motherboard, for power, speed, cadence, lighting, roll-over warning and a radio link to the chase crew.
 role: Head of Electronics, Technical Director
 start: 2023-09-01
 # REVIEW: you said you're not on the team anymore, so I ended it when your PEY started. Change the month if that's off.
@@ -36,7 +36,7 @@ contributions:
       - label: MCU
         value: STM32F103C8
       - label: Radio
-        value: nRF24L01+ PA/LNA
+        value: nRF24L01+ (2.4 GHz)
     links:
       - label: Read about it
         url: "#telemetry-transmitter"
@@ -85,19 +85,6 @@ contributions:
         url: "#power-meter"
       - label: Repository
         url: https://github.com/hpvdt/typhoon_power_monitor
-  - name: Environmental sensors
-    summary: Measures temperature, humidity and CO2, and sits on the CAN bus with the rest.
-    domain: hardware
-    specs:
-      - label: MCU
-        value: ESP32-S3-WROOM-1
-      - label: Sensors
-        value: HDC1080, PWM CO2 sensor
-    links:
-      - label: Read about it
-        url: "#environmental-sensors"
-      - label: Repository
-        url: https://github.com/hpvdt/typhoon_environmentals
   - name: Roll-over detection
     summary: Tracks how far the bike leans and lights up to eight LEDs to show it. Started as my breadboard prototype and ended up inside the lighting board.
     domain: both
@@ -120,7 +107,7 @@ contributions:
       - label: MCU
         value: ESP32-S3-WROOM-1
       - label: Outputs
-        value: 5 fused low-side channels
+        value: 5 switched channels (4 low-side, 1 high-side)
     links:
       - label: Read about it
         url: "#lighting-system"
@@ -197,10 +184,10 @@ FETs, ordering wrong boards after boards (the list of things that went wrong goe
 on for quite a while). That roll-over circuit grew into Nexus: every board in it
 laid out in KiCad, assembled and reflowed by the team, and revised every season.
 
-<Figure src="nexus/typhoon_og_boards.PNG" caption="Most of Nexus side by side in KiCad, before the ratsnest got tidied up: downlink and motherboard on top, power meter and telemetry in the middle, environmentals and speed and cadence at the bottom." />
+<Figure src="nexus/typhoon_og_boards.PNG" caption="Most of Nexus side by side in KiCad, before the ratsnest got tidied up: downlink and motherboard on top, power meter and telemetry in the middle, and speed and cadence at the bottom." />
 
-The motherboard sits in the middle. The speed and cadence board, power meter and
-environmental sensors feed it data. A telemetry radio sends that data to the
+The motherboard sits in the middle. The speed and cadence board and the power
+meter feed it data. A telemetry radio sends that data to the
 chase crew, who receive it on the downlink board. The lighting system, with the
 roll-over detection folded in, looks after the rider. The block diagram also has
 a Raspberry Pi real-time display, GPS and collision detection, which are still
@@ -209,6 +196,12 @@ on the to-do list.
 {/* REVIEW: I wrote each board's section below from its KiCad schematic, netlist and firmware in your Desktop\UofT\hpvdt folder. Most boards were team efforts. Say which ones you designed yourself, which ones you led or reviewed, and I'll add a line to each. */}
 
 ## Nexus, board by board
+
+Every board below has an exploded view drawn straight from its KiCad file:
+parts, silkscreen, solder mask, each copper layer and the core, stacked in their
+real positions. Scroll and the stack opens up; point at a layer in the list to
+lift it out. Where a board went through several revisions, the tabs switch
+between them.
 
 ### Motherboard
 
@@ -225,10 +218,10 @@ buck-boost made 5 V from it and an MCP1825S LDO made 3.3 V. Schottky diodes
 ORed the battery and USB-C supplies so that plugging in a cable with the battery
 connected couldn't fry anything. Four 2-pin JST connectors handed 5 V out to the
 other boards, and each board regulates its own rail locally. An SN65HVD233 CAN
-transceiver and a 4-pin UART header to the telemetry board (TX and RX crossed on
-the board) carried the data. The ESP32 only had one spare UART, so the
-programming header and the USB-C port shared it. The schematic warns you never
-to plug in both at once.
+transceiver and a 4-pin UART header to the telemetry board carried the data, so
+CAN was there from the very first revision. The ESP32 only had one spare UART,
+so the programming header shares its pins with the CAN transceiver. The
+schematic warns you never to plug in both at once.
 
 <Figures>
   <Figure src="nexus/motherboard/photos/photos/asset/rev0_3d.png" caption="Rev 0 in 3D: the ESP32-S3 module, with a keep-out zone under its antenna." />
@@ -249,17 +242,24 @@ to a header for whatever comes next.
 
 <Clip file="nexus/motherboard/photos/photos/asset/battery_working.MP4" upright caption="The motherboard running off a single lithium cell on the bench." />
 
+<Board slugs={['hpvdt-motherboard-rev0', 'hpvdt-motherboard-rev1']} caption="The motherboard, Rev 0 and Rev 1, layer by layer. Note the copper cut back from under the ESP32's antenna on every layer." />
+
 {/* TODO(Justin): anything from bring-up worth telling? First power-on, a bodge, a fried part. */}
 
 ### Telemetry transmitter
 
 The bike's end of the radio link. An STM32F103C8 takes data from the motherboard
-over UART (a 4-pin JST-EH) and passes it to an nRF24L01+ module with a PA/LNA and
-an SMA antenna connector, on 2.4 GHz. There's an STDC14 header for the ST-Link
-debugger, an 8 MHz resonator, a reset button and status LEDs on PWM pins. Rev 1
-added a fourth LED and a second solder jumper.
+over UART (a 4-pin JST-EH) and passes it to a plug-in nRF24L01+ radio module on
+2.4 GHz. There's an STDC14 header for the ST-Link debugger, an 8 MHz resonator,
+three status LEDs on PWM pins and a solder jumper where you might expect a reset
+button. The Rev 1 schematic adds a 3.3 V power LED and a second jumper, but the
+Rev 1 board itself never changed.
+
+{/* REVIEW: the KiCad footprint is the generic 2x4 nRF24L01 header, so the files can't confirm the PA/LNA version or the SMA connector. The photo seems to show an SMA. Was it the PA/LNA module? */}
 
 <Compare before="nexus/telemetry/telemetry_layout.PNG" after="nexus/telemetry/assembled.JPEG" beforeLabel="KiCad" afterLabel="Assembled" caption="Drag across, from the KiCad layout to the real board. In the layout: STM32 in the middle, debug header on the left, radio header on the right. Assembled, the radio module and its SMA connector hang off the edge." />
+
+<Board slugs={['hpvdt-telemetry-rev1']} caption="The telemetry transmitter, layer by layer. The nRF24 module plugs into the header that hangs off the right-hand edge." />
 
 <Clip file="nexus/telemetry/demo.MP4" upright caption="The telemetry board alive on the bench." />
 
@@ -267,18 +267,22 @@ added a fourth LED and a second solder jumper.
 
 The chase crew's end of the link, built as a Raspberry Pi HAT. Another
 STM32F103C8 and nRF24L01 receive the data and pass it to the Pi over UART. A
-TPS563208 buck converter powers the Pi from a battery, and an AZ1117 makes 3.3 V
-for the STM32. A divider lets the STM32 measure the battery voltage. Two buttons
-run a safe boot and a safe shutdown script on the Pi, and a 4-pin header takes an
-I2C screen. The repo notes one mystery: the STM32's USB never worked when the
+TPS563208 buck converter powers the Pi from a battery. The Pi's own 3.3 V runs
+the STM32 normally; an AZ1117 only takes over when the board is on USB without a
+Pi. A divider lets the STM32 measure the battery voltage. Two buttons handle a
+safe boot and a safe shutdown (the boot one simply grounds the Pi's GPIO3, which
+wakes it in hardware), and a 4-pin header brings out the Pi's I2C, labelled
+"meant for touchscreen". The repo notes one mystery: the STM32's USB never worked when the
 chip was soldered to this board, though the same code worked on a dev board. Nobody
 found the root cause, so the boards carried on as Pi HATs.
+
+<Board slugs={['hpvdt-downlink-rev1', 'hpvdt-downlink-rev2']} caption="The downlink HAT, both revisions, shaped to sit on a Raspberry Pi's 40-pin header." />
 
 ### Speed and cadence
 
 A Hall-effect sensor pulses once per wheel turn. The first version used an
 STM32F072 with the Hall switch (an AH1912) right on the board, a TJA1051 CAN
-transceiver and a TS2940 LDO. Version 2 moved to an STM32F103C8, a TCAN3414 CAN
+transceiver and a TS2940 LDO, and it brought out USB data. Version 2 moved to an STM32F103C8, a TCAN3414 CAN
 transceiver with a 120 Ω terminator, and a TPSM861253 buck module for 3.3 V. It
 also added a polyfuse, a 3-pin header for an off-board Hall sensor and an I2C
 header for an OLED.
@@ -288,6 +292,8 @@ The firmware timestamps each pulse and ignores any that come faster than 3000 RP
 turns them into RPM and then into km/h using the wheel radius, and shows the
 result on an SSD1306 display.
 
+<Board slugs={['hpvdt-speed-cadence-v1', 'hpvdt-speed-cadence-v2']} caption="Speed and cadence, version 1 (Hall switch on the board) and version 2 (off-board sensor, buck module and CAN terminator)." />
+
 <Clip file="nexus/speedCadence/prototype_demo.MP4" url="https://youtu.be/z33CJc0vdfo" caption="Speed sensing on the breadboard, with the readout on a little OLED." />
 
 ### Power meter
@@ -296,10 +302,12 @@ It lives on the crank. A strain gauge in a Wheatstone bridge measures how hard
 the rider pushes. An ICM-42670-P gyro measures how fast the crank turns. Torque
 times angular velocity is power. The first boards read the bridge with an
 ADS131M03, a 24-bit simultaneous-sampling ADC, sharing an SPI bus with the gyro
-and an ESP32-S3. The prototype below ran off 3.3 V jumpered from a dev board and
-picked up a few bodge wires on the way. The latest revision swaps the ADC for an
-HX711 load-cell amplifier (only channel A is used) and adds USB-C and a 12-pin
-JST connector.
+and an ESP32-S3. The very first board had its own battery input and an MCP1825S
+LDO. The prototype after it, below, dropped those and ran off 3.3 V jumpered from
+a dev board, picking up a few bodge wires on the way. The latest revision (Rev 4)
+swaps the ADC for an HX711 load-cell amplifier (only channel A is used, on its
+own two-wire bus), takes power only from USB-C, and breaks the signals out on a
+12-pin JST connector.
 
 <Figure src="nexus/power/frankenstein.JPEG" size="inset" caption="The power meter prototype, bodge wires and a through-hole resistor included." />
 
@@ -309,15 +317,9 @@ characteristic and works out cadence from the cumulative crank revolutions and
 the last crank event time. That time counts in 1/1024 s and wraps every 64
 seconds, so the script has to handle the overflow.
 
-### Environmental sensors
+<Board slugs={['hpvdt-power-meter-rev1', 'hpvdt-power-meter-rev3', 'hpvdt-power-meter-rev4']} caption="The power meter from the first battery-powered board to Rev 4 with the HX711 and USB-C." />
 
-An ESP32-S3 reads a TI HDC1080 temperature and humidity sensor over I2C and a CO2
-sensor through a PWM input. It joins the CAN bus through a TCAN1043 transceiver
-with an NUP2105L ESD diode, and has CAN in and out connectors so boards can be
-daisy-chained. TLV76150 and TLV76133 LDOs make 5 V and 3.3 V, and the USB lines
-are protected by a TPD2EUSB30A.
-
-{/* TODO(Justin): why does the bike need CO2 and humidity? Air quality inside the fairing for the rider, fogging, something else? */}
+{/* REVIEW: how was Rev 4 flashed? Its USB data lines seem to go to IO9/IO10 rather than the S3's native USB pins (IO19/IO20). */}
 
 ### Roll-over detection
 
@@ -327,6 +329,10 @@ runs eight LEDs that show which way and how far the rider is leaning. A
 TPSM861253 buck module brings the 2S LiFePO4 pack (6.4 V nominal) down to 3.3 V,
 and the ATtiny is programmed over UPDI.
 
+<Board slugs={['hpvdt-rollover-rev2']} caption="The roll-over board, Rev 2: ATtiny1616, BMI323 and the row of eight LEDs." />
+
+{/* REVIEW: the Rev 2 silkscreen credits Daniel D and Oliver C as designers. If the PCB was theirs and the breadboard prototype was yours, I'll reword "My first circuit, grown up". Also, the 2S LiFePO4 pack isn't stated in the files; confirm it. */}
+
 In the latest lighting board this circuit became a sheet of its own on the
 ESP32. The firmware fuses the gyro and accelerometer with a complementary filter
 (the integrated gyro rate, nudged towards the accelerometer's angle) and lights
@@ -335,11 +341,17 @@ the LEDs in 5° steps, from ±10° out to past ±25°.
 ### Lighting system
 
 Version 4 runs the bike's road lights from a 12.8 V LiFePO4 pack. An ESP32-S3
-switches five fused low-side MOSFET channels for the headlights, driving lights,
-left and right turn signals and brake lights. A 12 V LDO feeds the lights, TLV761
-LDOs make 5 V and 3.3 V, and a TPS2116 power mux picks between USB and battery for
+switches four fused low-side MOSFET channels for the headlights, driving lights
+and left and right turn signals, plus a high-side switch for the brake lights,
+which run straight off the battery. A 12 V LDO feeds the headlights and turn
+signals, a separate regulator feeds the driving lights, TLV761 LDOs make 5 V and
+3.3 V, and a TPS2116 power mux picks between USB and battery for
 the logic. An SN65HVD230 connects it to the CAN bus, and the roll-over circuit
 (BMI323 and TLC5917) rides along on the same board.
+
+<Board slugs={['hpvdt-lighting-v3', 'hpvdt-lighting-v4']} caption="The lighting board, version 3 and version 4. The roll-over LEDs sit in a straight row on v4." />
+
+{/* REVIEW: the v4 silkscreen credits "Georgia Z.". What was your part on the lighting board, and were v3 and v4 both built? */}
 
 ### Heart-rate sensor
 
@@ -349,6 +361,8 @@ heartbeat. LMV358 op-amp stages amplify and filter that signal. A peak detector
 and comparator then turn it into a clean pulse output for a microcontroller to
 count. It was simulated in LTspice before it was laid out, and powered from
 USB-C.
+
+<Board slugs={['hpvdt-heart-rate']} caption="The heart-rate prototype: IR LED, photodiode and the op-amp chain." />
 
 ## The people
 

@@ -1,0 +1,94 @@
+{
+  "slug": "hpvdt-heart-rate",
+  "name": "Heart-rate sensor prototype",
+  "rev": null,
+  "source": "HeartRate.kicad_pcb",
+  "size_mm": [
+    35.5,
+    24.3
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    5.015,
+    -59.658,
+    39.5,
+    28.285
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    },
+    {
+      "file": "parts-bottom.svg",
+      "label": "Parts, bottom side",
+      "kind": "parts"
+    }
+  ],
+  "counts": {
+    "parts": 28,
+    "top": 27,
+    "bottom": 1,
+    "passive": 20,
+    "conn": 2,
+    "led": 3,
+    "ic": 3,
+    "vias": 19,
+    "tracks": 100
+  },
+  "main_parts": [
+    {
+      "ref": "U3/U4",
+      "value": "LMV358ID",
+      "footprint": "SOIC127P599X175-8N",
+      "side": "F"
+    },
+    {
+      "ref": "U6",
+      "value": "LMV358ID",
+      "footprint": "SOIC127P599X175-8N",
+      "side": "F"
+    },
+    {
+      "ref": "U2/U1",
+      "value": "LMV358ID",
+      "footprint": "SOIC127P599X175-8N",
+      "side": "F"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+---
+// Exploded view of a real circuit board, traced from its KiCad file.
+// The layer drawings are made by scripts/kicad/extract.py (public/boards/<slug>/)
+// and stacked here in CSS 3D: top parts, silkscreen, mask, copper, core, bottom.
+// The stack opens as it scrolls up the screen (motion.ts, [data-board]);
+// pointing at a legend line lifts that layer out. Several slugs give
+// revision tabs (oldest first; the last one starts open).
+//
+//   <Board slugs={['hpvdt-motherboard-rev0', 'hpvdt-motherboard-rev1']} caption="..." />
+//
+// Drawings, not photos: the board keeps its real outline and proportions.
+import legends from '../data/boards/legends.json';
+
+interface Layer { file: string; label: string; kind: string }
+interface Meta {
+  slug: string; name: string; rev: string | null; size_mm: [number, number]; thickness_mm: number;
+  copper_layers: number; viewbox: [number, number, number, number]; layers: Layer[];
+  counts: { parts: number; top: number; bottom: number; vias: number };
+}
+const all = import.meta.glob<Meta>('../data/boards/*.json', { eager: true, import: 'default' });
+interface Props { slugs: string[]; caption?: string }
+const { slugs, caption } = Astro.props;
+const boards = slugs.map((s) => {
+  const m = all[`../data/boards/${s}.json`];
+  if (!m) throw new Error(`[Board] no data for ${s}; run scripts/kicad/extract.py`);
+  return m;
+});
+const L = legends as Record<string, Record<string, string>>;
+const id = `b-${slugs[slugs.length - 1]}`;
+const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
+---
+<figure class="fig wide brd" data-board data-reveal>
+  {boards.length > 1 && (
+    <div class="tabs" role="tablist" aria-label="Revision">
+      {boards.map((b, i) => (
+        <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === boards.length - 1 ? 'true' : 'false'} tabindex={i === boards.length - 1 ? 0 : -1}>{b.rev}</button>
+      ))}
+    </div>
+  )}
+  {boards.map((b, bi) => {
+    const [, , vw, vh] = b.viewbox;
+    const n = b.layers.length;
+    const labels = L[b.slug] ?? {};
+    const on = bi === boards.length - 1;
+    return (
+      <div class="panel" id={`${id}-p${bi}`} role={boards.length > 1 ? 'tabpanel' : undefined} aria-labelledby={boards.length > 1 ? `${id}-t${bi}` : undefined} hidden={!on}>
+        <div class="grid">
+          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true">
+            <div class="stack">
+              {b.layers.map((l, i) => (
+                <img class="layer" src={`/boards/${b.slug}/${l.file}`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} data-layer={i} />
+              ))}
+            </div>
+          </div>
+          <div class="side">
+            <ol class="legend">
+              {b.layers.map((l, i) => <li data-pick={i} tabindex="0"><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{labels[l.file] ?? l.label}</span></li>)}
+            </ol>
+            <p class="mono spec">{fmt(b.size_mm[0])} × {fmt(b.size_mm[1])} mm · {b.copper_layers} copper layers · {fmt(b.thickness_mm)} mm · {b.counts.parts} parts{b.counts.vias ? ` · ${b.counts.vias} vias` : ''}</p>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+  <figcaption>{caption ?? `${boards[boards.length - 1].name}, taken apart layer by layer.`} Drawn from the KiCad files.</figcaption>
+</figure>
+
+<script>
+  // Revision tabs and legend picking, delegated so they survive view transitions.
+  const pick = (li: HTMLElement | null, on: boolean) => {
+    const panel = li?.closest<HTMLElement>('.panel');
+    if (!panel || !li) return;
+    panel.classList.toggle('picking', on);
+    panel.querySelectorAll<HTMLElement>('[data-layer]').forEach((img) => img.classList.toggle('picked', on && img.dataset.layer === li.dataset.pick));
+    panel.querySelectorAll<HTMLElement>('[data-pick]').forEach((x) => x.classList.toggle('picked', on && x === li));
+  };
+  document.addEventListener('pointerover', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    const old = document.querySelector<HTMLElement>('[data-board] [data-pick].picked');
+    if (old && old !== li) pick(old, false);
+    if (li) pick(li, true);
+  });
+  document.addEventListener('focusin', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    if (li) pick(li, true);
+  });
+  document.addEventListener('focusout', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    if (li) pick(li, false);
+  });
+  document.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement).closest?.<HTMLButtonElement>('[data-board] [role=tab]');
+    if (!tab) return;
+    const fig = tab.closest('[data-board]')!;
+    fig.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    fig.querySelectorAll<HTMLElement>('.panel').forEach((p) => (p.hidden = p.id !== tab.getAttribute('aria-controls')));
+  });
+</script>
+
+<style>
+  .brd { --gap: 30px; background: var(--indigo); color: #f1ece2; padding: clamp(16px, 3vw, 36px); }
+  .brd figcaption { color: #f1ece2 !important; opacity: 0.8; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { font: 500 14px var(--text); color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; opacity: 0.7; }
+  .tabs button[aria-selected='true'] { background: #e0b25a; border-color: #e0b25a; color: #1d1b18; opacity: 1; }
+  .tabs button:active { transform: scale(0.97); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
+  /* The stack lies on its back, seen from the front-left, like an assembly drawing. */
+  .scene { position: relative; perspective: 2200px; padding-block: calc(var(--n) * var(--gap) * 0.5 + 24px); }
+  .stack { position: relative; width: 74%; margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(calc((var(--n) - 1 - var(--i) * 2) * var(--gap) / 2 * var(--open, 1))); transition: opacity 0.3s, filter 0.3s; }
+  .picking .layer { opacity: 0.18; }
+  .picking .layer.picked { opacity: 1; filter: drop-shadow(0 0 6px rgba(224, 178, 90, 0.55)); }
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 15px; line-height: 1.4; }
+  .legend li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; padding: 6px 8px; border-radius: 3px; cursor: default; transition: background 0.2s; }
+  .legend li.picked, .legend li:focus-visible { background: rgba(241, 236, 226, 0.12); outline: none; }
+  .legend .mono { font-size: 12px; color: #e0b25a; }
+  .spec { margin: 16px 0 0; font-size: 12px; opacity: 0.75; }
+  @media (max-width: 760px) {
+    .brd { --gap: 18px; }
+    .grid { grid-template-columns: 1fr; }
+    .legend { font-size: 14.5px; }
+  }
+</style>

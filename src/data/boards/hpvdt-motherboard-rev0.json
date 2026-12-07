@@ -1,0 +1,140 @@
+{
+  "slug": "hpvdt-motherboard-rev0",
+  "name": "Motherboard",
+  "rev": "Rev 0",
+  "source": "Typhoon Motherboard KiCad.kicad_pcb",
+  "size_mm": [
+    73.5,
+    52.8
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Black",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "color": "Black",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 1.51
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen"
+    }
+  ],
+  "viewbox": [
+    99.5,
+    71.25,
+    81.0,
+    59.25
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (black)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    }
+  ],
+  "counts": {
+    "parts": 51,
+    "top": 51,
+    "bottom": 0,
+    "conn": 11,
+    "passive": 29,
+    "module": 1,
+    "led": 7,
+    "ic": 3,
+    "vias": 76,
+    "tracks": 261
+  },
+  "main_parts": [
+    {
+      "ref": "U1",
+      "value": "ESP32-S3-WROOM-1",
+      "footprint": "ESP32-S3-WROOM-1",
+      "side": "F"
+    },
+    {
+      "ref": "U7",
+      "value": "MCP1825S",
+      "footprint": "SOT-223-3_TabPin2",
+      "side": "F"
+    },
+    {
+      "ref": "U2",
+      "value": "SN65HVD233",
+      "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "TPS63060",
+      "footprint": "Texas_S-PWSON-N10_ThermalVias",
+      "side": "F"
+    }
+  ]
+}
