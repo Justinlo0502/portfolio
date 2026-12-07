@@ -104,7 +104,13 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Project pages open on the look's colour field with the title, then the cover
   photo overlaps the field's bottom edge, then the article with a sticky side
   column of role, tools and links.
-- Photos are the content. Big, cropped with intent, never in small card grids.
+- Photos are the content. Big, never in small card grids.
+- **Never crop a photo (Justin's rule, 2026-12-07).** Every photo, everywhere
+  (covers, spreads, galleries, prints, cards, inline figures), shows at its own
+  aspect ratio. No `object-fit: cover`, no forced `aspect-ratio` on images, no
+  zoom-on-hover inside a clipping box. Cap height instead (upright covers stop
+  at ~86svh); where a fixed frame is unavoidable (the deck cards, the slideshow
+  stage, contact-sheet frames) the photo is letterboxed with `object-fit: contain`.
 
 ## Motion
 
@@ -135,6 +141,13 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   badge on a paper chip. The section takes the club's colours so the logo is
   at home.
 - Gallery photos and board cards (`data-reveal`) are uncovered by an upward wipe.
+- Project, team and experience write-ups are informal technical articles: text at
+  reading measure, photos placed inline with `<Figure>` / `<Figures>` / `<Clip>`
+  (`src/components/`), breaking out to the full article column. Captions in
+  Switzer with a mono "FIG. 01" counter in the look's colour. Upright photos never
+  run full width; rows share one height (each item's width follows its aspect
+  ratio). Side notes fold into `<details>`. Inline photos are dropped from the
+  gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
 - Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
@@ -161,7 +174,9 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   upright `spread:` photo for the 4:5 slot.
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed
-  shapes share one row at equal height (flex-grow = aspect ratio).
+  shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
+  second row when there are many. Justin's clips live on his YouTube channel
+  (unlisted, "Portfolio clips" playlist) and embed with `quiet: true`.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with

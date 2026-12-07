@@ -13,7 +13,9 @@ import type { ImageMetadata } from 'astro';
 // the first photo does, unless the write-up already sets `cover:`.
 
 export type Section = 'projects' | 'teams' | 'outside';
-export type Photo = { src: ImageMetadata; alt: string; caption?: string };
+// file: the photo's name in its folder, so a write-up that places it inline
+// (<Figure src="...">) can keep it out of the gallery below.
+export type Photo = { src: ImageMetadata; alt: string; caption?: string; file?: string };
 
 const files = import.meta.glob<ImageMetadata>(
   '/photos/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
@@ -89,7 +91,7 @@ export function folderPhotos(section: Section, slug: string, title: string) {
       return { name, src: files[dir + name], caption, alt: caption ?? `${title}, photo ${i + 1}` };
     });
   const coverFile = all.find((f) => stem(f.name).toLowerCase() === 'cover');
-  const strip = ({ name, ...photo }: (typeof all)[number]): Photo => photo;
+  const strip = ({ name, ...photo }: (typeof all)[number]): Photo => ({ ...photo, file: name });
   return { cover: coverFile && strip(coverFile), photos: all.filter((f) => f !== coverFile).map(strip) };
 }
 
@@ -114,4 +116,10 @@ export function withFolder<
   const own = (data[listKey] as Photo[] | undefined) ?? [];
   (data as any)[listKey] = [...own, ...rest];
   return { ...entry, data };
+}
+
+// Photos a write-up already shows inline (<Figure src="IMG_1.jpg" />) don't
+// repeat in the gallery at the bottom of the page.
+export function notInline<P extends { file?: string }>(photos: P[], body = ''): P[] {
+  return photos.filter((p) => !p.file || !body.includes(`"${p.file}"`));
 }

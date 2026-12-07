@@ -164,7 +164,7 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .hobby { position: relative; overflow: hidden; padding-block: clamp(64px, 8vw, 120px); }
   .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
   .flip .art { order: 2; }
-  .art :global(.img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .art :global(.img) { display: block; width: auto; height: auto; max-width: 100%; max-height: 82svh; }
   .art svg { width: 100%; height: auto; display: block; }
   /* The coin sits on its own spot-lit patch of the section's colour. */
   .coin-tile {
@@ -187,18 +187,18 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
   .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
   .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
-  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  .prints a { position: relative; display: block; overflow: hidden; text-decoration: none; color: inherit; }
-  .prints :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
-  .prints a:hover :global(img) { transform: scale(1.04); }
+  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .prints a { position: relative; display: block; text-decoration: none; color: inherit; }
+  .prints :global(img) { display: block; width: 100%; height: auto; transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
+  .prints a:hover :global(img) { transform: translateY(-4px); }
   .prints .n { position: absolute; left: 8px; bottom: 6px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); font-size: 11px; }
   .prints .more { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; border: 1.5px solid currentColor; transition: background 0.25s, color 0.25s; }
   .prints .more .display { font-size: clamp(16px, 1.5vw, 22px); line-height: 1.05; }
   .prints .more span:last-child { font-size: 28px; }
   .prints .more:hover { background: var(--fg); color: var(--bg); }
-  .art-link { display: block; overflow: hidden; }
+  .art-link { display: block; }
   .art-link :global(.img) { transition: transform 0.9s cubic-bezier(.16, 1, .3, 1); }
-  .art-link:hover :global(.img) { transform: scale(1.03); }
+  .art-link:hover :global(.img) { transform: translateY(-6px); }
   .cta.solid { background: var(--fg); color: var(--bg); }
   .cta.solid:hover { background: transparent; color: var(--fg); }
   .title { font-size: clamp(30px, 5vw, 80px); }

@@ -148,7 +148,7 @@ const marks = it.logos.filter((l) => l !== crest);
   .crest :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
-  .hero :global(.cov) { width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; display: block; }
+  .hero :global(.cov) { display: block; width: auto; height: auto; max-width: 100%; max-height: 86svh; }
 
   .story { padding-block: clamp(48px, 7vw, 110px); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -171,8 +171,10 @@ const marks = it.logos.filter((l) => l !== crest);
   .film { padding-block: clamp(48px, 6vw, 96px); }
   /* Clips of any shape share one row at the same height: each one's share of
      the width is its aspect ratio, so Shorts and wide videos line up. */
-  .clips { display: flex; gap: clamp(10px, 1.4vw, 18px); align-items: flex-start; }
-  .clips figure { margin: 0; flex: var(--r) 1 0; min-width: 0; }
+  .clips { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.4vw, 18px); align-items: flex-start; }
+  /* The basis lets a long run of clips wrap onto a second row instead of
+     shrinking to stamps. */
+  .clips figure { margin: 0; flex: var(--r) 1 calc(var(--r) * 200px); min-width: 0; }
   .film .label { margin: 0 0 14px; opacity: 0.7; }
   .film figcaption { margin-top: 10px; opacity: 0.75; }
 
@@ -191,7 +193,6 @@ const marks = it.logos.filter((l) => l !== crest);
     .crest { width: min(170px, 45vw); }
     .cols { grid-template-columns: 1fr; }
     .side { position: static; }
-    .hero :global(.cov) { aspect-ratio: 4 / 3; }
     .clips { flex-wrap: wrap; }
     .clips figure:not(.upright) { flex: 1 1 100%; order: -1; }
     .clips figure.upright { flex: 1 1 0; }

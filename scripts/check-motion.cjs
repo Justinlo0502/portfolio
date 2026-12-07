@@ -3,7 +3,7 @@
 // On After hours it also checks each hobby's themed scene: drawn (not blank), animating, and still under reduced motion.
 const {chromium}=require('playwright');
 const BASE='http://localhost:4321';
-const PAGES=['/','/experience/','/experience/altera/','/teams/','/teams/hpvdt/','/academic/','/personal/','/projects/fpga-synthesizer/','/outside/','/journal/'];
+const PAGES=['/','/experience/','/experience/altera/','/teams/','/teams/hpvdt/','/academic/','/personal/','/projects/fpga-synthesizer/','/projects/ssb-demodulator/','/projects/christmas_ornament/','/experience/edl/','/outside/','/journal/'];
 const HIDDEN=`(() => {
   const sel='[data-split],[data-rise],[data-reveal],[data-credits]>*,[data-pile]>*,[data-develop] .frame:not(.blank)';
   const bad=[];

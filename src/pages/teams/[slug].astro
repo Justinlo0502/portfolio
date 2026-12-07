@@ -6,6 +6,10 @@ import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import StandIn from '../../components/StandIn.astro';
 import Gallery from '../../components/Gallery.astro';
+import Figure from '../../components/Figure.astro';
+import Figures from '../../components/Figures.astro';
+import Clip from '../../components/Clip.astro';
+import { notInline } from '../../photos';
 import { getTeams, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -17,6 +21,7 @@ export async function getStaticPaths() {
 const { team } = Astro.props;
 const { data } = team;
 const { Content } = await render(team);
+const gallery = notInline(data.gallery, team.body);
 const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
 const next = entries[(me.index + 1) % entries.length];
@@ -38,15 +43,15 @@ const next = entries[(me.index + 1) % entries.length];
 
   <div class="band body" style={`--look:${me.look.accent}`}>
     <div class="wrap">
-      {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} />)}
-      <div class="prose"><Content /></div>
+      {data.videos.map((v) => <VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} />)}
+      <div class="prose article"><Content components={{ Figure, Figures, Clip }} /></div>
     </div>
   </div>
 
   {data.contributions.length > 0 && (
     <section class="band boards">
       <div class="wrap">
-        <div class="head"><h2 class="display">The boards</h2><p class="mono muted">{data.contributions.length} contributions</p></div>
+        <div class="head"><h2 class="display">The boards</h2><p class="mono muted">{data.contributions.length} boards</p></div>
         <div class="list">
           {data.contributions.map((c, i) => (
             <article data-reveal>
@@ -57,7 +62,7 @@ const next = entries[(me.index + 1) % entries.length];
               <h3 class="display">{c.name}</h3>
               <p>{c.summary}</p>
               {c.specs.length > 0 && <dl class="credits">{c.specs.map((s) => (<><dt>{s.label}</dt><dd>{s.value}</dd></>))}</dl>}
-              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} ↗</a>)}
+              {c.links.map((l) => <a class="mono" href={l.url}>{l.label} {l.url.startsWith('#') ? '↓' : '↗'}</a>)}
             </article>
           ))}
         </div>
@@ -65,9 +70,9 @@ const next = entries[(me.index + 1) % entries.length];
     </section>
   )}
 
-  {data.gallery.length > 0 && (
+  {gallery.length > 0 && (
     <section class="band gallery">
-      <div class="wrap"><Gallery photos={data.gallery} /></div>
+      <div class="wrap"><Gallery photos={gallery} /></div>
     </section>
   )}
 
@@ -91,8 +96,10 @@ const next = entries[(me.index + 1) % entries.length];
   .list article p { margin: 8px 0; }
   .list h3 { font-size: clamp(18px, 1.6vw, 22px); margin-top: 4px; }
   .pic { margin-bottom: 12px; background: var(--film); }
-  .pic :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .pic :global(img) { display: block; width: 100%; height: auto; }
   .list .credits { margin: 10px 0; }
+  .list article > a { display: inline-block; margin-right: 18px; }
+  .body :global(.prose.article) { max-width: 1040px; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .links { padding-bottom: 56px; }
   .links .wrap { display: flex; gap: 24px; flex-wrap: wrap; }

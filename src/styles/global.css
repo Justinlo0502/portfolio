@@ -73,7 +73,8 @@ html.lenis, html.lenis body { height: auto; }
 .prose h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.05; letter-spacing: -0.01em; margin: 1.6em 0 0.4em; }
 .prose h2:first-child { margin-top: 0; }
 .prose h3 { font-size: 20px; margin: 1.4em 0 0.3em; }
-.prose p:first-of-type::first-letter { font-family: var(--display); font-weight: 800; float: left; font-size: 3.6em; line-height: 0.82; padding: 0.06em 0.1em 0 0; color: var(--look, var(--clay)); }
+.prose :is(h2, h3)[id] { scroll-margin-top: 96px; }
+.prose > p:first-of-type::first-letter { font-family: var(--display); font-weight: 800; float: left; font-size: 3.6em; line-height: 0.82; padding: 0.06em 0.1em 0 0; color: var(--look, var(--clay)); }
 .prose ul { padding-left: 1.1em; }
 .prose li { margin: 0.35em 0; }
 .prose li::marker { color: var(--look, var(--clay)); }
@@ -90,3 +91,36 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Buttons give under the finger: a small press, no bounce. */
 :where(.go, .cta, .chips a, .back):active { transform: scale(0.97); }
+
+/* Write-ups as articles (project, team and experience pages) ------------------
+   Text keeps its reading measure; figures break out to the full article column.
+   Figures are numbered like a magazine: FIG. 01, FIG. 02 … */
+.prose.article { max-width: none; counter-reset: fig; }
+.prose.article > * { max-width: var(--measure); }
+.prose.article > .fig.wide, .prose.article > .figs, .prose.article > .clip:not(.upright) { max-width: none; }
+.prose .fig { margin: 2.2em 0; counter-increment: fig; }
+.prose .fig :is(img, .video, .ph) { display: block; width: 100%; height: auto; }
+.prose .fig.tall { max-width: min(var(--measure), 520px); }
+.prose .fig.clip.upright { max-width: 360px; }
+.prose .fig figcaption, .prose .figs-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); margin-top: 10px; max-width: 60ch; }
+.prose .fig figcaption::before { content: 'Fig. ' counter(fig, decimal-leading-zero); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--look, var(--clay)); margin-right: 10px; }
+.prose .figs { margin: 2.2em 0; }
+.prose .figs .row { display: flex; gap: 14px; align-items: flex-start; }
+.prose .figs .row > .fig { flex: var(--ar, 1) 1 0; min-width: 0; margin: 0; max-width: none; }
+.prose .figs .row > .fig.tall img { max-height: none; width: 100%; }
+.prose .figs .row > .fig.tall:only-child { max-width: 520px; }
+.prose .fig.pending .ph { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px dashed var(--muted); color: var(--muted); padding: 12px; text-align: center; }
+.prose .fig.pending.upright .ph { aspect-ratio: 9 / 16; }
+.prose details { margin: 1.6em 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; }
+.prose details summary { cursor: pointer; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.prose details summary::-webkit-details-marker { display: none; }
+.prose details summary::after { content: '+'; color: var(--look, var(--clay)); }
+.prose details[open] summary::after { content: '–'; }
+.prose details > :not(summary) { margin-bottom: 0; }
+.prose .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 2.6em 0 -0.6em; }
+@media (max-width: 760px) {
+  .prose .figs .row { flex-direction: column; gap: 26px; }
+  .prose .figs .row > .fig, .prose .figs .row > .fig.clip.upright { width: 100%; flex: none; }
+  .prose .fig.clip.upright { max-width: 100%; }
+  .prose .figs .row > .fig.clip.upright { max-width: 320px; }
+}

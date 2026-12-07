@@ -1,0 +1,49 @@
+---
+// A photo placed inside a write-up, magazine style. Use it in any index.mdx:
+//
+//   <Figure src="IMG_7195.JPEG" caption="Subsystem B, fully stuffed." />
+//   <Figure src="nexus/telemetry/assembled.JPEG" size="inset" caption="..." />
+//
+// `src` is the file's path inside the page's own photo folder
+// (photos/projects/<slug>/, photos/teams/<slug>/, photos/work/<slug>/), so
+// Justin's uploads can be placed without moving or importing anything.
+// A photo used inline is left out of the gallery at the bottom of the page.
+//
+// size: wide (default) spans the article column, inset stays at text width,
+// tall is an upright photo kept to a sensible height beside the text.
+// Inside <Figures> several sit side by side.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<ImageMetadata>(
+  '/photos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+
+interface Props {
+  src: string;
+  caption?: string;
+  alt?: string;
+  size?: 'wide' | 'inset' | 'tall';
+}
+// Photos are never cropped (site rule): each keeps its own aspect ratio.
+const { src, caption, alt, size = 'wide' } = Astro.props;
+
+// The page decides the folder: /projects/<slug>/ -> photos/projects/<slug>/.
+const FOLDER: Record<string, string> = { projects: 'projects', teams: 'teams', experience: 'work', outside: 'outside' };
+const [, section, slug] = Astro.url.pathname.split('/');
+const path = `/photos/${FOLDER[section] ?? section}/${slug}/${src}`;
+const image = files[path];
+if (!image) console.warn(`[Figure] no photo at ${path}`);
+// --ar lets a row of <Figures> share one height: each photo's share of the
+// width is its aspect ratio. An upright photo on its own never runs full width.
+const ar = image ? image.width / image.height : 1;
+const kind = size === 'wide' && ar < 0.95 ? 'tall' : size;
+const style = [`--ar:${ar.toFixed(4)}`, size === 'inset' && image && `max-width:min(100%, ${image.width}px)`].filter(Boolean).join(';');
+---
+{image && (
+  <figure class:list={['fig', kind]} style={style} data-reveal>
+    <Image src={image} alt={alt ?? caption ?? ''} width={kind === 'wide' ? 1800 : 1200} />
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
