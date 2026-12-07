@@ -57,7 +57,7 @@ function setup(root: HTMLElement): Reel {
       // Wipe in from the side it came from, the photo settling as it lands.
       const from = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
       const a = next.animate([{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }], { duration: 760, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-      next.querySelector('img')?.animate([{ transform: `translateX(${dir * 3}%) scale(1.04)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+      next.querySelector('img')?.animate([{ transform: `translateX(${dir * 3}%)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.16, 1, .3, 1)' });
       a.onfinish = () => prev.classList.remove('out');
     } else prev.classList.remove('out');
     caps[at]?.classList.remove('on');

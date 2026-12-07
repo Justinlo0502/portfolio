@@ -111,7 +111,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
   .entries a { display: grid; grid-template-columns: 130px minmax(0, 1fr) 160px; gap: 24px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
   .entries h3 { margin: 0 0 6px; font-size: 20px; }
   .entries p { margin: 0; }
-  .entries :global(.thumb) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .entries :global(.thumb) { display: block; width: 100%; height: auto; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
   .next p { margin: 0; }

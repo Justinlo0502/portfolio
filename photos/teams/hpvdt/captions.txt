@@ -3,4 +3,4 @@
 # <Figure src="...">) carry their captions there and are left out of the gallery
 # at the bottom; captions here are for the rest. Lines starting with # never show.
 
-cover.jpg: HPVDT at Waterford Hills Road Racing.
+cover.jpg: The team at Waterford Hills Road Racing, with three of our speedbikes up front.

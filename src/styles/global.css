@@ -99,7 +99,6 @@ html.lenis, html.lenis body { height: auto; }
 .prose.article > .fig.wide, .prose.article > .figs, .prose.article > .clip:not(.upright) { max-width: none; }
 .prose .fig { margin: 2.2em 0; counter-increment: fig; }
 .prose .fig :is(img, .video, .ph) { display: block; width: 100%; height: auto; }
-.prose .fig.crop img, .prose .figs.crop .fig img { aspect-ratio: var(--ratio); object-fit: cover; object-position: var(--focus, center); }
 .prose .fig.tall { max-width: min(var(--measure), 520px); }
 .prose .fig.clip.upright { max-width: 360px; }
 .prose .fig figcaption, .prose .figs-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); margin-top: 10px; max-width: 60ch; }
@@ -107,7 +106,6 @@ html.lenis, html.lenis body { height: auto; }
 .prose .figs { margin: 2.2em 0; }
 .prose .figs .row { display: flex; gap: 14px; align-items: flex-start; }
 .prose .figs .row > .fig { flex: var(--ar, 1) 1 0; min-width: 0; margin: 0; max-width: none; }
-.prose .figs.crop .row > .fig:not(.clip) { flex: var(--rar) 1 0; }
 .prose .figs .row > .fig.tall img { max-height: none; width: 100%; }
 .prose .figs .row > .fig.tall:only-child { max-width: 520px; }
 .prose .fig.pending .ph { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px dashed var(--muted); color: var(--muted); padding: 12px; text-align: center; }

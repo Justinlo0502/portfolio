@@ -104,7 +104,13 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
 - Project pages open on the look's colour field with the title, then the cover
   photo overlaps the field's bottom edge, then the article with a sticky side
   column of role, tools and links.
-- Photos are the content. Big, cropped with intent, never in small card grids.
+- Photos are the content. Big, never in small card grids.
+- **Never crop a photo (Justin's rule, 2026-12-07).** Every photo, everywhere
+  (covers, spreads, galleries, prints, cards, inline figures), shows at its own
+  aspect ratio. No `object-fit: cover`, no forced `aspect-ratio` on images, no
+  zoom-on-hover inside a clipping box. Cap height instead (upright covers stop
+  at ~86svh); where a fixed frame is unavoidable (the deck cards, the slideshow
+  stage, contact-sheet frames) the photo is letterboxed with `object-fit: contain`.
 
 ## Motion
 

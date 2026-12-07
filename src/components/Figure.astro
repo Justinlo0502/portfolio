@@ -25,12 +25,9 @@ interface Props {
   caption?: string;
   alt?: string;
   size?: 'wide' | 'inset' | 'tall';
-  // Crop to this aspect ratio, e.g. "4 / 3". Leave out to show the whole photo.
-  ratio?: string;
-  // Where to keep the crop when `ratio` cuts the photo, e.g. "center top".
-  focus?: string;
 }
-const { src, caption, alt, size = 'wide', ratio, focus } = Astro.props;
+// Photos are never cropped (site rule): each keeps its own aspect ratio.
+const { src, caption, alt, size = 'wide' } = Astro.props;
 
 // The page decides the folder: /projects/<slug>/ -> photos/projects/<slug>/.
 const FOLDER: Record<string, string> = { projects: 'projects', teams: 'teams', experience: 'work', outside: 'outside' };
@@ -41,11 +38,11 @@ if (!image) console.warn(`[Figure] no photo at ${path}`);
 // --ar lets a row of <Figures> share one height: each photo's share of the
 // width is its aspect ratio. An upright photo on its own never runs full width.
 const ar = image ? image.width / image.height : 1;
-const kind = size === 'wide' && ar < 0.95 && !ratio ? 'tall' : size;
-const style = [`--ar:${ar.toFixed(4)}`, size === 'inset' && image && `max-width:min(100%, ${image.width}px)`, ratio && `--ratio:${ratio}`, focus && `--focus:${focus}`].filter(Boolean).join(';');
+const kind = size === 'wide' && ar < 0.95 ? 'tall' : size;
+const style = [`--ar:${ar.toFixed(4)}`, size === 'inset' && image && `max-width:min(100%, ${image.width}px)`].filter(Boolean).join(';');
 ---
 {image && (
-  <figure class:list={['fig', kind, { crop: ratio }]} style={style} data-reveal>
+  <figure class:list={['fig', kind]} style={style} data-reveal>
     <Image src={image} alt={alt ?? caption ?? ''} width={kind === 'wide' ? 1800 : 1200} />
     {caption && <figcaption>{caption}</figcaption>}
   </figure>

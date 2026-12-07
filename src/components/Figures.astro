@@ -1,14 +1,14 @@
 ---
 // Two or three <Figure>s (or <Clip>s) side by side, like a magazine spread.
-// Stacks on phones. ratio crops every photo in the row to the same shape.
-//   <Figures ratio="4 / 5">
+// Stacks on phones. Nothing is cropped: the row shares one height and each
+// photo's width follows its own aspect ratio.
+//   <Figures>
 //     <Figure src="a.jpg" /> <Figure src="b.jpg" />
 //   </Figures>
-interface Props { ratio?: string; caption?: string }
-const { ratio, caption } = Astro.props;
-const rar = ratio ? ratio.split('/').map(Number).reduce((a, b) => a / b) : 1;
+interface Props { caption?: string }
+const { caption } = Astro.props;
 ---
-<div class:list={['figs', { crop: ratio }]} style={ratio ? `--ratio:${ratio};--rar:${rar.toFixed(4)}` : undefined}>
+<div class="figs">
   <div class="row"><slot /></div>
   {caption && <p class="figs-cap">{caption}</p>}
 </div>

@@ -56,7 +56,8 @@ const { cards, tone = 'currentColor', label } = Astro.props;
     will-change: transform;
   }
   .pic { flex: 1; min-height: 0; overflow: hidden; background: #e6e0d4; }
-  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Photos sit whole on the card (no cropping), letterboxed on the card's colour. */
+  .pic :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
   .pic :global(.standin) { height: 100%; }
   .logo { height: 100%; display: grid; place-items: center; padding: 16%; }
   .logo :global(img) { object-fit: contain !important; height: auto !important; }

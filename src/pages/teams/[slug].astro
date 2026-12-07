@@ -96,7 +96,7 @@ const next = entries[(me.index + 1) % entries.length];
   .list article p { margin: 8px 0; }
   .list h3 { font-size: clamp(18px, 1.6vw, 22px); margin-top: 4px; }
   .pic { margin-bottom: 12px; background: var(--film); }
-  .pic :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .pic :global(img) { display: block; width: 100%; height: auto; }
   .list .credits { margin: 10px 0; }
   .body :global(.prose.article) { max-width: 1040px; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }

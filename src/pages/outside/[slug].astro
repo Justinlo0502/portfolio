@@ -148,7 +148,7 @@ const marks = it.logos.filter((l) => l !== crest);
   .crest :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
-  .hero :global(.cov) { width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; display: block; }
+  .hero :global(.cov) { display: block; width: auto; height: auto; max-width: 100%; max-height: 86svh; }
 
   .story { padding-block: clamp(48px, 7vw, 110px); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -193,7 +193,6 @@ const marks = it.logos.filter((l) => l !== crest);
     .crest { width: min(170px, 45vw); }
     .cols { grid-template-columns: 1fr; }
     .side { position: static; }
-    .hero :global(.cov) { aspect-ratio: 4 / 3; }
     .clips { flex-wrap: wrap; }
     .clips figure:not(.upright) { flex: 1 1 100%; order: -1; }
     .clips figure.upright { flex: 1 1 0; }
