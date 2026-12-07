@@ -177,6 +177,29 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
   second row when there are many. Justin's clips live on his YouTube channel
   (unlisted, "Portfolio clips" playlist) and embed with `quiet: true`.
+- **Effects** (chosen from the effects exploration, 2026-12-07; liquid
+  distortion and goo buttons were ruled out as off-brand):
+  - Exploded view (`Exploded.astro`, hook `[data-explode]`): a board drawn as a
+    flat isometric assembly drawing in the indigo field, layers opening as it
+    scrolls up the screen, numbered callouts and a legend. Datasheet linework,
+    never glossy 3D. Used on the Christmas ornament.
+  - Before and after (`Compare.astro`): two photos in one frame with a drag
+    handle (a real range input). The frame takes the first photo's ratio; both
+    are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT
+    telemetry board, KiCad layout to assembled board.
+  - Record shelf on the After hours intro (`src/scripts/shelf.ts`): one spine
+    per hobby in its colours; pointing at one slides it out with its photo
+    shown whole and its line. Stacks into rows on phones. Replaced the chips.
+  - Leaning prints (`[data-lean]`, `objects.ts`): After hours spread photos and
+    4:5 prints tilt a few degrees toward a mouse pointer. The frame moves, the
+    photo inside is never shifted or trimmed. Nothing on touch.
+  - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
+    slowly turning helix above the roll, all at one height with their own
+    widths. Drag to spin, tap to open that frame in the roll. Never hijacks
+    scroll. On Photography only.
+  - 404 (`src/pages/404.astro`, `src/scripts/ascii.ts`): "no signal" scope
+    drawn in Martian Mono characters; the pointer is a probe that pulls the
+    waveform back out of the noise. ASCII stays on this page only.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with

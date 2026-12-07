@@ -111,13 +111,18 @@ function setup(root: HTMLElement): Reel {
   const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.15 });
   io.observe(stage);
 
-  // #frame-3 opens the reel on that frame.
-  const m = location.hash.match(/^#frame-(\d+)$/);
-  if (m) {
+  // #frame-3 opens the reel on that frame, on arrival or later on the same
+  // page (the spiral gallery links to frames).
+  const fromHash = (arrive: boolean) => {
+    const m = location.hash.match(/^#frame-(\d+)$/);
+    if (!m) return;
     const i = Number(m[1]) - 1;
-    if (i > 0 && i < n) go(i, 1);
-    stage.scrollIntoView({ block: 'center' });
-  }
+    if (i >= 0 && i < n && i !== at) go(i, 1);
+    stage.scrollIntoView({ block: 'center', behavior: arrive || still() ? 'auto' : 'smooth' });
+    if (!arrive) restartTimer();
+  };
+  fromHash(true);
+  on(window, 'hashchange', () => fromHash(false));
   restartTimer();
   sync();
 

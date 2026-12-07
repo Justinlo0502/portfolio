@@ -5,6 +5,8 @@ import FeatureHeader from '../../components/FeatureHeader.astro';
 import Figure from '../../components/Figure.astro';
 import Figures from '../../components/Figures.astro';
 import Clip from '../../components/Clip.astro';
+import Compare from '../../components/Compare.astro';
+import Exploded from '../../components/Exploded.astro';
 import { getExperience, getLookEntries, formatRange } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -42,7 +44,7 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
       </aside>
       <article class="prose article">
         {data.highlights.length > 0 && (<><h2>What I work on</h2><ul>{data.highlights.map((h) => <li>{h}</li>)}</ul></>)}
-        <Content components={{ Figure, Figures, Clip }} />
+        <Content components={{ Figure, Figures, Clip, Compare, Exploded }} />
       </article>
     </div>
   </div>

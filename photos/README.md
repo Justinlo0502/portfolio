@@ -82,6 +82,12 @@ one line:
 - `src` is the file name in this folder (subfolders work: `nexus/telemetry/assembled.JPEG`).
 - Two or three side by side: wrap them in `<Figures> ... </Figures>`.
 - A video clip: `<Clip file="demo.MP4" url="https://youtube.com/shorts/..." upright caption="..." />`.
+- Before and after, with a handle to drag between them:
+  `<Compare before="layout.PNG" after="assembled.JPEG" beforeLabel="KiCad" afterLabel="Assembled" caption="..." />`.
+  Photos of different shapes are letterboxed, never cropped.
+- An exploded drawing of a board's layers that opens as you scroll:
+  `<Exploded shape="tree" layers={[{ kind: 'parts', label: '...' }, ...]} />`
+  (see `src/components/Exploded.astro` for the layer kinds).
   Until `url` is filled in, nothing shows on the live site.
 - A photo placed in the text doesn't repeat in the gallery at the bottom.
 - Lines like `{/* TODO(Justin): ... */}` are notes to you and never show.

@@ -194,6 +194,9 @@ const outside = defineCollection({
         .default([]),
       // Results worth naming, newest first. Shown beside the story, not as a stat wall.
       results: z.array(z.object({ year: z.string(), event: z.string(), result: z.string() })).default([]),
+      // spiral: true hangs every photo on a turning helix above the slideshow
+      // (Spiral.astro). Meant for photo-led hobbies like Photography.
+      spiral: z.boolean().default(false),
       // Line above the video clips on the hobby's page.
       clipsLabel: z.string().optional(),
       videos,

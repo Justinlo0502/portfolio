@@ -54,6 +54,18 @@ UPDI, the ATtiny's one-wire programming and debug interface.
 The board itself is the tree. The outline is drawn in KiCad and the copper is
 routed with curved tracks, which look more like garland than circuit.
 
+<Exploded shape="tree" caption="The ornament taken apart, top to bottom. The board is two copper layers on a 1.6 mm core, with the battery pack plugged in at the back." layers={[
+  { kind: 'parts', label: 'ATtiny1616, eight LEDs and the MODE button' },
+  { kind: 'silk', label: 'Silkscreen' },
+  { kind: 'mask', label: 'Solder mask' },
+  { kind: 'copper', label: 'Top copper, routed with curved tracks' },
+  { kind: 'core', label: 'FR-4 core, 1.6 mm' },
+  { kind: 'pour', label: 'Bottom copper' },
+  { kind: 'pack', label: 'Battery pack, plugged in at the back' },
+]} />
+
+{/* REVIEW: the exploded drawing is a diagram, not traced from the KiCad file. LED and part positions are approximate, and it assumes the bottom layer is mostly a ground pour. Tell me if that's wrong. */}
+
 {/* REVIEW: the KiCad file has a +3V0 rail and a 2-pin battery header, and the photos show AA holders. If that's 2 × AA, say so in the specs. */}
 
 ## Built in a batch
