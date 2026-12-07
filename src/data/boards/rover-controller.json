@@ -1,0 +1,116 @@
+{
+  "slug": "rover-controller",
+  "name": "Rover controller",
+  "rev": "v1",
+  "source": "ECE342Project_Controller_v1.kicad_pcb",
+  "size_mm": [
+    260.4,
+    118.7
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    25.88,
+    7.965,
+    264.41,
+    147.705
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    }
+  ],
+  "counts": {
+    "parts": 72,
+    "top": 72,
+    "bottom": 0,
+    "passive": 42,
+    "ic": 8,
+    "module": 2,
+    "conn": 12,
+    "switch": 6,
+    "led": 2,
+    "vias": 58,
+    "tracks": 473
+  },
+  "main_parts": [
+    {
+      "ref": "U10",
+      "value": "NUCLEO-F446ZE",
+      "footprint": "MODULE_NUCLEO-F446ZE",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "NRF24L01_Breakout",
+      "footprint": "nRF24L01_Breakout",
+      "side": "F"
+    },
+    {
+      "ref": "U6",
+      "value": "THB001P",
+      "footprint": "CNK_THB001P",
+      "side": "F"
+    },
+    {
+      "ref": "U1",
+      "value": "THB001P",
+      "footprint": "CNK_THB001P",
+      "side": "F"
+    },
+    {
+      "ref": "U7",
+      "value": "INA219AIDR",
+      "footprint": "SOIC127P599X175-8N",
+      "side": "F"
+    },
+    {
+      "ref": "U8",
+      "value": "TP4057",
+      "footprint": "SOT26",
+      "side": "F"
+    },
+    {
+      "ref": "U9",
+      "value": "TP4057",
+      "footprint": "SOT26",
+      "side": "F"
+    },
+    {
+      "ref": "Q1",
+      "value": "2N7002",
+      "footprint": "TRANS_2N7002",
+      "side": "F"
+    }
+  ]
+}
