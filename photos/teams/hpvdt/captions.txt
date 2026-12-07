@@ -3,6 +3,4 @@
 # <Figure src="...">) carry their captions there and are left out of the gallery
 # at the bottom; captions here are for the rest. Lines starting with # never show.
 
-inbike2.jpg: Pushing off a rider at the track.
-inbike3.jpg: Launch, one more push.
-inbike_1.jpg:
+cover.jpg: HPVDT at Waterford Hills Road Racing.
