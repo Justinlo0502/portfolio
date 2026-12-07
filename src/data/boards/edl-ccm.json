@@ -1,0 +1,238 @@
+{
+  "slug": "edl-ccm",
+  "name": "Cellular connectivity module",
+  "rev": "Rev 3",
+  "source": "Rev_3.kicad_pcb",
+  "size_mm": [
+    46.0,
+    64.1
+  ],
+  "thickness_mm": 1.901666,
+  "copper_layers": 6,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [
+    {
+      "name": "F.SilkS",
+      "type": "Top Silk Screen",
+      "color": "White"
+    },
+    {
+      "name": "F.Paste",
+      "type": "Top Solder Paste"
+    },
+    {
+      "name": "F.Mask",
+      "type": "Top Solder Mask",
+      "color": "Green",
+      "thickness": 0.01
+    },
+    {
+      "name": "F.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 1",
+      "type": "prepreg",
+      "color": "FR4 natural",
+      "material": "FR4",
+      "thickness": 0.1
+    },
+    {
+      "name": "In1.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 2",
+      "type": "core",
+      "color": "FR4 natural",
+      "material": "FR4",
+      "thickness": 1.24
+    },
+    {
+      "name": "In2.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 3",
+      "type": "prepreg",
+      "color": "FR4 natural",
+      "material": "FR4",
+      "thickness": 0.1
+    },
+    {
+      "name": "In3.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 4",
+      "type": "core",
+      "material": "FR4",
+      "thickness": 0.131666
+    },
+    {
+      "name": "In4.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "dielectric 5",
+      "type": "prepreg",
+      "material": "FR4",
+      "thickness": 0.1
+    },
+    {
+      "name": "B.Cu",
+      "type": "copper",
+      "thickness": 0.035
+    },
+    {
+      "name": "B.Mask",
+      "type": "Bottom Solder Mask",
+      "color": "Green",
+      "thickness": 0.01
+    },
+    {
+      "name": "B.Paste",
+      "type": "Bottom Solder Paste"
+    },
+    {
+      "name": "B.SilkS",
+      "type": "Bottom Silk Screen",
+      "color": "White"
+    }
+  ],
+  "viewbox": [
+    121.91,
+    28.952,
+    50.0,
+    68.058
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "in1-cu.svg",
+      "label": "Inner copper 1",
+      "kind": "copper"
+    },
+    {
+      "file": "in2-cu.svg",
+      "label": "Inner copper 2",
+      "kind": "copper"
+    },
+    {
+      "file": "in3-cu.svg",
+      "label": "Inner copper 3",
+      "kind": "copper"
+    },
+    {
+      "file": "in4-cu.svg",
+      "label": "Inner copper 4",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR4 core, 1.9 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    },
+    {
+      "file": "parts-bottom.svg",
+      "label": "Parts, bottom side",
+      "kind": "parts"
+    }
+  ],
+  "counts": {
+    "parts": 56,
+    "top": 28,
+    "bottom": 28,
+    "switch": 3,
+    "ic": 17,
+    "passive": 30,
+    "conn": 6,
+    "vias": 189,
+    "tracks": 801
+  },
+  "main_parts": [
+    {
+      "ref": "U12",
+      "value": "LC86GAAMD",
+      "footprint": "XCVR_LC86G",
+      "side": "F"
+    },
+    {
+      "ref": "U4",
+      "value": "NRF9151-LACA-R7",
+      "footprint": "NORDIC_nRF9151-LACA",
+      "side": "B"
+    },
+    {
+      "ref": "u13",
+      "value": "MX25L25645GM2I-08G",
+      "footprint": "MICRONIX_MX25L25645GM2I-08G",
+      "side": "B"
+    },
+    {
+      "ref": "E1",
+      "value": "NN02-201",
+      "footprint": "IGNION_NN02-201",
+      "side": "F"
+    },
+    {
+      "ref": "U5",
+      "value": "TXS0104EPW",
+      "footprint": "TSSOP-14_4.4x5mm_P0.65mm",
+      "side": "B"
+    },
+    {
+      "ref": "U8",
+      "value": "RCSCTE",
+      "footprint": "RCSCTE",
+      "side": "F"
+    },
+    {
+      "ref": "U7",
+      "value": "RCSCTE",
+      "footprint": "RCSCTE",
+      "side": "F"
+    },
+    {
+      "ref": "U10",
+      "value": "RCSCTE",
+      "footprint": "RCSCTE",
+      "side": "F"
+    }
+  ]
+}

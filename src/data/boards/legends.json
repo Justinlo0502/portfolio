@@ -105,5 +105,19 @@
     "f-cu.svg": "Top copper: power from USB-C and the cells through two TP4057 chargers and two TPS54302 bucks, plus signal routing to the Nucleo",
     "core.svg": "1.6 mm FR-4 core, 260 × 119 mm, with 58 vias and the through-holes for the headers and battery clips",
     "b-cu.svg": "Bottom copper: ground pour and the crossovers between the two halves of the controller"
+  },
+  "edl-ccm": {
+    "parts-top.svg": "Top parts: the LC86G GNSS receiver, an Ignion chip antenna, U.FL connector, Tag-Connect pogo pads, SWD header, two buttons and the UART select switch",
+    "silk-top.svg": "Top silkscreen: block labels (nRF9151, LC86G, SIM reader, flash, level shifter), the EDL logo and a two-line warning about programming and power",
+    "mask-top.svg": "Top solder mask: openings for the module pads, RF connector and test points",
+    "f-cu.svg": "Top copper: the RF feed lines to the antenna and U.FL, with ground pour and keep-outs around the antenna",
+    "in1-cu.svg": "Inner 1: a solid ground plane right under the top layer, the reference for the 50 Ω RF lines",
+    "in2-cu.svg": "Inner 2: ground with signal routing between the modem, GNSS and flash",
+    "in3-cu.svg": "Inner 3: the 3.3 V power plane, with a few signals",
+    "in4-cu.svg": "Inner 4: ground with more signal routing",
+    "core.svg": "FR-4, 1.9 mm six-layer stack, with 189 vias stitching the ground planes",
+    "b-cu.svg": "Bottom copper: most of the routing, around the nRF9151 modem, SIM, flash and level shifter",
+    "silk-bottom.svg": "Bottom silkscreen: part outlines and labels",
+    "parts-bottom.svg": "Bottom parts: the nRF9151 cellular modem, nano-SIM holder with its ESD filter, 256 Mb flash, 1.8 V to 3.3 V level shifter and the 30-pin VCU connector"
   }
 }

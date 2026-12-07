@@ -100,6 +100,7 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 <style>
   .brd { --gap: 30px; background: var(--indigo); color: #f1ece2; padding: clamp(16px, 3vw, 36px); }
   .brd figcaption { color: #f1ece2 !important; opacity: 0.8; }
+  .prose .brd figcaption::before { color: #e0b25a; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
   .tabs button { font: 500 14px var(--text); color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; opacity: 0.7; }
   .tabs button[aria-selected='true'] { background: #e0b25a; border-color: #e0b25a; color: #1d1b18; opacity: 1; }
