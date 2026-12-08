@@ -6,6 +6,7 @@ import Background from '../../components/Background.astro';
 import Scene from '../../components/Scene.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
 import Coin from '../../components/Coin.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
 import { getOutside } from '../../lib';
 import { lookFor, lookStyle } from '../../looks';
 
@@ -153,6 +154,9 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
             <p class="sum">{it.data.summary}</p>
             {/* Hobbies with their own page keep the story there; the spread stays short. */}
             {!page && <div class="prose body"><Content /></div>}
+            {!page && it.data.videos.length > 0 && (
+              <div class="vids">{it.data.videos.map((v) => <VideoEmbed url={v.url} title={v.title ?? `${it.data.title} video`} start={v.start} end={v.end} quiet={v.quiet} />)}</div>
+            )}
             {it.data.facts.length > 0 && <dl class="credits" data-credits>{it.data.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}</dl>}
             {page && <a class="cta solid" href={`/outside/${it.id}/`}>The whole story →</a>}
             {it.id === 'photography' && <a class="cta" href="/journal/">Open the Journal →</a>}
@@ -246,6 +250,8 @@ const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (awai
   .where { font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 18px 0 0; }
   .sum { margin: 12px 0 18px; max-width: 46ch; opacity: 0.9; }
   .body { font-size: 17px; }
+  /* A hobby without its own page shows its videos right in the spread. */
+  .vids { display: grid; gap: 14px; margin-block: 20px 8px; }
   .credits { border-top: 1px solid currentColor; padding-top: 14px; max-width: 420px; margin-top: 10px; }
   .cta { display: inline-flex; margin-top: 26px; margin-right: 12px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
   .cta:hover { background: var(--fg); color: var(--bg); }

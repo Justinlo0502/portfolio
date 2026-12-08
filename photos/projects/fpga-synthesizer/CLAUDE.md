@@ -1,3 +1,5 @@
+> Folded into the live page on 2026-12-08: edit src/content/projects/fpga-synthesizer/index.mdx from now on (this file isn't shown on the site). Your original notes are kept below.
+
 Base technical content off: 
 - auditing the repo in detail 
 - the final presentation 

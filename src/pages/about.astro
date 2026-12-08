@@ -1,15 +1,19 @@
 ---
 // About: a headshot and a short, human background. One spread, no résumé.
-// The headshot is optional: put it at src/assets/about/headshot.(jpg|png|webp)
-// and it replaces the drawn stand-in.
+// The photo is the first image in photos/aboutme/ (or, failing that,
+// src/assets/about/headshot.*). Its caption is photos/aboutme/content.md:
+// Justin edits the words there, blank lines start new paragraphs.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
 import { lookFor } from '../looks';
 
+const mine = import.meta.glob<{ default: ImageMetadata }>('/photos/aboutme/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true });
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/about/headshot.{jpg,jpeg,png,webp}', { eager: true });
-const headshot = Object.values(shots)[0]?.default;
+const headshot = (Object.values(mine)[0] ?? Object.values(shots)[0])?.default;
+const words = import.meta.glob<string>('/photos/aboutme/content.md', { eager: true, query: '?raw', import: 'default' });
+const caption = (Object.values(words)[0] ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 const look = lookFor(0, 'rose');
 
 // REVIEW: Justin, check the wording below reads like you. Shorter is fine.
@@ -29,7 +33,10 @@ const credits: { label: string; value: string; href?: string }[] = [
     <div class="wrap spread">
       <figure class="shot" style={`background:${look.bg};color:${look.ink}`} data-reveal>
         {headshot ? (
-          <Image src={headshot} alt="Justin Lo" width={1200} class="img" loading="eager" />
+          <>
+            <Image src={headshot} alt="Justin Lo" width={1200} class="img" loading="eager" />
+            {caption.length > 0 && <figcaption class="story">{caption.map((p) => <p>{p}</p>)}</figcaption>}
+          </>
         ) : (
           <>
             <Background wave="analog" lines={3} opacity={0.5} />
@@ -71,7 +78,10 @@ const credits: { label: string; value: string; href?: string }[] = [
 
   .shot { position: relative; margin: 0; }
   .shot :global(.img) { display: block; width: 100%; height: auto; }
-  .shot figcaption { position: absolute; left: 18px; bottom: 14px; opacity: 0.75; z-index: 1; }
+  .shot figcaption.story { position: static; opacity: 1; padding: 14px 18px 18px; font-size: 0.92rem; line-height: 1.5; }
+  .shot figcaption.story p { margin: 0 0 0.6em; }
+  .shot figcaption.story p:last-child { margin-bottom: 0; font-style: italic; }
+  .shot figcaption:not(.story) { position: absolute; left: 18px; bottom: 14px; opacity: 0.75; z-index: 1; }
   /* Printer's crop marks, so the empty frame reads as a print waiting for its photo. */
   .crop { position: absolute; width: 22px; height: 22px; border: 0 solid currentColor; opacity: 0.7; z-index: 1; }
   .tl { top: 16px; left: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }

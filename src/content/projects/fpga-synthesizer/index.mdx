@@ -1,15 +1,14 @@
 ---
 title: FPGA Music Synthesizer
 deck: Twelve keys, four waveforms, a tilt-to-bend pitch wheel, and not a single processor.
-summary: A 12-note polyphonic synthesizer written in Verilog on a DE1-SoC, played from a 3D-printed keyboard. Pitch bend comes from tilting an accelerometer, there's a smoothing filter for the square waves, and it can play a song on its own.
+summary: A 12-note polyphonic synthesizer written in Verilog on a DE1-SoC with my partner Olivia Di Nardo, played from a 3D-printed keyboard. Pitch bend comes from a tilting accelerometer dial, a switchable low-pass filter softens the square waves, and there's a (mostly) self-playing song mode.
 date: 2024-11-26
 status: complete
 domain: hardware
 category: academic
 tags: [fpga, verilog, audio, digital-design]
 context: ECE241 Digital Systems, University of Toronto
-# REVIEW: solo or with a partner? If with someone, credit them in the intro.
-role: Digital design, Verilog, keyboard build
+role: Waveforms, filter, pitch bend and its UART receiver, the physical keyboard
 tools: [Verilog, Quartus Prime, ModelSim, Cyclone V, Arduino]
 specs:
   - label: Clock
@@ -19,7 +18,7 @@ specs:
   - label: Range
     value: C4 to B5, two octaves
   - label: Waveforms
-    value: 50% square, 25% square, quiet square, short pulse
+    value: 50% square, 25% square, quiet square, 12.5% pulse
   - label: FPGA
     value: Cyclone V (DE1-SoC)
   - label: Audio
@@ -32,23 +31,32 @@ links:
 featured: true
 draft: false
 ---
-
 The idea was simple: a playable instrument made entirely out of digital logic.
 No soft processor, no C, just Verilog. Every key is a wire into the FPGA, and
 every note that's held down gets its own little circuit generating its own wave,
 so all twelve can sound at the same time.
 
+I built it with my partner Olivia Di Nardo. She did the note selection, the GPIO
+integration, chords and the song-playing state machine; I did the waveform
+generator, the low-pass filter, the pitch bend system with its UART receiver, and
+the physical keyboard.
+
+<Figure src="overview.jpeg" caption="I apologize for the messy background, but this is the whole ensemble together: keyboard, pitch-bend dial, Arduino and the DE1-SoC." />
+
 ## First sound
 
-Each note is a counter. At 50 MHz, a C4 (261.6 Hz) flips its output roughly every 95,500
-clock cycles, so the design stores a 19-bit half-period constant for each of the
-24 notes across two octaves, and a counter per note toggles the output when it
-gets there. Twelve of these run in parallel, their outputs are summed into one
-32-bit sample, and the Altera University Program audio controller pushes that
-out of the board's WM8731 codec.
+Each note has a 19-bit half-period constant for its octave. At 50 MHz, a C4
+(261.6 Hz) is about 95,500 clock cycles per half period. A phase counter per note
+counts up to the full period and a comparator decides whether the output is high
+or low, which makes changing the wave's shape later a one-line change. Twelve of
+these run in parallel, their outputs are summed into one 32-bit sample, and the
+Altera University Program audio controller pushes that out of the board's
+WM8731 codec.
 
 The first prototype was exactly that and nothing else: jumper wires on a
-breadboard standing in for keys.
+breadboard standing in for keys. For a while it could only play one note at a
+time, thanks to a logic error in how the inputs were read. Fixing that is when
+it became an instrument.
 
 <Figures>
   <Clip file="note_production_prototype.MP4" url="https://youtube.com/shorts/e93nqZxZgYw" upright sound caption="First notes: breadboard jumpers as keys, straight into the FPGA." />
@@ -57,50 +65,77 @@ breadboard standing in for keys.
 
 ## Shaping the sound
 
-A plain square wave gets old fast, so the waveform generator offers four shapes,
-picked with two switches: a 50% square, a 25% square, a quieter 50% square and a
-very short pulse. Changing the duty cycle changes the harmonics, so each one has
-a different timbre (and a different loudness, which turned out to be the cheapest
-volume control there is).
+The plan was square, sawtooth and a mock sine. Then the sawtooth and sine maths
+(division, mostly) ate through the FPGA's logic blocks and the design stopped
+fitting. So the shapes became things you can make with shifts and comparisons:
+a 50% square, a 25% square, a quieter 50% square at a quarter of the amplitude,
+and a short 12.5% pulse, picked with two switches. Changing the duty cycle
+changes the harmonics, so each one has its own timbre (and its own loudness,
+which turned out to be the cheapest volume control there is).
 
-There's also a smoothing filter: a 4-tap moving average blended with the live
-sample, with three switches choosing how much of each. More average means
-softer edges and a mellower tone. It runs on each stereo channel separately.
+There's also a low-pass filter on the summed output: a moving average blended
+with the live sample, with three switches choosing one of eight blends between
+"untouched" and "all average". More average means softer edges and a mellower
+tone.
 
-## Bending notes by tilting your hand
+<Figure src="fitgure_x.jpeg" caption="My partner Olivia at the bench. There were so many components we barely had space to write." />
 
-This was the fun part. An Arduino reads a GY-521 accelerometer over I2C, maps the
-tilt to a number from 0 to 200 and sends it to the FPGA as a single byte at 9600
-baud. On the FPGA side I wrote the UART receiver from scratch: a three-flop
-synchroniser on the input, then a four-state FSM (idle, start bit, data bits, stop
-bit) that samples each bit in the middle.
+## Bending notes with a dial
 
-The first version kept reading garbage values like 231 out of nowhere. The fix was
-to only start a frame on a real falling edge of the line, so noise in the idle
-state couldn't fake a start bit. With pitch bend switched on, every note's period
-is scaled by `(200 − tilt) / 100`, so level is no change and tipping the sensor
-either way bends the whole chord up or down.
+This was the fun part. I first tried bit-banging I2C to the accelerometer
+straight from the FPGA, sank too much time into it, and switched plans: an
+Arduino reads a GY-521 accelerometer over I2C, maps its Y-axis tilt to a number
+from 0 to 200 and sends it to the FPGA as a single byte at 9600 baud. The sensor
+sits on a 3D-printed dial, so turning the dial tilts the sensor.
+
+On the FPGA side I wrote the UART receiver from scratch: a three-flop
+synchroniser on the input, then a four-state FSM (idle, start bit, data bits,
+stop bit) that samples each bit in the middle. The first version kept reading
+values shooting up to the top of the byte out of nowhere. The fix was to only
+start a frame on a real falling edge of the line, so noise in the idle state
+couldn't fake a start bit. The received value also shows up on the seven-segment
+display, which made debugging a lot less guesswork.
+
+With pitch bend switched on, every note's period is scaled by
+`(200 − tilt) / 100`, so level is no change and turning the dial either way bends
+the whole chord up or down.
+
+<Figure src="pitch_bender_contraption.jpeg" caption="The pitch bend contraption: the accelerometer on its dial inside a box, the Arduino below, and the DE1-SoC in the corner." />
 
 ## A real keyboard
 
-Breadboard jumpers are not an instrument, so the final version got a 3D-printed
-keyboard: twelve keys, each closing its own contact, all wired back to the FPGA's
-GPIO header through a soldered protoboard.
+Breadboard jumpers are not an instrument, so the final version got a
+3D-printed keyboard. Thanks to my good friends in Mech,
+[Ella](https://sites.google.com/view/ella-thompson-engineering/home) and
+[Stacy](https://www.linkedin.com/in/anastasiapol/), who printed the parts and gave
+me free SolidWorks lessons along the way. The printer ran out of blue filament
+halfway through, so the keys came out half blue, half pink. Brutal.
+
+<Figure src="3d_rendition_of_piano_keys.jpeg" size="tall" caption="The keys in SolidWorks, before the pink happened." />
+
+The electronics underneath are, how should I put it... budget. With a tight
+budget and not many conductors to spare, I hot-glued foil-wrapped pegs under
+each key. Press a key and its peg touches a grounded sheet of aluminium foil
+below, closing a simple switch into the FPGA's GPIO header through a soldered
+protoboard.
 
 <Figures>
   <Figure src="protoboard.JPEG" caption="The wiring harness: twelve keys plus ground, soldered onto a protoboard so they plug straight into the GPIO header." />
   <Clip file="vivalavida.MP4" url="https://youtube.com/shorts/Kah0u86y_4g" upright sound caption="The finished keyboard playing Viva la Vida." />
 </Figures>
 
-{/* REVIEW: how do the keys close the circuit? From the video it looks like foil contacts under the printed keys. Describe it in a sentence if so. */}
+It's not the most reliable switch ever made, as I found out while trying to
+record something cool. (I swear I usually only need one take.)
 
-## It plays itself, too
+<Clip file="BLOOPERLOL-foundouttheresahardwarebug.MP4" url="https://youtube.com/shorts/Ck4buuAePAM" upright sound caption="Found a hardware bug. Live." />
 
-Flip the mode switch and a small sequencer takes over: a note decoder and a
-song player that runs through a pre-programmed Super Mario Bros theme at 100 BPM,
-with play and pause on a push button. It feeds the same tone generator through a
-multiplexer, so octave, waveform, filter and pitch bend all still work while it
-plays.
+## It plays itself, mostly
+
+Flip the mode switch and a small sequencer takes over: Olivia's note decoder and
+song player run through the opening of the Super Mario Bros theme at 100 BPM,
+with play and pause on a push button, through the same tone generator. "Mostly"
+because it never quite transitioned between notes the way we wanted, and the
+higher notes of the melody don't sound. Finishing it is first on the list.
 
 | Input | Does |
 |---|---|
@@ -114,11 +149,11 @@ plays.
 | SW[0] | Keyboard or song player |
 | GPIO × 12 | Notes C through B |
 
-The tone generator and the UART receiver each have ModelSim testbenches, and
-everything was simulated before it went on the board.
+## Next time
 
-<Clip file="BLOOPERLOL-foundouttheresahardwarebug.MP4" url="https://youtube.com/shorts/Ck4buuAePAM" upright sound caption="Found a hardware bug. Live." />
+Make the waveform logic small enough to bring back the sawtooth and sine, finish
+the song player, smooth out the pitch sensing, add more octaves, and maybe a loop
+pedal or a backing track. Also better mechanical work, and not nearly frying the
+DE1-SoC again.
 
-{/* TODO(Justin): what was the bug in the blooper clip? A couple of sentences of the story (and how you fixed it) would be great here. */}
-
-{/* TODO(Justin): write it under a "## What I learned" heading here: a line or two in your voice. e.g. what it felt like to hear the first chord, or what you'd do differently. */}
+{/* TODO(Justin): a line or two in your own voice about what you learned, or what it felt like to hear the first chord. */}
