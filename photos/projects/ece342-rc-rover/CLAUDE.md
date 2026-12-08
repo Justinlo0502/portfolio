@@ -13,3 +13,5 @@ This project was awarded "Certificate of Technical Merit" by our professors in o
 Fun fact: me and Michael have been schoolmates since Hong Kong in Grade 7! Somehow we enrolled in the same program halfway across the world. 
 
 I pretty much peaked at my PCB making skills here after a summer of doign embedded work. Also the last PCB I've done in a while. 
+
+both_components.HEIC should be the cover photo
