@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { setupDeck } from './deck';
+import { setupFloat } from './float';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -115,6 +116,9 @@ export function initMotion() {
     // Card decks shuffle in both modes; with reduced motion the Shuffle button swaps cards instantly.
     const cleanups = [...document.querySelectorAll<HTMLElement>('[data-deck]')].map((d) => setupDeck(d, !motion));
     if (!motion) return () => cleanups.forEach((f) => f());
+
+    // The home cover's floating photos drift, lean toward the pointer and part as you scroll.
+    document.querySelectorAll<HTMLElement>('[data-float]').forEach((el) => cleanups.push(setupFloat(el)));
 
     // Build in document order, top to bottom, as ScrollTrigger expects.
     document.querySelectorAll<HTMLElement>(HOOKS).forEach((el) => {

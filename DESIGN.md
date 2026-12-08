@@ -89,12 +89,27 @@ Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
 (the Journal hangs off After hours), About. About is one spread: a
 headshot on a rose field (crop marks and a trace until the photo lands in
 `src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
-an intro with Justin's name and one line about him, then one full-height
+a magazine-cover intro, then one full-height
 chapter per section with a line of story, a shuffling deck of that section's
 cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
-tabs. Never quantify (no counts of internships or projects). The intro is the
-name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
+tabs. Never quantify (no counts of internships or projects). No slogans about
 "hardware and software".
+
+**Home cover (2026-12-08, Justin picked it over a scope-screen and a film-strip
+hero).** The intro reads like a magazine cover on paper with the signal behind:
+a mono issue line ("Portfolio · Toronto · <season> <year>"), the name stacked
+on two lines in Panchang, the one line "ECE @ UofT | Systems RTL @ Altera",
+then cover lines: one per home chapter, a mono number, the section in small
+Panchang and a short teaser (no stats), each jumping to its chapter. Behind the words and in
+front of the signal, photos from across the site float like loose prints
+(`src/scripts/float.ts`): each keeps its own shape (never cropped), tilted a
+little, at a depth (near ones bigger, brighter, with deeper shadows). They are
+always gently drifting on their own slow loops, lean away from the pointer by
+depth, rise at different speeds as you scroll off the cover, and straighten and
+come forward on hover with a mono tag; a click opens the page. Phones show six,
+above the name. Justin rejected a pinned scroll slideshow (2026-12-08: having to
+scroll through it felt weird). With reduced motion they rest in place. Photos,
+their spots and the cover lines are set at the top of `src/pages/index.astro`.
 
 ## Layout
 
