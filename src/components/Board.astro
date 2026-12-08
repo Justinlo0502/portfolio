@@ -11,6 +11,7 @@
 // Drawings, not photos: the board keeps its real outline and proportions.
 import legends from '../data/boards/legends.json';
 import models from '../data/boards/models.json';
+import { gaps } from '../scripts/board-gaps';
 
 interface Layer { file: string; label: string; kind: string }
 interface Meta {
@@ -34,7 +35,6 @@ const L = legends as Record<string, Record<string, string>>;
 // with a generic body of the same package.
 interface Model { file: string; bytes: number; parts: Record<string, string>; missing: { ref: string; part: string; model: string }[]; standIns: { ref: string; part: string; stand_in: string }[] }
 const M = models as Record<string, Model>;
-const pretty = (m: string) => m.replace(/^USB_C_Receptacle_/, 'USB-C ').replace(/^JST_XA_/, 'JST XA ').replace(/_1x04_P2\.50mm_Vertical$/, '').replace(/_/g, ' ');
 const id = `b-${locked ?? slugs[slugs.length - 1]}`;
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 ---
@@ -42,7 +42,7 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
   {locked && (
     <form class="lock" data-lock={locked} data-astro-reload>
       <p class="mono">Under lock</p>
-      <p>This board belongs to a client project, so its layers open with a passcode. Recruiters and hiring teams: ask me for it.</p>
+      <p>This board belongs to a client project, so its 3D model and layers open with a passcode. Recruiters and hiring teams: ask me for it.</p>
       <div class="row">
         <label class="sr" for={`${id}-pw`}>Passcode</label>
         <input id={`${id}-pw`} type="password" autocomplete="off" placeholder="Passcode" required />
@@ -94,11 +94,8 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
                 <p>Drag to turn it. Pinch, or hold Ctrl/⌘ and scroll, to zoom. Point at a part to name it.</p>
                 <label class="mono explode">Pull apart <input type="range" min="0" max="1" step="0.01" value="0" data-explode /></label>
                 <div class="row"><button type="button" data-flip>Flip over</button><button type="button" data-reset>Reset</button></div>
-                {(M[b.slug].missing.length > 0 || M[b.slug].standIns.length > 0) && (
-                  <p class="mono gaps">
-                    {M[b.slug].missing.map((m) => <span>{m.ref} ({pretty(m.model)}) has no public 3D model yet, so it's missing. </span>)}
-                    {M[b.slug].standIns.map((m) => <span>{m.ref} ({m.part}) uses a generic body of the same package. </span>)}
-                  </p>
+                {gaps(M[b.slug].missing, M[b.slug].standIns).length > 0 && (
+                  <p class="mono gaps">{gaps(M[b.slug].missing, M[b.slug].standIns).join(' ')}</p>
                 )}
               </div>
             )}
@@ -113,6 +110,7 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
 <script>
   import { gsap } from 'gsap';
+  import { gaps } from '../scripts/board-gaps';
   // Passcode boards: fetch the encrypted bundle, decrypt in the browser, build the panel.
   const b64 = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -124,12 +122,16 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
     const err = form.querySelector<HTMLElement>('.err')!;
     const pass = form.querySelector<HTMLInputElement>('input')!.value;
     err.textContent = 'Opening…';
-    try {
-      const box = await (await fetch(`/locked/${form.dataset.lock}.bin`)).json();
+    const open = async (url: string) => {
+      const box = await (await fetch(url)).json();
       const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: box.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data));
-      const { meta, legend, svgs } = JSON.parse(new TextDecoder().decode(plain));
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data))));
+    };
+    try {
+      const { meta, legend, svgs } = await open(`/locked/${form.dataset.lock}.bin`);
+      // Its 3D model, if it has one, sits in a second locked file (scripts/kicad/lock_model.mjs).
+      const model = await open(`/locked/${form.dataset.lock}-model.bin`).catch(() => null);
       const [, , vw, vh] = meta.viewbox;
       const n = meta.layers.length;
       const imgs = meta.layers.map((l: { file: string }, i: number) => {
@@ -140,9 +142,20 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
       const spec = `${fmt(meta.size_mm[0])} × ${fmt(meta.size_mm[1])} mm · ${meta.copper_layers} copper layers · ${fmt(meta.thickness_mm)} mm · ${meta.counts.parts} parts${meta.counts.vias ? ` · ${meta.counts.vias} vias` : ''}`;
       const panel = document.createElement('div');
       panel.className = 'panel';
-      panel.innerHTML = `<div class="grid"><div class="scene" style="--ar:${(vw / vh).toFixed(4)};--n:${n}" aria-hidden="true"><div class="stack" style="--open:0.08">${imgs}</div></div><div class="side"><ol class="legend">${items}</ol><p class="mono spec">${spec}</p></div></div>`;
-      form.replaceWith(panel);
-      gsap.to(panel.querySelector('.stack'), { '--open': 1, duration: 1.4, ease: 'power2.inOut', delay: 0.15 });
+      if (model) {
+        const glb = URL.createObjectURL(new Blob([b64(model.glb)], { type: 'model/gltf-binary' }));
+        const notes = gaps(model.missing, model.standIns).join(' ');
+        panel.innerHTML = `<div class="views" role="group" aria-label="View"><button type="button" data-view="3d" aria-pressed="true">3D model</button><button type="button" data-view="layers" aria-pressed="false">Layers</button></div>`
+          + `<div class="grid"><div class="m3d" data-model="${glb}" data-parts="${esc(JSON.stringify(model.parts))}"><p class="mono wait">Loading the model…</p><p class="tip mono" hidden></p></div>`
+          + `<div class="scene" style="--ar:${(vw / vh).toFixed(4)};--n:${n}" aria-hidden="true" hidden><div class="stack">${imgs}</div></div>`
+          + `<div class="side"><ol class="legend" hidden>${items}</ol><div class="note3d"><p>Drag to turn it. Pinch, or hold Ctrl/⌘ and scroll, to zoom. Point at a part to name it.</p><label class="mono explode">Pull apart <input type="range" min="0" max="1" step="0.01" value="0" data-explode /></label><div class="row"><button type="button" data-flip>Flip over</button><button type="button" data-reset>Reset</button></div>${notes ? `<p class="mono gaps">${esc(notes)}</p>` : ''}</div><p class="mono spec">${spec}</p></div></div>`;
+        form.replaceWith(panel);
+        show3d(panel, true);
+      } else {
+        panel.innerHTML = `<div class="grid"><div class="scene" style="--ar:${(vw / vh).toFixed(4)};--n:${n}" aria-hidden="true"><div class="stack" style="--open:0.08">${imgs}</div></div><div class="side"><ol class="legend">${items}</ol><p class="mono spec">${spec}</p></div></div>`;
+        form.replaceWith(panel);
+        gsap.to(panel.querySelector('.stack'), { '--open': 1, duration: 1.4, ease: 'power2.inOut', delay: 0.15 });
+      }
     } catch {
       err.textContent = 'That passcode didn’t open it.';
     }

@@ -216,7 +216,7 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
     shows the back, pointing names the part. The board's real KiCad colours are
     kept (it's a model of the object, not a printed drawing), but lit for contrast: dim environment, warm low key light casting soft shadows, cool rim light, whites held to ivory. Parts with no
     public model are listed under the controls, never faked; generic same-package
-    bodies are named as such. Latest revision only. Phones: 78vw tall, max 420px.
+    bodies are named as such. Latest revision only. The locked EDL board's model is encrypted too (`public/locked/edl-ccm-model.bin`, `scripts/kicad/lock_model.mjs`) and opens with the same passcode, 3D first. Phones: 78vw tall, max 420px.
   - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
     one per HPVDT board. The cover is always a photo of the real board
     (`photos/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
