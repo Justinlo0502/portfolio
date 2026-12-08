@@ -15,8 +15,8 @@ repo: https://github.com/hpvdt/typhoon_motherboard
 boards:
 - hpvdt-motherboard-rev0
 - hpvdt-motherboard-rev1
-- hpvdt-motherboard-rev2
-boardCaption: The motherboard, Rev 0 to Rev 2, layer by layer. Note the copper cut back from under the ESP32's antenna on every layer.
+coverAlt: The assembled Typhoon motherboard (silkscreen V2.0, J. Lo) with its ESP32-S3 module, USB-C, XT30 battery connector and JST headers
+boardCaption: The motherboard, Rev 0 and Rev 1, layer by layer. Note the copper cut back from under the ESP32's antenna on every layer.
 ---
 
 The hub. It holds the battery, powers every other board and collects their data.
@@ -51,14 +51,6 @@ dividers (511k/91k and 806k/91k) set them to 3.3 V and 5 V, so both rails stay
 put as the cell drains from 4.2 V to below 3.3 V. A USBLC6-2 protects the USB
 data lines, an SMBJ5.0A TVS diode protects VBUS, and eight spare GPIOs come out
 to a header for whatever comes next.
-
-Rev 2 is the newest board in the team's repo (2026), after my time. It shrinks
-the motherboard to 62 × 34 mm and drops the single-cell charger: power comes in
-on a 2-pin JST, a TPS62133 buck converter and an MCP1804 regulator make the
-rails, and USB-C stays for programming. The SN65HVD233 CAN transceiver carries
-on, and the repo's last note reads "Got CAN Tran. working".
-
-{/* REVIEW: Rev 2 was committed in 2026 by another member. Keep it on your page as the board's later life, or drop it? Also, what does the 2x4 socket on Rev 2 take? */}
 
 <Figure src="nexus/motherboard/photos/photos/asset/rev1_schematics.png" caption="The Rev 1 schematic: charger, two buck-boost rails, CAN, USB protection and the ESP32." />
 

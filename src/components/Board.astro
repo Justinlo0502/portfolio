@@ -10,6 +10,7 @@
 //
 // Drawings, not photos: the board keeps its real outline and proportions.
 import legends from '../data/boards/legends.json';
+import models from '../data/boards/models.json';
 
 interface Layer { file: string; label: string; kind: string }
 interface Meta {
@@ -28,6 +29,12 @@ const boards = slugs.map((s) => {
   return m;
 });
 const L = legends as Record<string, Record<string, string>>;
+// 3D models (scripts/kicad/model.sh): one .glb per board that has one, plus
+// the parts that had no public model (listed, never faked) and the parts shown
+// with a generic body of the same package.
+interface Model { file: string; bytes: number; parts: Record<string, string>; missing: { ref: string; part: string; model: string }[]; standIns: { ref: string; part: string; stand_in: string }[] }
+const M = models as Record<string, Model>;
+const pretty = (m: string) => m.replace(/^USB_C_Receptacle_/, 'USB-C ').replace(/^JST_XA_/, 'JST XA ').replace(/_1x04_P2\.50mm_Vertical$/, '').replace(/_/g, ' ');
 const id = `b-${locked ?? slugs[slugs.length - 1]}`;
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 ---
@@ -58,8 +65,20 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
     const on = bi === boards.length - 1;
     return (
       <div class="panel" id={`${id}-p${bi}`} role={boards.length > 1 ? 'tabpanel' : undefined} aria-labelledby={boards.length > 1 ? `${id}-t${bi}` : undefined} hidden={!on}>
+        {M[b.slug] && (
+          <div class="views" role="group" aria-label="View">
+            <button type="button" data-view="3d" aria-pressed="true">3D model</button>
+            <button type="button" data-view="layers" aria-pressed="false">Layers</button>
+          </div>
+        )}
         <div class="grid">
-          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true">
+          {M[b.slug] && (
+            <div class="m3d" data-model={M[b.slug].file} data-parts={JSON.stringify(M[b.slug].parts)}>
+              <p class="mono wait">Loading the model…</p>
+              <p class="tip mono" hidden></p>
+            </div>
+          )}
+          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true" hidden={!!M[b.slug]}>
             <div class="stack">
               {b.layers.map((l, i) => (
                 <img class="layer" src={`/boards/${b.slug}/${l.file}`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} data-layer={i} />
@@ -67,9 +86,22 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
             </div>
           </div>
           <div class="side">
-            <ol class="legend">
+            <ol class="legend" hidden={!!M[b.slug]}>
               {b.layers.map((l, i) => <li data-pick={i} tabindex="0"><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{labels[l.file] ?? l.label}</span></li>)}
             </ol>
+            {M[b.slug] && (
+              <div class="note3d">
+                <p>Drag to turn it. Pinch, or hold Ctrl/⌘ and scroll, to zoom. Point at a part to name it.</p>
+                <label class="mono explode">Pull apart <input type="range" min="0" max="1" step="0.01" value="0" data-explode /></label>
+                <div class="row"><button type="button" data-flip>Flip over</button><button type="button" data-reset>Reset</button></div>
+                {(M[b.slug].missing.length > 0 || M[b.slug].standIns.length > 0) && (
+                  <p class="mono gaps">
+                    {M[b.slug].missing.map((m) => <span>{m.ref} ({pretty(m.model)}) has no public 3D model yet, so it's missing. </span>)}
+                    {M[b.slug].standIns.map((m) => <span>{m.ref} ({m.part}) uses a generic body of the same package. </span>)}
+                  </p>
+                )}
+              </div>
+            )}
             <p class="mono spec">{fmt(b.size_mm[0])} × {fmt(b.size_mm[1])} mm · {b.copper_layers} copper layers · {fmt(b.thickness_mm)} mm · {b.counts.parts} parts{b.counts.vias ? ` · ${b.counts.vias} vias` : ''}</p>
           </div>
         </div>
@@ -116,6 +148,54 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
     }
   });
 
+  // 3D view: three.js loads only when someone asks for it.
+  type V = import('../scripts/board3d').Viewer;
+  const viewers = new Map<HTMLElement, V>();
+  const show3d = async (panel: HTMLElement, on: boolean) => {
+    panel.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '3d') === on)));
+    const host = panel.querySelector<HTMLElement>('.m3d')!;
+    host.hidden = !on;
+    panel.querySelector<HTMLElement>('.scene')!.hidden = on;
+    panel.querySelector<HTMLElement>('.legend')!.hidden = on;
+    panel.querySelector<HTMLElement>('.note3d')!.hidden = !on;
+    if (!on || viewers.has(host)) return;
+    const wait = host.querySelector<HTMLElement>('.wait')!;
+    try {
+      const { mountBoard3D } = await import('../scripts/board3d');
+      const v = await mountBoard3D(host, host.dataset.model!, JSON.parse(host.dataset.parts || '{}'), host.querySelector<HTMLElement>('.tip')!);
+      viewers.set(host, v);
+      wait.remove();
+    } catch {
+      wait.textContent = 'The 3D model didn’t load here (it needs WebGL). The layer view still works.';
+    }
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const view = t.closest?.<HTMLButtonElement>('[data-board] [data-view]');
+    if (view) { show3d(view.closest<HTMLElement>('.panel')!, view.dataset.view === '3d'); return; }
+    const panel = t.closest?.<HTMLElement>('[data-board] .panel');
+    const v = panel && viewers.get(panel.querySelector<HTMLElement>('.m3d')!);
+    if (!v) return;
+    if (t.closest('[data-flip]')) v.flip();
+    if (t.closest('[data-reset]')) { v.reset(); panel.querySelector<HTMLInputElement>('[data-explode]')!.value = '0'; }
+  });
+  document.addEventListener('input', (e) => {
+    const r = (e.target as HTMLElement).closest?.<HTMLInputElement>('[data-board] [data-explode]');
+    const v = r && viewers.get(r.closest('.panel')!.querySelector<HTMLElement>('.m3d')!);
+    v?.explode(+r!.value);
+  });
+  document.addEventListener('astro:before-swap', () => { viewers.forEach((v) => v.dispose()); viewers.clear(); });
+  // 3D is the default view: start loading as the figure comes near the screen.
+  const near = new IntersectionObserver((xs) => xs.forEach((x) => {
+    if (!x.isIntersecting) return;
+    near.unobserve(x.target);
+    const panel = x.target.closest<HTMLElement>('.panel')!;
+    if (!(x.target as HTMLElement).hidden) show3d(panel, true);
+  }), { rootMargin: '600px 0px' });
+  const watch = () => document.querySelectorAll<HTMLElement>('[data-board] .m3d').forEach((m) => near.observe(m));
+  watch();
+  document.addEventListener('astro:page-load', watch);
+
   // Revision tabs and legend picking, delegated so they survive view transitions.
   const pick = (li: HTMLElement | null, on: boolean) => {
     const panel = li?.closest<HTMLElement>('.panel');
@@ -158,7 +238,8 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
   .brd .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
   /* The stack lies on its back, seen from the front-left, like an assembly drawing. */
   .brd .scene { position: relative; perspective: 2200px; padding-block: calc(var(--n) * var(--gap) * 0.5 + 24px); }
-  .brd .stack { position: relative; width: 74%; margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
+  /* tall boards (the power meter strip) are capped by height so the stack stays on screen */
+  .brd .stack { position: relative; width: min(74%, calc(var(--ar) * 480px)); margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
   .brd .layer { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(calc((var(--n) - 1 - var(--i) * 2) * var(--gap) / 2 * var(--open, 1))); transition: opacity 0.3s, filter 0.3s; }
   .brd .picking .layer { opacity: 0.18; }
   .brd .picking .layer.picked { opacity: 1; filter: drop-shadow(0 0 6px rgba(224, 178, 90, 0.55)); }
@@ -177,8 +258,27 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
   .brd .lock button:active { transform: scale(0.97); }
   .brd .lock .err { min-height: 1.2em; text-transform: none; letter-spacing: 0; }
   .brd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .brd .views { display: inline-flex; gap: 0; margin-bottom: 14px; border: 1.5px solid rgba(241, 236, 226, 0.6); border-radius: 999px; padding: 3px; }
+  .brd .views button { font: 500 14px var(--text); color: inherit; background: transparent; border: 0; border-radius: 999px; padding: 7px 16px; min-height: 38px; cursor: pointer; }
+  .brd .views button[aria-pressed='true'] { background: #f1ece2; color: #1d1b18; }
+  .brd .views button:focus-visible { outline: 2px solid #e0b25a; outline-offset: 2px; }
+  .brd .m3d { position: relative; width: 100%; height: clamp(320px, 52vw, 620px); touch-action: none; cursor: grab; }
+  .brd .m3d:active { cursor: grabbing; }
+  .brd .m3d canvas { display: block; width: 100%; height: 100%; }
+  .brd .m3d .wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 12px; opacity: 0.75; }
+  .brd .m3d .tip { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 8px; font-size: 12px; background: #1d1b18; color: #f1ece2; border-radius: 3px; pointer-events: none; white-space: nowrap; }
+  .brd .note3d { display: grid; gap: 14px; font-size: 15px; line-height: 1.5; }
+  .brd .note3d[hidden], .brd .legend[hidden], .brd .scene[hidden], .brd .m3d[hidden] { display: none; }
+  .brd .note3d p { margin: 0; }
+  .brd .explode { display: grid; gap: 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #e0b25a; }
+  .brd .explode input { width: 100%; accent-color: #e0b25a; min-height: 32px; }
+  .brd .note3d .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .brd .note3d .row button { font: 500 14px var(--text); color: inherit; background: transparent; border: 1.5px solid rgba(241, 236, 226, 0.6); border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+  .brd .note3d .row button:active { transform: scale(0.97); }
+  .brd .gaps { font-size: 12px; line-height: 1.55; opacity: 0.75; }
   @media (max-width: 760px) {
     .brd { --gap: 30px; }
+    .brd .m3d { height: min(78vw, 420px); }
     .brd .grid { grid-template-columns: 1fr; }
     .brd .legend { font-size: 14.5px; }
   }
