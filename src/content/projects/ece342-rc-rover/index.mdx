@@ -1,31 +1,30 @@
 ---
 title: RC Rover Controller
-# REVIEW: deck is a drafted subtitle; rewrite or delete.
-deck: Two boards, one radio, and a demo two days after the link came up.
-summary: A handheld controller and rover for ECE342, from a custom KiCad PCB to a full-duplex radio link, taken all the way to a working demo.
+deck: A mecanum-wheel rover and the custom handheld controller that drives it, over a 2.4 GHz link we wrote from the registers up.
+summary: A wireless teleoperated rover for ECE342. I designed the controller, a custom STM32F446 board with joysticks, an IMU, an OLED and its own battery charging, and wrote its firmware; Michael built the mecanum rover and the radio protocol. It won the course's Certificate of Technical Merit.
 date: 2026-04-03
 status: complete
 domain: both
 category: academic
 tags: [embedded, pcb, radio, stm32]
 context: ECE342 Computer Hardware, University of Toronto
-# REVIEW: solo or team project? If team, name your part, e.g. "Controller PCB and firmware".
-role: PCB design, firmware, radio link
-tools: [KiCad, C, STM32]
-# REVIEW: part numbers are my guesses from commit messages (INA = current sensor, MPU = IMU, nRF = 2.4 GHz radio). Correct them.
+role: Controller PCB, controller firmware and drivers
+tools: [KiCad, C, STM32CubeIDE, PlatformIO]
 specs:
   - label: MCU
-    value: STM32
+    value: STM32F446ZE (Nucleo-144 on a custom carrier)
   - label: Radio
-    value: nRF24 2.4 GHz, full duplex
+    value: nRF24L01+, 2.4 GHz, 32-byte packets
   - label: Inputs
-    value: Linear potentiometers
-  - label: Display
-    value: OLED
+    value: Two thumb joysticks, three slide pots, rotary encoder, four buttons
   - label: Sensing
-    value: INA current monitor, MPU IMU
-  - label: PCB
-    value: Custom controller board, KiCad
+    value: MPU6050 IMU, INA219 current monitor
+  - label: Display
+    value: SSD1306 OLED over I2C
+  - label: Power
+    value: 18650 cells, two TP4057 chargers, two TPS54302 bucks, USB-C
+  - label: Rover
+    value: Four mecanum wheels, inverse kinematics, HC-SR04 ultrasonic
 links:
   - label: Source and KiCad files
     url: https://github.com/Justinlo0502/ece342_RCRover_Controller
@@ -33,33 +32,104 @@ featured: true
 draft: false
 ---
 
-{/* REVIEW: drafted from the repo's commit history (the repo has no README). Rewrite in your voice. */}
+The course didn't require us to make any hardware at all. A dev board, some
+breakouts and a breadboard would have passed. But my teammate
+[Michael Cheng](https://www.linkedin.com/in/chenghymichael/) and I decided we
+wanted to take it further: a proper rover with mecanum wheels, and a handheld
+controller that actually feels like a controller, on its own PCB.
 
-## The brief
+The split was clean. I owned the controller: board, drivers and the control loop.
+Michael owned the rover: chassis, motor drivers, the kinematics and the radio
+protocol between the two.
 
-ECE342 (Computer Hardware) ends with a project: build something real on a
-microcontroller. I built a remote-controlled rover and the handheld controller
-that drives it.
+<Figure src="Block Diagram (final).jpg" caption="The whole system. Rover on the left, controller on the right. Red is power, orange is user interface, yellow actuators, green sensors, blue wireless." />
 
-## The board
+## The controller board
 
-The controller runs on a custom PCB I laid out in KiCad: power management first,
-then the connections to the MCU, radio, display and inputs, and finally the
-silkscreen for V1.
+The controller is a carrier board for an STM32F446ZE Nucleo, which saved us from
+laying out the MCU itself and let me spend the board on everything around it:
 
-## The firmware
+- **Inputs.** Two thumb joysticks, three linear slide potentiometers, a rotary
+  encoder for menu navigation and four buttons.
+- **Sensing.** An MPU6050 IMU, so you can drive by tilting the controller, and an
+  INA219 current monitor watching the controller's own power draw.
+- **Output.** An SSD1306 OLED showing joystick values and the rover's distance
+  readings, plus a buzzer driven through a small MOSFET.
+- **Power.** 18650 lithium cells with two TP4057 charge chips, USB-C in, and two
+  TPS54302 buck converters for the rails. It charges like a real gadget.
 
-Bring-up went one peripheral at a time: the OLED and the linear potentiometers
-first, then the INA current monitor, the MPU motion sensor and the nRF radio.
-Before the hardware was ready, separate controller and rover simulators let me
-test the radio protocol on dev boards.
+Layout went power management first, then the MCU connections, then the radio,
+display and inputs, and finally silkscreen for V1. Coming off a summer of
+embedded work, I pretty much peaked at PCB making here. It's also the last PCB
+I've done in a while.
 
-## The link
+{/* TODO(Justin): this page has no photos of the controller or the rover yet. A shot of the assembled controller, the bare PCB, the rover, and a short clip of it strafing sideways would carry the whole page. Drop them in photos/projects/ece342-rc-rover/. A KiCad 3D render works too. */}
 
-The last step was a full-duplex radio system, so the controller sends drive
-commands while the rover sends telemetry back on the same link. Two days later
-it was demoed and done.
+## Drivers from the datasheet
 
-## What I learned
+Most of the controller firmware is register-level code written from datasheets
+rather than vendor libraries:
 
-{/* REVIEW: one or two honest lessons, e.g. what you'd change in rev 2. */}
+| Peripheral | How |
+|---|---|
+| INA219 current monitor | Bare-metal I2C register reads for bus and shunt voltage |
+| MPU6050 IMU | A 14-byte burst read starting at register 0x3B |
+| Joysticks and slide pots | ADC in continuous scan mode, DMA filling a buffer, no CPU involved |
+| Rotary encoder | TIM4 in quadrature encoder mode |
+| Buzzer | TIM2 PWM with the frequency changed on the fly |
+| Buttons | EXTI interrupts |
+| nRF24L01+ radio | Register-level SPI driver for TX/RX setup and transceive |
+
+Before the board was ready, we wrote two little PlatformIO simulators, a fake
+controller and a fake rover, so the radio protocol could be tested on dev boards
+while the real hardware was still being assembled.
+
+## Driving sideways
+
+Mecanum wheels have rollers set at 45°, so by spinning each of the four wheels at
+a different speed the rover can drive forward, sideways, diagonally or spin on
+the spot. The controller sends the operator's intent (x, y and rotation, from the
+joysticks or from tilting the controller) in a 32-byte packet, and the rover turns
+that into four wheel speeds with an inverse kinematics model: a small
+matrix-vector multiply, normalised, then written out as PWM.
+
+## One radio, two directions
+
+The nRF24L01+ is half duplex: it can talk or listen, not both. Control packets
+get priority, so the controller streams drive commands and, when it wants
+telemetry, sets a request flag in the control packet. Both sides then flip
+modes, the rover sends back its ultrasonic distance reading, and both flip back.
+Each mode switch costs about a millisecond, so a sensor round trip takes roughly
+2.2 ms, and telemetry runs at about 10 Hz while control packets keep flowing.
+
+The actual bottleneck turned out to be the screen. A full OLED frame is 1 KB over
+400 kHz I2C, which in theory allows about 43 fps, but each update blocks the CPU
+for 20 to 25 ms, so we rate-limited it to every 100 ms. Moving the screen to DMA
+is the obvious next fix.
+
+<details>
+<summary>What we'd fix: the radio has no security at all</summary>
+
+The only check on an incoming packet is the sender's address, with auto-ack
+turned off. Anyone on the same nRF24 channel could take over the rover. A shared
+key and sequence numbers that drop out-of-order packets would close most of that.
+On the rover side, the control packet handling is cheap enough to move from
+polling into an interrupt handler.
+
+</details>
+
+## Demo and a fancy certificate
+
+The two-way radio link came together two days before the demo, and it worked:
+both control modes, every peripheral, no noticeable lag from stick to wheels. The
+project was awarded the course's Certificate of Technical Merit (such a fancy
+certificate, right?). Jokes aside, I really enjoyed this one, especially building
+it with such an old friend.
+
+<details>
+<summary>Fun fact</summary>
+
+Michael and I have been schoolmates since Grade 7 in Hong Kong. Somehow we both
+ended up in the same program halfway across the world.
+
+</details>

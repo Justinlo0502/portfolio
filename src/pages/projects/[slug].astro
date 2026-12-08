@@ -5,6 +5,10 @@ import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import Gallery from '../../components/Gallery.astro';
+import Figure from '../../components/Figure.astro';
+import Figures from '../../components/Figures.astro';
+import Clip from '../../components/Clip.astro';
+import { notInline } from '../../photos';
 import { getProjects, getLookEntries, getJournal, categoryOf } from '../../lib';
 import { lookStyle } from '../../looks';
 
@@ -16,6 +20,7 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
+const gallery = notInline(data.gallery, project.body);
 const entries = await getLookEntries();
 const me = entries.find((e) => e.kind === 'project' && e.id === project.id)!;
 const next = entries[(me.index + 1) % entries.length];
@@ -48,8 +53,8 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
         {data.links.length > 0 && <><p class="lbl">Links</p>{data.links.map((l) => <p><a href={l.url}>{l.label} ↗</a></p>)}</>}
       </aside>
       <article>
-        {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} /></div>)}
-        <div class="prose"><Content /></div>
+        {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} /></div>)}
+        <div class="prose article"><Content components={{ Figure, Figures, Clip }} /></div>
       </article>
     </div>
   </div>
@@ -76,9 +81,9 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     </section>
   )}
 
-  {data.gallery.length > 0 && (
+  {gallery.length > 0 && (
     <section class="band gallery">
-      <div class="wrap"><Gallery photos={data.gallery} /></div>
+      <div class="wrap"><Gallery photos={gallery} /></div>
     </section>
   )}
 
@@ -106,7 +111,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
   .entries a { display: grid; grid-template-columns: 130px minmax(0, 1fr) 160px; gap: 24px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
   .entries h3 { margin: 0 0 6px; font-size: 20px; }
   .entries p { margin: 0; }
-  .entries :global(.thumb) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .entries :global(.thumb) { display: block; width: 100%; height: auto; }
   .gallery { padding-bottom: clamp(40px, 6vw, 96px); }
   .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
   .next p { margin: 0; }

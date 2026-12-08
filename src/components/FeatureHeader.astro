@@ -68,12 +68,13 @@ const logoBg = look.logoBg ?? '#f4f0e8';
   .sum { margin: 0; opacity: 0.85; max-width: 52ch; }
   .credits { border-top: 1px solid currentColor; padding-top: 14px; }
   .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
-  .hero :global(.cov) { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+  /* Never cropped: the cover keeps its own shape, capped so an upright photo stays on screen. */
+  .hero :global(.cov) { display: block; width: auto; height: auto; max-width: 100%; max-height: 86svh; }
   .hero :global(.standin) { background: var(--paper); }
   .logo { aspect-ratio: 21 / 9; background: #f4f0e8; display: grid; place-items: center; }
   .logo :global(img) { width: min(46%, 420px); height: auto; }
   @media (max-width: 760px) {
     .row { grid-template-columns: 1fr; }
-    .hero :global(.cov), .hero :global(.standin) { aspect-ratio: 4 / 3 !important; }
+    .hero :global(.standin) { aspect-ratio: 4 / 3 !important; }
   }
 </style>

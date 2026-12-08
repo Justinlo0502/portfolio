@@ -1,0 +1,6 @@
+# Order and captions for this folder. The first photo is the big cover at the
+# top of the page. Photos placed inside the write-up (src/content/.../index.mdx,
+# <Figure src="...">) carry their captions there and are left out of the gallery
+# at the bottom; captions here are for the rest. Lines starting with # never show.
+
+mass_production.JPEG: Mass production, student budget edition.

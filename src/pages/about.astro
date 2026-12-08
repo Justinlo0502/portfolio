@@ -69,8 +69,8 @@ const credits: { label: string; value: string; href?: string }[] = [
   .about > :global(canvas) { color: var(--clay); }
   .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
 
-  .shot { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
-  .shot :global(.img) { width: 100%; height: 100%; object-fit: cover; }
+  .shot { position: relative; margin: 0; }
+  .shot :global(.img) { display: block; width: 100%; height: auto; }
   .shot figcaption { position: absolute; left: 18px; bottom: 14px; opacity: 0.75; z-index: 1; }
   /* Printer's crop marks, so the empty frame reads as a print waiting for its photo. */
   .crop { position: absolute; width: 22px; height: 22px; border: 0 solid currentColor; opacity: 0.7; z-index: 1; }
