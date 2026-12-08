@@ -89,12 +89,21 @@ Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
 (the Journal hangs off After hours), About. About is one spread: a
 headshot on a rose field (crop marks and a trace until the photo lands in
 `src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
-an intro with Justin's name and one line about him, then one full-height
+a magazine-cover intro, then one full-height
 chapter per section with a line of story, a shuffling deck of that section's
 cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
-tabs. Never quantify (no counts of internships or projects). The intro is the
-name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
+tabs. Never quantify (no counts of internships or projects). No slogans about
 "hardware and software".
+
+**Home cover (2026-12-08, Justin picked it over a scope-screen and a film-strip
+hero).** The intro reads like a magazine cover on paper with the signal behind:
+a mono issue line ("Portfolio · Toronto · <season> <year>"), the name stacked
+on two lines in Panchang, the one line "ECE @ UofT | Systems RTL @ Altera",
+then cover lines: one per home chapter, a mono number, the section in small
+Panchang and a short teaser (no stats), each jumping to its chapter. Beside it
+(below on phones) one feature photo, uncropped and capped in height, captioned
+"On the cover". Photo, caption and cover lines are set at the top of
+`src/pages/index.astro`.
 
 ## Layout
 
