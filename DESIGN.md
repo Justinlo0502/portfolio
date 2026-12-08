@@ -206,6 +206,17 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
     `<Board locked="<slug>">` shows a passcode form and decrypts
     `public/locked/<slug>.bin` (made by `scripts/kicad/lock.mjs` from files kept
     out of the repo) in the browser. Used for the EDL cellular module.
+  - 3D model (2026-12-08): where `src/data/boards/models.json` has the slug,
+    the board's panel gets a "3D model | Layers" switch. The 3D view is a
+    three.js canvas (`src/scripts/board3d.ts`), imported only on click, of a GLB
+    exported from the KiCad file with every part's model (`scripts/kicad/model.sh`).
+    Drag turns it (slow auto-spin until touched, none with reduced motion), pinch
+    or Ctrl/Cmd + scroll zooms (plain scroll keeps scrolling the page), "Pull
+    apart" lifts parts off and spreads the copper/mask/silk layers, "Flip over"
+    shows the back, pointing names the part. The board's real KiCad colours are
+    kept (it's a model of the object, not a printed drawing), but lit for contrast: dim environment, warm low key light casting soft shadows, cool rim light, whites held to ivory. Parts with no
+    public model are listed under the controls, never faked; generic same-package
+    bodies are named as such. Latest revision only. Phones: 78vw tall, max 420px.
   - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
     one per HPVDT board. The cover is always a photo of the real board
     (`photos/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
