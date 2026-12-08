@@ -28,6 +28,8 @@ links:
 draft: false
 ---
 
+<Figure src="team_photo.jpeg" caption="The team, dressed up for the final demo." />
+
 {/* REVIEW: the teamb10_demodulator repo on GitHub is empty, so this is written from your LTspice files, the board itself and the photos. Check every technical claim. */}
 
 A normal AM radio signal is wasteful. It sends the carrier plus two mirror-image
@@ -41,7 +43,7 @@ receiver. The RF front end hands us two copies of the downconverted signal, I
 (in phase) and Q (90° behind it). Our board turns that pair into one clean audio
 signal containing only the sideband you picked.
 
-<Figure src="IMG_2218.JPEG" caption="The money shot. One tone transmitted as lower sideband, one as upper, sitting on opposite sides of 14.080 MHz on the spectrum analyser, exactly where they should be." />
+<Figure src="LSB_supression.JPEG" caption="The money shot. One tone transmitted as lower sideband, one as upper, sitting on opposite sides of 14.080 MHz on the spectrum analyser, exactly where they should be." />
 
 ## The trick: phase, not filters
 
@@ -85,8 +87,7 @@ balancing the two paths, all through-hole so it could be soldered (and
 re-soldered) by hand.
 
 <Figures>
-  <Figure src="IMG_7195.JPEG" caption="Subsystem B, fully stuffed and sitting in its slot on the motherboard." />
-  <Figure src="IMG_7194.JPEG" caption="Probing one of the filter stages, scope ground clip in one hand and a stray wire in the other." />
+  <Figure src="half_assembled_board.JPEG" caption="Subsystem B, half assembled." />
 </Figures>
 
 ## Bring-up, a.k.a. the long part
@@ -99,11 +100,11 @@ generator into the input, check the band-pass response, check the phase of each
 all-pass path, then trim the gains until the two paths matched.
 
 <Figures>
-  <Figure src="IMG_7213.JPEG" caption="A perfboard test jig to check one stage on its own before trusting it on the real board." />
-  <Figure src="IMG_7223.JPEG" caption="Debugging on the motherboard with jumpers everywhere." />
+  <Figure src="frankensteiin.JPEG" caption="The make-do board. After five hours of probing we found an op-amp trace on the wrong net, so we cut the op-amp legs and wired them to a protoboard. Not pretty, but it worked." />
+  <Figure src="debugging.JPEG" caption="Debugging on the motherboard with jumpers everywhere." />
 </Figures>
 
-<Figure src="IMG_7192.JPEG" caption="Lab hours. Teammates at the bench, laptop and multimeter out." />
+<Figure src="duru_dean_working.JPEG" caption="Lab hours. Teammates at the bench, laptop and multimeter out." />
 
 {/* TODO(Justin): the story of the worst bug. What was wrong on the first board, how you found it, and what fixed it? This is the part that makes the post. Also name your teammates if you want to credit them (the board silkscreen lists three names). */}
 
@@ -114,9 +115,8 @@ With the subsystems integrated, the full radio could transmit and receive on the
 waterfall, then flipped between upper and lower sideband and watched the signal
 jump to the other side of the carrier.
 
-<Figure src="IMG_7669.JPEG" caption="The whole stack on the bench: motherboard, our subsystem and the neighbouring boards, wired to a breadboard for testing." />
+<Figure src="integrated_board_with_other_subsystems.JPEG" caption="The whole stack on the bench: motherboard, our subsystem and the neighbouring boards, wired to a breadboard for testing." />
 
-<Figure src="IMG_7670.JPEG" caption="Demo day. One person keys the mic, everyone else stares at the waterfall." />
 
 {/* REVIEW: the old page said "over 5 dB sideband rejection" and "Python scripts drove the lab instruments to sweep the frequency response". I couldn't find either in your files. Keep them only if they're true, with the measured number. */}
 

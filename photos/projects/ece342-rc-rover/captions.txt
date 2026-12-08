@@ -3,4 +3,6 @@
 # <Figure src="...">) carry their captions there and are left out of the gallery
 # at the bottom; captions here are for the rest. Lines starting with # never show.
 
+# Justin: both_components should be the cover photo.
+both_components.jpg:
 certification.jpeg: The Certificate of Technical Merit for the ECE342 design project, Winter 2026.
