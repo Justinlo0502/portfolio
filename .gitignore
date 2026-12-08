@@ -29,3 +29,6 @@ npm-debug.log*
 !photos/**/*.mp4
 !photos/**/*.mov
 !photos/**/*.mkv
+
+# Scratch frames Claude grabs while titling videos
+.claude-frames/

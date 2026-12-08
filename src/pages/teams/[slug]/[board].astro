@@ -1,0 +1,76 @@
+---
+// One page per circuit board of a team (src/content/boards/<board>.mdx).
+// Cover: a photo of the real board. Then the exploded view drawn from KiCad,
+// then the write-up.
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import FeatureHeader from '../../../components/FeatureHeader.astro';
+import Figure from '../../../components/Figure.astro';
+import Figures from '../../../components/Figures.astro';
+import Clip from '../../../components/Clip.astro';
+import Compare from '../../../components/Compare.astro';
+import Board from '../../../components/Board.astro';
+import { getBoards, getTeams, getLookEntries } from '../../../lib';
+import { lookStyle } from '../../../looks';
+
+export async function getStaticPaths() {
+  const teams = await getTeams();
+  const boards = await getBoards();
+  return boards
+    .filter((b) => teams.some((t) => t.id === b.data.team))
+    .map((b, _i, all) => {
+      const mine = all.filter((x) => x.data.team === b.data.team);
+      const at = mine.indexOf(b);
+      return { params: { slug: b.data.team, board: b.id }, props: { board: b, team: teams.find((t) => t.id === b.data.team)!, next: mine[(at + 1) % mine.length], index: at, total: mine.length } };
+    });
+}
+
+const { board, team, next, index, total } = Astro.props;
+const { data } = board;
+const { Content } = await render(board);
+const entries = await getLookEntries();
+const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
+---
+<Base title={`${data.name} · ${team.data.name} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="teams">
+  <FeatureHeader
+    look={me.look}
+    transitionName={`title-board-${board.id}`}
+    meta={[team.data.name, `Board ${String(index + 1).padStart(2, '0')} of ${String(total).padStart(2, '0')}`]}
+    title={data.name}
+    summary={data.summary}
+    domain={data.domain}
+    credits={data.specs}
+    cover={board.cover}
+    coverAlt={data.coverAlt}
+    back={{ href: `/teams/${team.id}/`, label: team.data.name }}
+  />
+
+  <div class="band body" style={`--look:${me.look.accent}`}>
+    <div class="wrap">
+      <div class="prose article">
+        {data.boards.length > 0 && <Board slugs={data.boards} caption={data.boardCaption} />}
+        <Content components={{ Figure, Figures, Clip, Compare, Board }} />
+      </div>
+    </div>
+  </div>
+
+  {data.repo && (
+    <div class="band links"><div class="wrap mono"><a href={data.repo}>Repository ↗</a><a href={`/teams/${team.id}/`}>All of {team.data.name} →</a></div></div>
+  )}
+
+  {next && next.id !== board.id && (
+    <a class="next band" href={next.href} style={lookStyle(me.look)}>
+      <div class="wrap"><p class="mono">Next board</p><p class="display nt">{next.data.name} →</p></div>
+    </a>
+  )}
+</Base>
+
+<style>
+  .body { padding-block: clamp(40px, 6vw, 96px); }
+  .body :global(.prose.article) { max-width: 1040px; }
+  .links { padding-bottom: 56px; }
+  .links .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  .next { display: block; text-decoration: none; padding-block: clamp(48px, 7vw, 110px); }
+  .next p { margin: 0; }
+  .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
+</style>

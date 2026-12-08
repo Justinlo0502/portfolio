@@ -1,0 +1,33 @@
+---
+// Spiral gallery: every photo of a roll hung on a slowly turning helix. Drag
+// sideways to spin it; tap a photo to open the slideshow on that frame
+// (#frame-N, read by src/scripts/reel.ts). Behaviour in src/scripts/spiral.ts.
+//
+// Nothing is cropped (site rule): every print has the same height and its own
+// width, so a portrait, a panorama and a Frosh collage all keep their shape.
+// Drag only; it never takes over page scrolling.
+import { Image } from 'astro:assets';
+import type { Photo } from '../photos';
+
+interface Props { photos: Photo[]; label: string }
+const { photos, label } = Astro.props;
+---
+<div class="spiral" data-spiral style={`--n:${photos.length}`} aria-label={label} role="group">
+  <div class="rig">
+    {photos.map((p, i) => (
+      <a href={`#frame-${i + 1}`} class="print" style={`--i:${i};--ar:${(p.src.width / p.src.height).toFixed(4)}`} aria-label={`Open photo ${i + 1} in the slideshow${p.caption ? `: ${p.caption}` : ''}`}>
+        <Image src={p.src} alt="" width={520} loading="lazy" draggable="false" />
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .spiral { --h: 132px; --dy: 30px; position: relative; height: calc(var(--h) + var(--dy) * (var(--n, 16) - 1) + 80px); perspective: 1200px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .spiral.dragging { cursor: grabbing; }
+  .rig { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .print { position: absolute; display: block; height: var(--h); width: calc(var(--h) * var(--ar)); backface-visibility: hidden; transform: translate(-50%, -50%); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.6); outline-offset: 4px; }
+  .print :global(img) { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .print:focus-visible { outline: 3px solid var(--look, #e0b25a); }
+  @media (max-width: 640px) { .spiral { --h: 92px; --dy: 22px; } }
+</style>

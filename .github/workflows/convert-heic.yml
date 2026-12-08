@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install converter
-        run: sudo apt-get update -q && sudo apt-get install -y -q libheif-examples
+        run: sudo apt-get update -q && sudo apt-get install -y -q libheif-examples libheif-plugin-libde265
       - name: Convert
         run: |
           set -euo pipefail

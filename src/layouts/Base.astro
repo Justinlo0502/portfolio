@@ -71,8 +71,10 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
       import { initScenes, destroyScenes } from '../scripts/scenes';
       import { initObjects, destroyObjects } from '../scripts/objects';
       import { initReels, destroyReels } from '../scripts/reel';
-      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initFit(); initMotion(); });
-      document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); destroyObjects(); destroyReels(); });
+      import { initSpirals, destroySpirals } from '../scripts/spiral';
+      import { initShelves } from '../scripts/shelf';
+      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initSpirals(); initShelves(); initFit(); initMotion(); });
+      document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); destroyObjects(); destroyReels(); destroySpirals(); });
     </script>
   </body>
 </html>

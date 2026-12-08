@@ -4,8 +4,25 @@ Justin Lo's engineering portfolio. Built with [Astro](https://astro.build) and
 [GSAP](https://gsap.com), deployed on [Vercel](https://vercel.com). Every push to
 `main` goes live automatically.
 
-> The current look is a deliberately plain placeholder. The visual design
-> (editorial / magazine feel with an interactive background) is still being chosen.
+## Edit the words on a page
+
+Open the file on github.com, click the pencil icon, change the text, **Commit changes**.
+The site updates in about two minutes. Each photo folder's README also links to its page's file.
+
+| Page | Edit this file |
+|---|---|
+| A project | `src/content/projects/<project>/index.mdx` |
+| HPVDT | `src/content/teams/hpvdt/index.mdx` |
+| One HPVDT board | `src/content/boards/<board>.mdx` |
+| Altera, EDL | `src/content/experience/altera.mdx`, `edl.mdx` |
+| A hobby (After hours) | `src/content/outside/<hobby>/index.mdx` |
+| About | `src/pages/about.astro` (the paragraphs), `photos/aboutme/content.md` (the photo's story) |
+| Photo captions | `captions.txt` in that photo folder |
+
+At the top of each `index.mdx`, between the `---` lines, are the title, the one-line
+summary (also used on the home page) and the specs. Everything below is the article.
+Lines with `REVIEW:` or `TODO(Justin)` are notes for you and never show.
+Rough notes or asks for Claude go in a `CLAUDE.md` in the photo folder.
 
 ## Run it on your computer
 

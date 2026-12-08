@@ -1,0 +1,95 @@
+{
+  "slug": "hpvdt-speed-cadence-v1",
+  "name": "Speed and cadence",
+  "rev": "Version 1",
+  "source": "Board1.kicad_pcb",
+  "size_mm": [
+    39.3,
+    49.4
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    66.8,
+    58.35,
+    43.3,
+    53.45
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    }
+  ],
+  "counts": {
+    "parts": 34,
+    "top": 34,
+    "bottom": 0,
+    "passive": 24,
+    "conn": 5,
+    "ic": 4,
+    "switch": 1,
+    "vias": 63,
+    "tracks": 238
+  },
+  "main_parts": [
+    {
+      "ref": "U3",
+      "value": "STM32F072RBTx",
+      "footprint": "LQFP-64_10x10mm_P0.5mm",
+      "side": "F"
+    },
+    {
+      "ref": "U2",
+      "value": "TS2940CW33_RPG",
+      "footprint": "SOT-223-3_TabPin2",
+      "side": "F"
+    },
+    {
+      "ref": "U4",
+      "value": "TJA1051T-3",
+      "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+      "side": "F"
+    },
+    {
+      "ref": "IC2",
+      "value": "AH1912-W-7",
+      "footprint": "SC-59",
+      "side": "F"
+    }
+  ]
+}

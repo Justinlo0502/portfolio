@@ -16,13 +16,13 @@ specs:
   - label: LEDs
     value: 8 × 3 mm, each on its own pin
   - label: Controls
-    value: One MODE button
+    value: One MODE button, power on/off jumper
   - label: Power
     value: Battery pack, 3 V
   - label: Programming
     value: UPDI, through an Arduino
   - label: Board
-    value: 2-layer, 1.6 mm, KiCad, curved traces
+    value: 2-layer, 1.6 mm, all SMD parts on the back
 links:
   - label: KiCad files
     url: https://github.com/Justinlo0502/christmas-ornament
@@ -44,15 +44,22 @@ learn firmware on the ATtiny family.
 
 ## The circuit
 
-There isn't much to it, which is the point. An ATtiny1616 sits in the middle of
-the tree with eight LEDs as the ornaments, each on its own GPIO pin through a
-330 Ω resistor, so every light can be switched on its own. A single push button
-labelled MODE (with a 10 kΩ pull-up) cycles through patterns. A pair of cells in
-a battery pack plugs into a header on the back, and a three-pin header brings out
-UPDI, the ATtiny's one-wire programming and debug interface.
+There isn't much to it, which is the point. An ATtiny1616 sits on the back of the
+tree, right at its centre, with eight LEDs on the front as the ornaments. Each LED
+has its own GPIO pin and its own 330 Ω resistor, so every light can be switched
+on its own. One push button, MODE on the schematic and SETTINGS on the back
+silkscreen, pulls a pin high against a 10 kΩ pull-down to cycle through patterns.
+Power comes straight from a 2-pin battery header through a small ON/OFF jumper,
+with no regulator and not a single capacitor on the board. A three-pin header
+brings out UPDI, the ATtiny's one-wire programming and debug interface.
 
-The board itself is the tree. The outline is drawn in KiCad and the copper is
-routed with curved tracks, which look more like garland than circuit.
+The board itself is the tree. Every track runs on the bottom copper, and the
+front is one big ground pour. The wavy garland across the front is silkscreen,
+not copper, finished off with "MERRY CHRISTMAS! -J. Lo". All the surface-mount
+parts (the ATtiny and nine 0603 resistors) sit on the back, so one stencil covers
+the whole batch, and only the through-hole LEDs poke out the front.
+
+<Board slugs={['christmas-ornament']} caption="The ornament taken apart, from the LEDs on the front down to the ATtiny and resistors on the back. The front copper is a ground pour; every track is on the bottom." />
 
 {/* REVIEW: the KiCad file has a +3V0 rail and a 2-pin battery header, and the photos show AA holders. If that's 2 × AA, say so in the specs. */}
 

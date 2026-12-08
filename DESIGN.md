@@ -177,6 +177,42 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
   shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
   second row when there are many. Justin's clips live on his YouTube channel
   (unlisted, "Portfolio clips" playlist) and embed with `quiet: true`.
+- **Effects** (chosen from the effects exploration, 2026-12-07; liquid
+  distortion and goo buttons were ruled out as off-brand):
+  - Exploded view (`Board.astro`, hook `[data-board]`): a real circuit board
+    traced from its KiCad file by `scripts/kicad/extract.py` (one SVG per layer
+    in `public/boards/<slug>/`, metadata in `src/data/boards/<slug>.json`,
+    legend wording in `src/data/boards/legends.json`). Layers stack in CSS 3D in
+    their real positions and open as the figure scrolls up the screen; pointing
+    at a legend line lifts that layer. Several slugs give revision tabs. Flat
+    printed colours, never glossy renders. Used on every HPVDT board and the
+    Christmas ornament. Re-run the extractor when a board changes.
+    Layers sit 50px apart (30px on phones). A client board can be locked:
+    `<Board locked="<slug>">` shows a passcode form and decrypts
+    `public/locked/<slug>.bin` (made by `scripts/kicad/lock.mjs` from files kept
+    out of the repo) in the browser. Used for the EDL cellular module.
+  - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
+    one per HPVDT board. The cover is always a photo of the real board
+    (`photos/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
+    shows a "Photo to come" stand-in, never a KiCad render. The exploded view
+    opens the page, then the write-up. Home and the HPVDT page link straight here.
+  - Before and after (`Compare.astro`): two photos in one frame with a drag
+    handle (a real range input). The frame takes the first photo's ratio; both
+    are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT
+    telemetry board, KiCad layout to assembled board.
+  - Record shelf on the After hours intro (`src/scripts/shelf.ts`): one spine
+    per hobby in its colours; pointing at one slides it out with its photo
+    shown whole and its line. Stacks into rows on phones. Replaced the chips.
+  - Leaning prints (`[data-lean]`, `objects.ts`): After hours spread photos and
+    4:5 prints tilt a few degrees toward a mouse pointer. The frame moves, the
+    photo inside is never shifted or trimmed. Nothing on touch.
+  - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
+    slowly turning helix above the roll, all at one height with their own
+    widths. Drag to spin, tap to open that frame in the roll. Never hijacks
+    scroll. On Photography only.
+  - 404 (`src/pages/404.astro`, `src/scripts/ascii.ts`): "no signal" scope
+    drawn in Martian Mono characters; the pointer is a probe that pulls the
+    waveform back out of the noise. ASCII stays on this page only.
 - Buttons press to `scale(0.97)` on `:active`; no bounce.
 - All scroll motion is built in `src/scripts/motion.ts` from `data-*` hooks inside
   one `gsap.matchMedia()`, in document order. Check it with

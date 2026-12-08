@@ -1,3 +1,5 @@
+> Folded into the live page on 2026-12-08: edit src/content/outside/jazz/index.mdx from now on (this file isn't shown on the site). Your original notes are kept below.
+
 # Skule Orch
 
 I played Piccolo in these concerts

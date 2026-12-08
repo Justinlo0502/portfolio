@@ -1,0 +1,21 @@
+---
+team: hpvdt
+name: Heart-rate sensor
+order: 8
+summary: An analog prototype that reads the rider's pulse optically with an IR LED, a photodiode and a chain of op-amp stages.
+domain: hardware
+specs:
+- label: Analog
+  value: LMV358 op-amps
+repo: https://github.com/hpvdt/heart-rate-sensor-prototype
+boards:
+- hpvdt-heart-rate
+boardCaption: 'The heart-rate prototype: IR LED, photodiode and the op-amp chain.'
+---
+
+An analog prototype that reads the rider's pulse optically. An IR LED shines into
+the skin and a photodiode picks up the tiny change in reflected light with each
+heartbeat. LMV358 op-amp stages amplify and filter that signal. A peak detector
+and comparator then turn it into a clean pulse output for a microcontroller to
+count. It was simulated in LTspice before it was laid out, and powered from
+USB-C.

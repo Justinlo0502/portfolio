@@ -1,0 +1,83 @@
+{
+  "slug": "christmas-ornament",
+  "name": "PCB Christmas ornament",
+  "rev": null,
+  "source": "ChristmasOrnament_prototype1.kicad_pcb",
+  "size_mm": [
+    61.2,
+    77.1
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    115.612,
+    39.867,
+    65.174,
+    81.081
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    },
+    {
+      "file": "silk-bottom.svg",
+      "label": "Silkscreen, bottom",
+      "kind": "silk"
+    },
+    {
+      "file": "parts-bottom.svg",
+      "label": "Parts, bottom side",
+      "kind": "parts"
+    }
+  ],
+  "counts": {
+    "parts": 22,
+    "top": 9,
+    "bottom": 13,
+    "led": 8,
+    "conn": 3,
+    "switch": 1,
+    "ic": 1,
+    "passive": 9,
+    "vias": 0,
+    "tracks": 89
+  },
+  "main_parts": [
+    {
+      "ref": "U2",
+      "value": "ATtiny1616-M",
+      "footprint": "VQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm",
+      "side": "B"
+    }
+  ]
+}

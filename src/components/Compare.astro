@@ -1,0 +1,75 @@
+---
+// Before and after: two photos in one frame, with a handle to drag between
+// them. Use it in any index.mdx, with files from the page's own photo folder:
+//
+//   <Compare before="layout.PNG" after="assembled.JPEG"
+//            beforeLabel="KiCad" afterLabel="Assembled" caption="..." />
+//
+// Nothing is cropped (site rule): the frame takes the "before" photo's aspect
+// ratio and both photos sit inside it with object-fit: contain, so a pair of
+// different shapes is letterboxed on a quiet ground instead of trimmed.
+// The handle is a real range input, so it works with touch, mouse and arrow
+// keys. Both photos are left out of the gallery below, like <Figure>.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<ImageMetadata>(
+  '/photos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+
+interface Props {
+  before: string;
+  after: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  caption?: string;
+  start?: number;
+}
+const { before, after, beforeLabel = 'Before', afterLabel = 'After', caption, start = 50 } = Astro.props;
+
+const FOLDER: Record<string, string> = { projects: 'projects', teams: 'teams', experience: 'work', outside: 'outside' };
+const [, section, slug] = Astro.url.pathname.split('/');
+const dir = `/photos/${FOLDER[section] ?? section}/${slug}/`;
+const a = files[dir + before];
+const b = files[dir + after];
+if (!a || !b) console.warn(`[Compare] missing ${!a ? dir + before : dir + after}`);
+const ar = a ? a.width / a.height : 1.5;
+---
+{a && b && (
+  <figure class="fig wide cmp" data-compare style={`--x:${start}%`} data-reveal>
+    <div class="stage" style={`aspect-ratio:${ar.toFixed(4)}`}>
+      <Image src={a} alt={`${beforeLabel}: ${caption ?? ''}`.trim()} width={1800} class="ph a" />
+      <div class="top"><Image src={b} alt={`${afterLabel}: ${caption ?? ''}`.trim()} width={1800} class="ph b" /></div>
+      <span class="lbl l mono">{beforeLabel}</span>
+      <span class="lbl r mono">{afterLabel}</span>
+      <input type="range" min="0" max="100" value={start} step="0.5" aria-label={`Slide between ${beforeLabel} and ${afterLabel}`} />
+      <span class="bar" aria-hidden="true"><span class="knob"><svg viewBox="0 0 24 12"><path d="M8 1L3 6l5 5M16 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></span></span>
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
+
+<script>
+  // One delegated listener survives view transitions.
+  document.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    const fig = t.closest?.('[data-compare]') as HTMLElement | null;
+    if (fig && t.type === 'range') fig.style.setProperty('--x', `${t.value}%`);
+  });
+</script>
+
+<style>
+  .cmp .stage { position: relative; overflow: hidden; background: color-mix(in srgb, currentColor 7%, transparent); touch-action: pan-y; user-select: none; }
+  .cmp :global(.ph) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
+  .cmp .top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); background: inherit; }
+  .lbl { position: absolute; top: 12px; padding: 3px 9px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--film); color: #f1f0ec; pointer-events: none; }
+  .lbl.l { left: 12px; }
+  .lbl.r { right: 12px; }
+  .bar { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--look, var(--clay)); pointer-events: none; }
+  .knob { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--look, var(--clay)); color: var(--paper); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); transition: transform 0.2s cubic-bezier(.16, 1, .3, 1); }
+  .knob svg { width: 22px; height: 11px; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  input:active ~ .bar .knob { transform: scale(0.94); }
+  input:focus-visible ~ .bar .knob { outline: 3px solid var(--ink); outline-offset: 3px; }
+</style>

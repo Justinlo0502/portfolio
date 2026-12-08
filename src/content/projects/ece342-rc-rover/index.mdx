@@ -63,7 +63,11 @@ display and inputs, and finally silkscreen for V1. Coming off a summer of
 embedded work, I pretty much peaked at PCB making here. It's also the last PCB
 I've done in a while.
 
-{/* TODO(Justin): this page has no photos of the controller or the rover yet. A shot of the assembled controller, the bare PCB, the rover, and a short clip of it strafing sideways would carry the whole page. Drop them in photos/projects/ece342-rc-rover/. A KiCad 3D render works too. */}
+<Board slugs={['rover-controller']} caption="The controller board taken apart. The Nucleo plugs into the middle, with a joystick on either side and the four buttons in a diamond on the right, like a real gamepad." />
+
+<Figure src="controller.jpg" caption="The finished controller: the Nucleo in the middle, two joysticks, three slide pots, the OLED, and two 18650s up top." />
+
+{/* TODO(Justin): your final report is only on your computer (it has student numbers, so it stays out of the public repo). Let Claude read C:\workdir\portfolio\photos\projects\ece342-rc-rover\Final Report (submission).pdf from your computer to fold its technical points in here. */}
 
 ## Drivers from the datasheet
 
@@ -85,6 +89,8 @@ controller and a fake rover, so the radio protocol could be tested on dev boards
 while the real hardware was still being assembled.
 
 ## Driving sideways
+
+<Figure src="rover.jpg" caption="Michael's rover mid-build: mecanum wheels, a second Nucleo on the top deck, and a breadboard of motor drivers in between." />
 
 Mecanum wheels have rollers set at 45°, so by spinning each of the four wheels at
 a different speed the rover can drive forward, sideways, diagonally or spin on

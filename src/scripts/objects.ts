@@ -3,6 +3,8 @@
 //   [data-coin]  a team coin (Coin.astro): sways on its own, leans toward the
 //                pointer, and is tossed over when tapped.
 //   [data-tilt]  a flat object (the record sleeve) that leans toward the pointer.
+//   [data-lean]  a photo print that leans a few degrees toward a mouse pointer
+//                (fine pointers only; nothing on touch).
 //
 // Both write CSS custom properties (--rx, --ry, ...) and let CSS do the 3D.
 // Off screen they stop. With reduced motion there's no idle sway and the coin
@@ -73,6 +75,9 @@ export function initObjects() {
   cleanups = [
     ...[...document.querySelectorAll<HTMLElement>('[data-coin]')].map(coin),
     ...[...document.querySelectorAll<HTMLElement>('[data-tilt]')].map((el) => follow(el, el.parentElement ?? el, { maxX: 10, maxY: 16, sway: true })),
+    ...(matchMedia('(hover: hover) and (pointer: fine)').matches
+      ? [...document.querySelectorAll<HTMLElement>('[data-lean]')].map((el) => follow(el, el, { maxX: 4, maxY: 6, sway: false }))
+      : []),
   ];
 }
 

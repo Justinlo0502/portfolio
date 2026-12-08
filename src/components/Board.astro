@@ -1,0 +1,185 @@
+---
+// Exploded view of a real circuit board, traced from its KiCad file.
+// The layer drawings are made by scripts/kicad/extract.py (public/boards/<slug>/)
+// and stacked here in CSS 3D: top parts, silkscreen, mask, copper, core, bottom.
+// The stack opens as it scrolls up the screen (motion.ts, [data-board]);
+// pointing at a legend line lifts that layer out. Several slugs give
+// revision tabs (oldest first; the last one starts open).
+//
+//   <Board slugs={['hpvdt-motherboard-rev0', 'hpvdt-motherboard-rev1']} caption="..." />
+//
+// Drawings, not photos: the board keeps its real outline and proportions.
+import legends from '../data/boards/legends.json';
+
+interface Layer { file: string; label: string; kind: string }
+interface Meta {
+  slug: string; name: string; rev: string | null; size_mm: [number, number]; thickness_mm: number;
+  copper_layers: number; viewbox: [number, number, number, number]; layers: Layer[];
+  counts: { parts: number; top: number; bottom: number; vias: number };
+}
+const all = import.meta.glob<Meta>('../data/boards/*.json', { eager: true, import: 'default' });
+// `locked` shows a passcode form instead; the drawings come from an encrypted
+// public/locked/<slug>.bin made by scripts/kicad/lock.mjs.
+interface Props { slugs?: string[]; locked?: string; caption?: string }
+const { slugs = [], locked, caption } = Astro.props;
+const boards = slugs.map((s) => {
+  const m = all[`../data/boards/${s}.json`];
+  if (!m) throw new Error(`[Board] no data for ${s}; run scripts/kicad/extract.py`);
+  return m;
+});
+const L = legends as Record<string, Record<string, string>>;
+const id = `b-${locked ?? slugs[slugs.length - 1]}`;
+const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
+---
+<figure class="fig wide brd" data-board data-reveal data-locked={locked}>
+  {locked && (
+    <form class="lock" data-lock={locked} data-astro-reload>
+      <p class="mono">Under lock</p>
+      <p>This board belongs to a client project, so its layers open with a passcode. Recruiters and hiring teams: ask me for it.</p>
+      <div class="row">
+        <label class="sr" for={`${id}-pw`}>Passcode</label>
+        <input id={`${id}-pw`} type="password" autocomplete="off" placeholder="Passcode" required />
+        <button type="submit">Open</button>
+      </div>
+      <p class="err mono" role="status" aria-live="polite"></p>
+    </form>
+  )}
+  {boards.length > 1 && (
+    <div class="tabs" role="tablist" aria-label="Revision">
+      {boards.map((b, i) => (
+        <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === boards.length - 1 ? 'true' : 'false'} tabindex={i === boards.length - 1 ? 0 : -1}>{b.rev}</button>
+      ))}
+    </div>
+  )}
+  {boards.map((b, bi) => {
+    const [, , vw, vh] = b.viewbox;
+    const n = b.layers.length;
+    const labels = L[b.slug] ?? {};
+    const on = bi === boards.length - 1;
+    return (
+      <div class="panel" id={`${id}-p${bi}`} role={boards.length > 1 ? 'tabpanel' : undefined} aria-labelledby={boards.length > 1 ? `${id}-t${bi}` : undefined} hidden={!on}>
+        <div class="grid">
+          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true">
+            <div class="stack">
+              {b.layers.map((l, i) => (
+                <img class="layer" src={`/boards/${b.slug}/${l.file}`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} data-layer={i} />
+              ))}
+            </div>
+          </div>
+          <div class="side">
+            <ol class="legend">
+              {b.layers.map((l, i) => <li data-pick={i} tabindex="0"><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{labels[l.file] ?? l.label}</span></li>)}
+            </ol>
+            <p class="mono spec">{fmt(b.size_mm[0])} × {fmt(b.size_mm[1])} mm · {b.copper_layers} copper layers · {fmt(b.thickness_mm)} mm · {b.counts.parts} parts{b.counts.vias ? ` · ${b.counts.vias} vias` : ''}</p>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+  <figcaption>{caption ?? `${boards[boards.length - 1]?.name ?? 'The board'}, taken apart layer by layer.`} Drawn from the KiCad files.</figcaption>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  // Passcode boards: fetch the encrypted bundle, decrypt in the browser, build the panel.
+  const b64 = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
+  document.addEventListener('submit', async (e) => {
+    const form = (e.target as HTMLElement).closest?.<HTMLFormElement>('form[data-lock]');
+    if (!form) return;
+    e.preventDefault();
+    const err = form.querySelector<HTMLElement>('.err')!;
+    const pass = form.querySelector<HTMLInputElement>('input')!.value;
+    err.textContent = 'Opening…';
+    try {
+      const box = await (await fetch(`/locked/${form.dataset.lock}.bin`)).json();
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: box.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data));
+      const { meta, legend, svgs } = JSON.parse(new TextDecoder().decode(plain));
+      const [, , vw, vh] = meta.viewbox;
+      const n = meta.layers.length;
+      const imgs = meta.layers.map((l: { file: string }, i: number) => {
+        const url = URL.createObjectURL(new Blob([svgs[l.file]], { type: 'image/svg+xml' }));
+        return `<img class="layer" src="${url}" alt="" style="--i:${i}" data-layer="${i}" />`;
+      }).join('');
+      const items = meta.layers.map((l: { file: string; label: string }, i: number) => `<li data-pick="${i}" tabindex="0"><span class="mono">${String(i + 1).padStart(2, '0')}</span><span>${esc(legend[l.file] ?? l.label)}</span></li>`).join('');
+      const spec = `${fmt(meta.size_mm[0])} × ${fmt(meta.size_mm[1])} mm · ${meta.copper_layers} copper layers · ${fmt(meta.thickness_mm)} mm · ${meta.counts.parts} parts${meta.counts.vias ? ` · ${meta.counts.vias} vias` : ''}`;
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      panel.innerHTML = `<div class="grid"><div class="scene" style="--ar:${(vw / vh).toFixed(4)};--n:${n}" aria-hidden="true"><div class="stack" style="--open:0.08">${imgs}</div></div><div class="side"><ol class="legend">${items}</ol><p class="mono spec">${spec}</p></div></div>`;
+      form.replaceWith(panel);
+      gsap.to(panel.querySelector('.stack'), { '--open': 1, duration: 1.4, ease: 'power2.inOut', delay: 0.15 });
+    } catch {
+      err.textContent = 'That passcode didn’t open it.';
+    }
+  });
+
+  // Revision tabs and legend picking, delegated so they survive view transitions.
+  const pick = (li: HTMLElement | null, on: boolean) => {
+    const panel = li?.closest<HTMLElement>('.panel');
+    if (!panel || !li) return;
+    panel.classList.toggle('picking', on);
+    panel.querySelectorAll<HTMLElement>('[data-layer]').forEach((img) => img.classList.toggle('picked', on && img.dataset.layer === li.dataset.pick));
+    panel.querySelectorAll<HTMLElement>('[data-pick]').forEach((x) => x.classList.toggle('picked', on && x === li));
+  };
+  document.addEventListener('pointerover', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    const old = document.querySelector<HTMLElement>('[data-board] [data-pick].picked');
+    if (old && old !== li) pick(old, false);
+    if (li) pick(li, true);
+  });
+  document.addEventListener('focusin', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    if (li) pick(li, true);
+  });
+  document.addEventListener('focusout', (e) => {
+    const li = (e.target as HTMLElement).closest?.<HTMLElement>('[data-board] [data-pick]');
+    if (li) pick(li, false);
+  });
+  document.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement).closest?.<HTMLButtonElement>('[data-board] [role=tab]');
+    if (!tab) return;
+    const fig = tab.closest('[data-board]')!;
+    fig.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    fig.querySelectorAll<HTMLElement>('.panel').forEach((p) => (p.hidden = p.id !== tab.getAttribute('aria-controls')));
+  });
+</script>
+
+<style is:global>
+  .brd { --gap: 50px; background: var(--indigo); color: #f1ece2; padding: clamp(16px, 3vw, 36px); }
+  .brd figcaption { color: #f1ece2 !important; opacity: 0.8; }
+  .prose .brd figcaption::before { color: #e0b25a; }
+  .brd .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .brd .tabs button { font: 500 14px var(--text); color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; opacity: 0.7; }
+  .brd .tabs button[aria-selected='true'] { background: #e0b25a; border-color: #e0b25a; color: #1d1b18; opacity: 1; }
+  .brd .tabs button:active { transform: scale(0.97); }
+  .brd .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
+  /* The stack lies on its back, seen from the front-left, like an assembly drawing. */
+  .brd .scene { position: relative; perspective: 2200px; padding-block: calc(var(--n) * var(--gap) * 0.5 + 24px); }
+  .brd .stack { position: relative; width: 74%; margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
+  .brd .layer { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(calc((var(--n) - 1 - var(--i) * 2) * var(--gap) / 2 * var(--open, 1))); transition: opacity 0.3s, filter 0.3s; }
+  .brd .picking .layer { opacity: 0.18; }
+  .brd .picking .layer.picked { opacity: 1; filter: drop-shadow(0 0 6px rgba(224, 178, 90, 0.55)); }
+  .brd .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 15px; line-height: 1.4; }
+  .brd .legend li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; padding: 6px 8px; border-radius: 3px; cursor: default; transition: background 0.2s; }
+  .brd .legend li.picked, .brd .legend li:focus-visible { background: rgba(241, 236, 226, 0.12); outline: none; }
+  .brd .legend .mono { font-size: 12px; color: #e0b25a; }
+  .brd .spec { margin: 16px 0 0; font-size: 12px; opacity: 0.75; }
+  .brd .lock { max-width: 34em; margin: 0 auto; padding: clamp(24px, 6vw, 64px) 0; display: grid; gap: 12px; }
+  .brd .lock p { margin: 0; }
+  .brd .lock .mono { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #e0b25a; }
+  .brd .lock .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .brd .lock input { flex: 1 1 14em; min-height: 44px; padding: 0 14px; font: 500 16px var(--text); color: #f1ece2; background: rgba(241, 236, 226, 0.08); border: 1.5px solid rgba(241, 236, 226, 0.5); border-radius: 999px; }
+  .brd .lock input:focus-visible { outline: 2px solid #e0b25a; outline-offset: 2px; }
+  .brd .lock button { min-height: 44px; padding: 0 20px; font: 600 15px var(--text); color: #1d1b18; background: #e0b25a; border: 0; border-radius: 999px; cursor: pointer; }
+  .brd .lock button:active { transform: scale(0.97); }
+  .brd .lock .err { min-height: 1.2em; text-transform: none; letter-spacing: 0; }
+  .brd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 760px) {
+    .brd { --gap: 30px; }
+    .brd .grid { grid-template-columns: 1fr; }
+    .brd .legend { font-size: 14.5px; }
+  }
+</style>

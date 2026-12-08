@@ -82,6 +82,13 @@ one line:
 - `src` is the file name in this folder (subfolders work: `nexus/telemetry/assembled.JPEG`).
 - Two or three side by side: wrap them in `<Figures> ... </Figures>`.
 - A video clip: `<Clip file="demo.MP4" url="https://youtube.com/shorts/..." upright caption="..." />`.
+- Before and after, with a handle to drag between them:
+  `<Compare before="layout.PNG" after="assembled.JPEG" beforeLabel="KiCad" afterLabel="Assembled" caption="..." />`.
+  Photos of different shapes are letterboxed, never cropped.
+- An exploded view of a real board's layers that opens as you scroll:
+  `<Board slugs={['hpvdt-motherboard-rev0', 'hpvdt-motherboard-rev1']} caption="..." />`.
+  The layers are traced from the KiCad file; ask Claude to "add a board view for
+  <project>" and it runs `scripts/kicad/extract.py` on the .kicad_pcb file.
   Until `url` is filled in, nothing shows on the live site.
 - A photo placed in the text doesn't repeat in the gallery at the bottom.
 - Lines like `{/* TODO(Justin): ... */}` are notes to you and never show.
@@ -90,3 +97,12 @@ one line:
 The story behind the photos (what happened, why it mattered) still comes from you.
 Ask Claude: "write a build log for fpga-synthesizer from the new photos" and it will
 draft one in your voice.
+
+## HPVDT board covers
+
+Each Nexus board has its own page. Its cover is a photo of the real board:
+upload it as `photos/teams/hpvdt/nexus/<board>/cover.jpg`, where `<board>` is
+`motherboard`, `telemetry`, `downlink`, `speed-cadence`, `power-meter`,
+`roll-over`, `lighting` or `heart-rate`. It shows on the home page, the HPVDT
+page and the top of that board's page.
+

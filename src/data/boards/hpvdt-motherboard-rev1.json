@@ -1,0 +1,103 @@
+{
+  "slug": "hpvdt-motherboard-rev1",
+  "name": "Motherboard",
+  "rev": "Rev 1",
+  "source": "TyphoonMotherboard_rev1 KiCad.kicad_pcb",
+  "size_mm": [
+    55.9,
+    49.5
+  ],
+  "thickness_mm": 1.6,
+  "copper_layers": 2,
+  "mask": "Green",
+  "silk": "White",
+  "stackup": [],
+  "viewbox": [
+    59.881,
+    46.054,
+    59.871,
+    58.551
+  ],
+  "layers": [
+    {
+      "file": "parts-top.svg",
+      "label": "Parts, top side",
+      "kind": "parts"
+    },
+    {
+      "file": "silk-top.svg",
+      "label": "Silkscreen, top",
+      "kind": "silk"
+    },
+    {
+      "file": "mask-top.svg",
+      "label": "Solder mask, top (green)",
+      "kind": "mask"
+    },
+    {
+      "file": "f-cu.svg",
+      "label": "Top copper",
+      "kind": "copper"
+    },
+    {
+      "file": "core.svg",
+      "label": "FR-4 core, 1.6 mm board",
+      "kind": "core"
+    },
+    {
+      "file": "b-cu.svg",
+      "label": "Bottom copper",
+      "kind": "copper"
+    }
+  ],
+  "counts": {
+    "parts": 70,
+    "top": 70,
+    "bottom": 0,
+    "passive": 48,
+    "conn": 10,
+    "ic": 5,
+    "led": 6,
+    "module": 1,
+    "vias": 72,
+    "tracks": 537
+  },
+  "main_parts": [
+    {
+      "ref": "U2",
+      "value": "ESP32-S3-WROOM-1",
+      "footprint": "ESP32-S3-WROOM-1",
+      "side": "F"
+    },
+    {
+      "ref": "U3",
+      "value": "SN65HVD233",
+      "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+      "side": "F"
+    },
+    {
+      "ref": "U4",
+      "value": "BQ25895RTW",
+      "footprint": "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias",
+      "side": "F"
+    },
+    {
+      "ref": "U6",
+      "value": "TPS63802DLAR",
+      "footprint": "VREG_TPS63802DLAR",
+      "side": "F"
+    },
+    {
+      "ref": "U5",
+      "value": "TPS63802DLAR",
+      "footprint": "VREG_TPS63802DLAR",
+      "side": "F"
+    },
+    {
+      "ref": "U1",
+      "value": "USBLC6-2SC6",
+      "footprint": "SOT-23-6",
+      "side": "F"
+    }
+  ]
+}

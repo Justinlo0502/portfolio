@@ -124,3 +124,6 @@ html.lenis, html.lenis body { height: auto; }
   .prose .fig.clip.upright { max-width: 100%; }
   .prose .figs .row > .fig.clip.upright { max-width: 320px; }
 }
+
+/* Animatable lift for leaning prints (outside/index.astro). */
+@property --up { syntax: '<length>'; inherits: true; initial-value: 0px; }

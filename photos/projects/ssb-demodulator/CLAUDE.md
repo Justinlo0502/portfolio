@@ -1,3 +1,5 @@
+> Folded into the live page on 2026-12-08: edit src/content/projects/ssb-demodulator/index.mdx from now on (this file isn't shown on the site). Your original notes are kept below.
+
 [base off C:\Users\oneth\Documents\OP2.pptx for now] --> Actually use the content thre to explain!
 
 cover.JPEG would be the cover photo in the homepage. 

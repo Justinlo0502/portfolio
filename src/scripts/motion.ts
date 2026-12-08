@@ -78,6 +78,12 @@ const BUILDERS: Record<string, (el: HTMLElement) => void> = {
   parallax: (el) => {
     gsap.fromTo(el, { yPercent: 5 }, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   },
+  // Real boards (Board.astro): the layer stack opens from closed as it scrolls in.
+  board: (el) => {
+    el.querySelectorAll<HTMLElement>('.stack').forEach((stack) => {
+      gsap.fromTo(stack, { '--open': 0.08 }, { '--open': 1, ease: 'power2.inOut', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: 0.6 } });
+    });
+  },
   // Journal frames develop in, like prints in the tray.
   develop: (el) => {
     gsap.from(el.querySelectorAll('.frame:not(.blank)'), {
