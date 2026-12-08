@@ -73,6 +73,7 @@ for fm in re.finditer(r'\n\t\(footprint .*?(?=\n\t\()', txt, flags=re.S):
     if r and '(model' in b: PARTS[r.group(1)] = v.group(1) if v else ''
 report['parts'] = PARTS
 # footprints with a model file in the repo but no (model) link
+ROT = {'TPSM861253RDXR.step': '-90 0 0', 'CSTNE8M00G52Z000R0.step': '-90 0 0', 'TPS63802DLAR.step': '-90 0 0', 'SMBJ5.0A.step': '-90 0 0'}  # these STEPs are drawn Y-up
 LINK = {'VREG_TPS63802DLAR': 'TPS63802DLAR.step', 'DIOM4336X265N': 'SMBJ5.0A.step', 'OSC_CSTNE8M00G52Z000R0': 'CSTNE8M00G52Z000R0.step',
         'VREG_TPSM861253RDXR': 'TPSM861253RDXR.step', 'SOP127P600X180-16N': 'HX711.step'}
 for fpname, stepf in LINK.items():
@@ -94,7 +95,7 @@ for fpname, stepf in LINK.items():
                 j = txt.index('"', j + 1)
             j += 1
         if '(model' not in txt[st:j]:
-            ins = f'\n\t\t(model "${{KIPRJMOD}}/3dmodels/{stepf}"\n\t\t\t(offset (xyz 0 0 0))\n\t\t\t(scale (xyz 1 1 1))\n\t\t\t(rotate (xyz 0 0 0))\n\t\t)\n\t'
+            ins = f'\n\t\t(model "${{KIPRJMOD}}/3dmodels/{stepf}"\n\t\t\t(offset (xyz 0 0 0))\n\t\t\t(scale (xyz 1 1 1))\n\t\t\t(rotate (xyz {ROT.get(stepf, '0 0 0')}))\n\t\t)\n\t'
             txt = txt[:j] + ins + txt[j:]
         i = j + 1
     report['local'].append(('linked ' if txt != n0 else 'LINK-FAILED ') + stepf)

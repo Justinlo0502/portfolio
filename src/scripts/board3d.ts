@@ -21,16 +21,27 @@ export async function mountBoard3D(host: HTMLElement, url: string, parts: Parts,
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Studio lighting with contrast: a dim environment for reflections, one
+  // warm key light low from the side so parts cast real shadows across the
+  // board, and a cool rim from behind to separate the edges from the field.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const sun = new THREE.DirectionalLight(0xfff4e0, 1.4);
-  sun.position.set(1, 2, 1.2);
-  scene.add(sun, new THREE.AmbientLight(0xffffff, 0.25));
+  scene.environmentIntensity = 0.32;
+  const key = new THREE.DirectionalLight(0xffe9c9, 3.2);
+  const rim = new THREE.DirectionalLight(0x9fb4ff, 1.4);
+  const fill = new THREE.HemisphereLight(0xf1ece2, 0x1d2240, 0.35);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  scene.add(key, key.target, rim, fill);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -53,6 +64,25 @@ export async function mountBoard3D(host: HTMLElement, url: string, parts: Parts,
   scene.add(pivot);
   const size = box.getSize(new THREE.Vector3());
   const span = Math.max(size.x, size.z);
+  key.position.set(-span * 0.9, span * 1.1, span * 0.5);
+  rim.position.set(span * 0.8, span * 0.5, -span * 1.1);
+  const sc = key.shadow.camera;
+  sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.near = span * 0.1; sc.far = span * 4;
+  sc.updateProjectionMatrix();
+  model.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = m.receiveShadow = true;
+    // KiCad's materials come out flat and bright; give them some depth.
+    for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) {
+      if (!mat.color) continue;
+      const hsl = { h: 0, s: 0, l: 0 };
+      mat.color.getHSL(hsl);
+      if (hsl.l > 0.8) mat.color.setHSL(hsl.h, hsl.s, 0.8); // white plastic reads as ivory, not paper
+      if (hsl.s > 0.15) mat.color.offsetHSL(0, 0.08, -0.06); // mask, copper and bodies a touch richer
+      mat.roughness = Math.min(mat.roughness ?? 1, 0.7);
+    }
+  });
 
   // Explode: parts above the board rise, parts below sink, and the board's own
   // layers spread in proportion to where they sit in the stack.

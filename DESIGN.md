@@ -199,7 +199,7 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
     or Ctrl/Cmd + scroll zooms (plain scroll keeps scrolling the page), "Pull
     apart" lifts parts off and spreads the copper/mask/silk layers, "Flip over"
     shows the back, pointing names the part. The board's real KiCad colours are
-    kept (it's a model of the object, not a printed drawing). Parts with no
+    kept (it's a model of the object, not a printed drawing), but lit for contrast: dim environment, warm low key light casting soft shadows, cool rim light, whites held to ivory. Parts with no
     public model are listed under the controls, never faked; generic same-package
     bodies are named as such. Latest revision only. Phones: 78vw tall, max 420px.
   - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
