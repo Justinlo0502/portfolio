@@ -11,21 +11,35 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 // The cover (top of the home page) ---------------------------------------------
-// Edit these to change the cover. COVER_SLIDES is the slideshow beside the name:
-// as you scroll, each photo is dealt onto the cover and the page takes on the
-// colours of that photo's section. `photo` is any file in photos/ (shown
-// uncropped), `link` is where a click goes. COVER_LINES are the teasers under
-// the name; each jumps to its chapter further down.
-const COVER_SLIDES: { section: SectionKey; photo: string; caption: string; link: string }[] = [
-  { section: 'experience', photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'The cellular module from EDL, assembled and seated on the VCU.', link: '/experience/edl/' },
-  { section: 'teams', photo: '/photos/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills Road Racing, three speedbikes up front.', link: '/teams/hpvdt/' },
-  { section: 'teams', photo: '/photos/teams/hpvdt/inbike_1.jpg', caption: 'One of our speedbikes rolling down the track.', link: '/teams/hpvdt/' },
-  { section: 'academic', photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'Probing the SSB demodulator on the bench.', link: '/projects/ssb-demodulator/' },
-  { section: 'academic', photo: '/photos/projects/ece342-rc-rover/rover.jpg', caption: 'The ECE342 rover mid-build: mecanum wheels and a second Nucleo up top.', link: '/projects/ece342-rc-rover/' },
-  { section: 'academic', photo: '/photos/projects/fpga-synthesizer/overview.jpeg', caption: 'The FPGA synth: keyboard, pitch-bend dial, Arduino and the DE1-SoC.', link: '/projects/fpga-synthesizer/' },
-  { section: 'personal', photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'First ornament off the line, wired to the programmer.', link: '/projects/christmas_ornament/' },
-  { section: 'outside', photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons, mid-stroke.', link: '/outside/dragon-boat/' },
-  { section: 'outside', photo: '/photos/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4, from above. I was behind the camera.', link: '/outside/photography/' },
+// Edit these to change the cover. COVER_PHOTOS float over the signal behind the
+// name, drifting on their own; a click opens `link`. `photo` is any file in
+// photos/ (shown uncropped). Order matters: the first photo takes the first spot
+// in FLOAT_SPOTS below, and so on (on phones only the first six float).
+// COVER_LINES are the teasers under the name; each jumps to its chapter.
+const COVER_PHOTOS: { photo: string; caption: string; link: string }[] = [
+  { photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'Cellular module, EDL', link: '/experience/edl/' },
+  { photo: '/photos/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills', link: '/teams/hpvdt/' },
+  { photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'SSB demodulator', link: '/projects/ssb-demodulator/' },
+  { photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons', link: '/outside/dragon-boat/' },
+  { photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'PCB ornaments', link: '/projects/christmas_ornament/' },
+  { photo: '/photos/projects/ece342-rc-rover/rover.jpg', caption: 'ECE342 rover', link: '/projects/ece342-rc-rover/' },
+  { photo: '/photos/teams/hpvdt/inbike_1.jpg', caption: 'Speedbike on track', link: '/teams/hpvdt/' },
+  { photo: '/photos/projects/fpga-synthesizer/overview.jpeg', caption: 'FPGA synth', link: '/projects/fpga-synthesizer/' },
+  { photo: '/photos/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4', link: '/outside/photography/' },
+];
+// Where each photo floats. Desktop: centre x/y in % of the cover, width in vw,
+// depth d (0 far, 1 near: nearer photos are bigger, brighter and move more),
+// tilt r in degrees. Phone: px/py (py in svh from the cover's top) and pw.
+const FLOAT_SPOTS = [
+  { x: 57, y: 24, w: 10.5, d: 0.85, r: -3, px: 15, py: 34, pw: 21 },
+  { x: 80, y: 17, w: 17, d: 1, r: 2, px: 31, py: 13, pw: 46 },
+  { x: 71, y: 52, w: 19, d: 1, r: -1.5, px: 75, py: 24, pw: 40 },
+  { x: 90, y: 73, w: 17, d: 0.9, r: -2, px: 54, py: 44, pw: 44 },
+  { x: 50, y: 10, w: 6.5, d: 0.45, r: 4, px: 89, py: 47, pw: 14 },
+  { x: 58, y: 80, w: 11.5, d: 0.7, r: 2.5, px: 88, py: 7, pw: 18 },
+  { x: 93, y: 45, w: 11, d: 0.6, r: 3 },
+  { x: 51, y: 55, w: 7, d: 0.35, r: -4 },
+  { x: 75, y: 88, w: 13, d: 0.65, r: 1.5 },
 ];
 const COVER_LINES: { section: SectionKey; label: string; line: string }[] = [
   { section: 'experience', label: 'Internships', line: 'RTL at Altera, boards at EDL' },
@@ -101,14 +115,25 @@ const all: (Chapter | false)[] = [
 ];
 const chapters = all.filter(Boolean) as Chapter[];
 const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
-// Each slide wears its section's colours; Internships wear the first company's.
-const slideLook = (k: SectionKey) => (k === 'experience' ? (entries.find((e) => e.kind === 'experience' && e.id === 'edl')?.look ?? look('indigo')) : chapters.find((c) => c.key === k)?.look ?? look('graphite'));
-const slides = COVER_SLIDES.filter((sl) => coverPhotos[sl.photo]).map((sl) => ({ ...sl, src: coverPhotos[sl.photo], look: slideLook(sl.section), label: COVER_LINES.find((l) => l.section === sl.section)?.label ?? sectionOf(sl.section).label }));
-const pad2 = (n: number) => String(n).padStart(2, '0');
+const floats = COVER_PHOTOS.slice(0, FLOAT_SPOTS.length).filter((f) => coverPhotos[f.photo]).map((f, i) => ({ ...f, src: coverPhotos[f.photo], spot: FLOAT_SPOTS[i] }));
+const spotStyle = (s: (typeof FLOAT_SPOTS)[number]) =>
+  `--x:${s.x}%;--y:${s.y}%;--w:${s.w}vw;--d:${s.d};--r:${s.r}deg` + ('px' in s ? `;--px:${s.px}%;--py:${s.py}svh;--pw:${s.pw}vw` : '');
 ---
 <Base current="home">
   <section class="intro band" data-cover>
     <Background wave="mixed" lines={3} opacity={0.36} />
+    {floats.length > 0 && (
+      <div class="float" data-float>
+        {floats.map((f) => (
+          <a class:list={['print', { 'no-phone': !('px' in f.spot) }]} href={f.link} style={spotStyle(f.spot)} data-depth={f.spot.d}>
+            <span class="lean"><span class="drift">
+              <Image src={f.src} alt={f.caption} width={Math.round(f.spot.w * 28) + 200} loading="eager" />
+              <span class="tag mono">{f.caption}</span>
+            </span></span>
+          </a>
+        ))}
+      </div>
+    )}
     <div class="wrap cover">
       <div class="masthead">
         <p class="issue mono" data-rise>Portfolio <span>·</span> Toronto <span>·</span> {issue}</p>
@@ -116,24 +141,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <p class="lede" data-rise>ECE @ UofT <span aria-hidden="true">|</span><span class="sr"> · </span> Systems RTL @ Altera</p>
         <ol class="lines" aria-label="In this issue">
           {COVER_LINES.filter((l) => chapters.some((c) => c.key === l.section)).map((l, i) => (
-            <li data-rise data-cover-line={l.section}><a href={`#${l.section}`}><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span class="k">{l.label}</span><span class="t">{l.line}</span></a></li>
+            <li data-rise><a href={`#${l.section}`}><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span class="k">{l.label}</span><span class="t">{l.line}</span></a></li>
           ))}
         </ol>
       </div>
-      {slides.length > 0 && (
-        <div class="show" data-show>
-          <p class="meta mono" aria-hidden="true"><span class="now" data-show-now>01</span> / {pad2(slides.length)} <span class="dot">·</span> <span data-show-label>{slides[0].label}</span></p>
-          <div class="stage">
-            {slides.map((sl, i) => (
-              <figure class:list={['slide', { on: i === 0 }]} data-slide={sl.section} data-label={sl.label} data-bg={sl.look.bg} data-fg={sl.look.ink} data-accent={sl.look.accent}>
-                <a href={sl.link}><Image src={sl.src} alt={sl.caption} width={1400} loading={i === 0 ? 'eager' : 'lazy'} /></a>
-                <figcaption>{i === 0 && <span class="mono">On the cover</span>} {sl.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <div class="bar" aria-hidden="true"><i data-show-bar></i></div>
-        </div>
-      )}
     </div>
   </section>
 
@@ -167,7 +178,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 <style>
   .intro { position: relative; overflow: hidden; min-height: calc(100svh - 72px); display: grid; align-items: center; padding-block: clamp(32px, 5vw, 72px) clamp(48px, 6vw, 88px); }
   .intro :global(canvas) { color: var(--accent-c, var(--clay)); }
-  .cover { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 88px); align-items: end; }
+  .cover { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
+  .masthead { max-width: 640px; }
   .issue { margin: 0 0 clamp(14px, 1.6vw, 22px); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
   .issue span { color: var(--accent-c, var(--clay)); }
   .name { font-size: clamp(64px, 9.6vw, 160px); line-height: 0.86; letter-spacing: -0.02em; margin: 0; }
@@ -180,26 +192,22 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .lines .n { color: var(--accent-c, var(--clay)); font-size: 12px; }
   .lines .k { font-family: var(--display); text-transform: uppercase; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
   .lines .t { font-size: 16px; line-height: 1.4; }
-  .lines a { transition: opacity 0.4s, padding 0.35s cubic-bezier(.16, 1, .3, 1); }
-  .is-show .lines li:not(.now-on) a { opacity: 0.45; }
-  .lines .now-on .n::before { content: '●'; margin-right: 4px; }
-  .intro.is-show { min-height: 100svh; }
 
-  /* The cover slideshow. Every photo keeps its own shape (never cropped): each
-     is capped by the stage's height and width and sits at the stage's bottom. */
-  .show { --h: min(64svh, 660px); align-self: end; }
-  .meta { margin: 0 0 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; gap: 8px; }
-  .meta .now { color: var(--accent-c, var(--clay)); }
-  .meta .dot { opacity: 0.5; }
-  .stage { position: relative; height: var(--h); }
-  .slide { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; visibility: hidden; transform-origin: 50% 100%; }
-  .slide.on { visibility: visible; }
-  .slide a { display: block; max-width: 100%; }
-  .slide :global(img) { display: block; max-width: 100%; max-height: calc(var(--h) - 48px); width: auto; height: auto; box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.5); }
-  .slide figcaption { margin-top: 12px; font-size: 14px; line-height: 1.4; min-height: 2.8em; max-width: 52ch; }
-  .slide figcaption .mono { color: var(--accent-c, var(--clay)); font-size: 11px; text-transform: uppercase; margin-right: 8px; }
-  .bar { height: 2px; margin-top: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
-  .bar i { display: block; height: 100%; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
+  /* Floating photos: a layer between the signal and the words. Each keeps its
+     own shape (never cropped); only its width is set. Three nested boxes so
+     scroll (.print), pointer (.lean) and idle drift (.drift) never fight. */
+  .float { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .print { position: absolute; left: var(--x); top: var(--y); width: var(--w); translate: -50% -50%; pointer-events: auto; text-decoration: none; z-index: calc(var(--d) * 10); }
+  .lean, .drift { display: block; }
+  .drift { rotate: var(--r); transition: rotate 0.5s cubic-bezier(.16, 1, .3, 1), scale 0.5s cubic-bezier(.16, 1, .3, 1); }
+  .print :global(img) { display: block; width: 100%; height: auto; opacity: calc(0.5 + var(--d) * 0.5); filter: saturate(calc(0.6 + var(--d) * 0.4)); box-shadow: 0 calc(10px + var(--d) * 30px) calc(20px + var(--d) * 40px) calc(-12px - var(--d) * 14px) rgba(0, 0, 0, 0.45); transition: opacity 0.4s, filter 0.4s; }
+  .tag { position: absolute; left: 0; top: 100%; margin-top: 6px; font-size: 10.5px; white-space: nowrap; opacity: 0; transform: translateY(-4px); transition: opacity 0.3s, transform 0.3s; }
+  .print:hover, .print:focus-visible { z-index: 20; }
+  .print:hover .drift, .print:focus-visible .drift { rotate: 0deg; scale: 1.08; }
+  .print:hover :global(img), .print:focus-visible :global(img) { opacity: 1; filter: none; }
+  .print:hover .tag, .print:focus-visible .tag { opacity: 1; transform: none; }
+  .cover { pointer-events: none; }
+  .cover :global(a), .cover .masthead > * { pointer-events: auto; }
 
   .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
   .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
@@ -221,11 +229,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   @media (max-width: 860px) {
     .intro { min-height: 0; }
     .cover { grid-template-columns: 1fr; }
-    .show { --h: min(52svh, 520px); }
-    .intro.is-show { padding-block: 20px 24px; align-items: start; }
-    .intro.is-show .lines { display: none; }
-    .intro.is-show .cover { gap: 20px; }
-    .intro.is-show .show { --h: calc(100svh - 330px); }
+    .intro { padding-top: 56svh; }
+    .print { left: var(--px); top: var(--py); width: var(--pw); }
+    .print.no-phone { display: none; }
     .lines a { grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; }
     .lines .t { grid-column: 2; font-size: 15px; opacity: 0.85; }
     .chapter { min-height: 0; }
