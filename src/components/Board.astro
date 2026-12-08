@@ -34,7 +34,6 @@ const L = legends as Record<string, Record<string, string>>;
 // with a generic body of the same package.
 interface Model { file: string; bytes: number; parts: Record<string, string>; missing: { ref: string; part: string; model: string }[]; standIns: { ref: string; part: string; stand_in: string }[] }
 const M = models as Record<string, Model>;
-const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
 const pretty = (m: string) => m.replace(/^USB_C_Receptacle_/, 'USB-C ').replace(/^JST_XA_/, 'JST XA ').replace(/_1x04_P2\.50mm_Vertical$/, '').replace(/_/g, ' ');
 const id = `b-${locked ?? slugs[slugs.length - 1]}`;
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
@@ -68,18 +67,18 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
       <div class="panel" id={`${id}-p${bi}`} role={boards.length > 1 ? 'tabpanel' : undefined} aria-labelledby={boards.length > 1 ? `${id}-t${bi}` : undefined} hidden={!on}>
         {M[b.slug] && (
           <div class="views" role="group" aria-label="View">
-            <button type="button" data-view="layers" aria-pressed="true">Layers</button>
-            <button type="button" data-view="3d" aria-pressed="false">3D model <span class="mono">{mb(M[b.slug].bytes)}</span></button>
+            <button type="button" data-view="3d" aria-pressed="true">3D model</button>
+            <button type="button" data-view="layers" aria-pressed="false">Layers</button>
           </div>
         )}
         <div class="grid">
           {M[b.slug] && (
-            <div class="m3d" hidden data-model={M[b.slug].file} data-parts={JSON.stringify(M[b.slug].parts)}>
+            <div class="m3d" data-model={M[b.slug].file} data-parts={JSON.stringify(M[b.slug].parts)}>
               <p class="mono wait">Loading the model…</p>
               <p class="tip mono" hidden></p>
             </div>
           )}
-          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true">
+          <div class="scene" style={`--ar:${(vw / vh).toFixed(4)};--n:${n}`} aria-hidden="true" hidden={!!M[b.slug]}>
             <div class="stack">
               {b.layers.map((l, i) => (
                 <img class="layer" src={`/boards/${b.slug}/${l.file}`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} data-layer={i} />
@@ -87,11 +86,11 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
             </div>
           </div>
           <div class="side">
-            <ol class="legend">
+            <ol class="legend" hidden={!!M[b.slug]}>
               {b.layers.map((l, i) => <li data-pick={i} tabindex="0"><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{labels[l.file] ?? l.label}</span></li>)}
             </ol>
             {M[b.slug] && (
-              <div class="note3d" hidden>
+              <div class="note3d">
                 <p>Drag to turn it. Pinch, or hold Ctrl/⌘ and scroll, to zoom. Point at a part to name it.</p>
                 <label class="mono explode">Pull apart <input type="range" min="0" max="1" step="0.01" value="0" data-explode /></label>
                 <div class="row"><button type="button" data-flip>Flip over</button><button type="button" data-reset>Reset</button></div>
@@ -186,6 +185,16 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
     v?.explode(+r!.value);
   });
   document.addEventListener('astro:before-swap', () => { viewers.forEach((v) => v.dispose()); viewers.clear(); });
+  // 3D is the default view: start loading as the figure comes near the screen.
+  const near = new IntersectionObserver((xs) => xs.forEach((x) => {
+    if (!x.isIntersecting) return;
+    near.unobserve(x.target);
+    const panel = x.target.closest<HTMLElement>('.panel')!;
+    if (!(x.target as HTMLElement).hidden) show3d(panel, true);
+  }), { rootMargin: '600px 0px' });
+  const watch = () => document.querySelectorAll<HTMLElement>('[data-board] .m3d').forEach((m) => near.observe(m));
+  watch();
+  document.addEventListener('astro:page-load', watch);
 
   // Revision tabs and legend picking, delegated so they survive view transitions.
   const pick = (li: HTMLElement | null, on: boolean) => {
@@ -229,7 +238,8 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
   .brd .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
   /* The stack lies on its back, seen from the front-left, like an assembly drawing. */
   .brd .scene { position: relative; perspective: 2200px; padding-block: calc(var(--n) * var(--gap) * 0.5 + 24px); }
-  .brd .stack { position: relative; width: 74%; margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
+  /* tall boards (the power meter strip) are capped by height so the stack stays on screen */
+  .brd .stack { position: relative; width: min(74%, calc(var(--ar) * 480px)); margin: 0 auto; aspect-ratio: var(--ar); transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-34deg); }
   .brd .layer { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(calc((var(--n) - 1 - var(--i) * 2) * var(--gap) / 2 * var(--open, 1))); transition: opacity 0.3s, filter 0.3s; }
   .brd .picking .layer { opacity: 0.18; }
   .brd .picking .layer.picked { opacity: 1; filter: drop-shadow(0 0 6px rgba(224, 178, 90, 0.55)); }
@@ -250,7 +260,6 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
   .brd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .brd .views { display: inline-flex; gap: 0; margin-bottom: 14px; border: 1.5px solid rgba(241, 236, 226, 0.6); border-radius: 999px; padding: 3px; }
   .brd .views button { font: 500 14px var(--text); color: inherit; background: transparent; border: 0; border-radius: 999px; padding: 7px 16px; min-height: 38px; cursor: pointer; }
-  .brd .views button .mono { font-size: 11px; opacity: 0.7; margin-left: 4px; }
   .brd .views button[aria-pressed='true'] { background: #f1ece2; color: #1d1b18; }
   .brd .views button:focus-visible { outline: 2px solid #e0b25a; outline-offset: 2px; }
   .brd .m3d { position: relative; width: 100%; height: clamp(320px, 52vw, 620px); touch-action: none; cursor: grab; }

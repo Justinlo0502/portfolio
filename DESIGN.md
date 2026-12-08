@@ -192,7 +192,7 @@ name plus one line: "ECE @ UofT | Systems RTL @ Altera". No slogans about
     `public/locked/<slug>.bin` (made by `scripts/kicad/lock.mjs` from files kept
     out of the repo) in the browser. Used for the EDL cellular module.
   - 3D model (2026-12-08): where `src/data/boards/models.json` has the slug,
-    the board's panel gets a "Layers | 3D model" switch. The 3D view is a
+    the board's panel gets a "3D model | Layers" switch. The 3D view is a
     three.js canvas (`src/scripts/board3d.ts`), imported only on click, of a GLB
     exported from the KiCad file with every part's model (`scripts/kicad/model.sh`).
     Drag turns it (slow auto-spin until touched, none with reduced motion), pinch
