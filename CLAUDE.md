@@ -31,7 +31,7 @@ Every page's text is in one file. Photos stay in `photos/`; each photo folder's
 | A job | `src/content/experience/<slug>.mdx` (logo beside it) | `photos/work/<slug>/` |
 | A hobby (After hours) | `src/content/outside/<slug>/index.mdx` | `photos/outside/<slug>/` |
 | About | paragraphs and credits in `src/pages/about.astro`; the photo's story in `photos/aboutme/content.md` | `photos/aboutme/` |
-| Home | cover photo, its caption and the cover lines at the top of `src/pages/index.astro`; the chapters pull each entry's `title`/`summary`/`deck`, so edit those in the files above | |
+| Home | the cover slideshow's photos and captions (`COVER_SLIDES`) and the cover lines at the top of `src/pages/index.astro`; the chapters pull each entry's `title`/`summary`/`deck`, so edit those in the files above | |
 
 In an `index.mdx`, the block between the `---` lines holds the title, the one-line
 `summary`, the italic `deck` and the specs; everything below it is the article.

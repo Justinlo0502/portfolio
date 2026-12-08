@@ -101,9 +101,15 @@ a mono issue line ("Portfolio · Toronto · <season> <year>"), the name stacked
 on two lines in Panchang, the one line "ECE @ UofT | Systems RTL @ Altera",
 then cover lines: one per home chapter, a mono number, the section in small
 Panchang and a short teaser (no stats), each jumping to its chapter. Beside it
-(below on phones) one feature photo, uncropped and capped in height, captioned
-"On the cover". Photo, caption and cover lines are set at the top of
-`src/pages/index.astro`.
+(below on phones) a scroll slideshow of photos from across the site
+(`src/scripts/cover.ts`, built on the official GSAP ScrollTrigger skill): the
+cover pins, and each stretch of scroll deals the next photo in (wiped up from
+below while the last one tilts back and fades), washes the whole cover in that
+photo's section colours (Internships wear EDL maroon, then moss, clay, ochre,
+graphite) and lights the matching cover line, with a mono "03 / 09" counter and
+a progress hairline. It snaps to whole slides. Photos are uncropped, capped by
+the stage. With reduced motion it is a still cover with the first photo.
+Slides, captions and cover lines are set at the top of `src/pages/index.astro`.
 
 ## Layout
 

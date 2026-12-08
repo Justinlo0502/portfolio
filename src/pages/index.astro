@@ -11,11 +11,22 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 // The cover (top of the home page) ---------------------------------------------
-// Edit these to change the cover photo and the cover lines. The photo is any file
-// in photos/, shown uncropped; each cover line jumps to its chapter below.
-const COVER_PHOTO = '/photos/projects/ssb-demodulator/cover.JPEG';
-const COVER_CAPTION = 'Probing the SSB demodulator on the bench.';
-const COVER_LINK = '/projects/ssb-demodulator/';
+// Edit these to change the cover. COVER_SLIDES is the slideshow beside the name:
+// as you scroll, each photo is dealt onto the cover and the page takes on the
+// colours of that photo's section. `photo` is any file in photos/ (shown
+// uncropped), `link` is where a click goes. COVER_LINES are the teasers under
+// the name; each jumps to its chapter further down.
+const COVER_SLIDES: { section: SectionKey; photo: string; caption: string; link: string }[] = [
+  { section: 'experience', photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'The cellular module from EDL, assembled and seated on the VCU.', link: '/experience/edl/' },
+  { section: 'teams', photo: '/photos/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills Road Racing, three speedbikes up front.', link: '/teams/hpvdt/' },
+  { section: 'teams', photo: '/photos/teams/hpvdt/inbike_1.jpg', caption: 'One of our speedbikes rolling down the track.', link: '/teams/hpvdt/' },
+  { section: 'academic', photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'Probing the SSB demodulator on the bench.', link: '/projects/ssb-demodulator/' },
+  { section: 'academic', photo: '/photos/projects/ece342-rc-rover/rover.jpg', caption: 'The ECE342 rover mid-build: mecanum wheels and a second Nucleo up top.', link: '/projects/ece342-rc-rover/' },
+  { section: 'academic', photo: '/photos/projects/fpga-synthesizer/overview.jpeg', caption: 'The FPGA synth: keyboard, pitch-bend dial, Arduino and the DE1-SoC.', link: '/projects/fpga-synthesizer/' },
+  { section: 'personal', photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'First ornament off the line, wired to the programmer.', link: '/projects/christmas_ornament/' },
+  { section: 'outside', photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons, mid-stroke.', link: '/outside/dragon-boat/' },
+  { section: 'outside', photo: '/photos/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4, from above. I was behind the camera.', link: '/outside/photography/' },
+];
 const COVER_LINES: { section: SectionKey; label: string; line: string }[] = [
   { section: 'experience', label: 'Internships', line: 'RTL at Altera, boards at EDL' },
   { section: 'teams', label: 'Design team', line: 'Nexus, the electronics of a human-powered vehicle' },
@@ -24,7 +35,6 @@ const COVER_LINES: { section: SectionKey; label: string; line: string }[] = [
   { section: 'outside', label: 'After hours', line: 'Alto sax, flute, a seat in the dragon boat' },
 ];
 const coverPhotos = import.meta.glob<ImageMetadata>('/photos/*/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
-const coverPhoto = coverPhotos[COVER_PHOTO];
 const now = new Date();
 const season = ['Winter', 'Winter', 'Spring', 'Spring', 'Spring', 'Summer', 'Summer', 'Summer', 'Fall', 'Fall', 'Fall', 'Winter'][now.getMonth()];
 const issue = `${season} ${now.getFullYear()}`;
@@ -91,9 +101,13 @@ const all: (Chapter | false)[] = [
 ];
 const chapters = all.filter(Boolean) as Chapter[];
 const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
+// Each slide wears its section's colours; Internships wear the first company's.
+const slideLook = (k: SectionKey) => (k === 'experience' ? (entries.find((e) => e.kind === 'experience' && e.id === 'edl')?.look ?? look('indigo')) : chapters.find((c) => c.key === k)?.look ?? look('graphite'));
+const slides = COVER_SLIDES.filter((sl) => coverPhotos[sl.photo]).map((sl) => ({ ...sl, src: coverPhotos[sl.photo], look: slideLook(sl.section), label: COVER_LINES.find((l) => l.section === sl.section)?.label ?? sectionOf(sl.section).label }));
+const pad2 = (n: number) => String(n).padStart(2, '0');
 ---
 <Base current="home">
-  <section class="intro band">
+  <section class="intro band" data-cover>
     <Background wave="mixed" lines={3} opacity={0.36} />
     <div class="wrap cover">
       <div class="masthead">
@@ -102,15 +116,23 @@ const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
         <p class="lede" data-rise>ECE @ UofT <span aria-hidden="true">|</span><span class="sr"> · </span> Systems RTL @ Altera</p>
         <ol class="lines" aria-label="In this issue">
           {COVER_LINES.filter((l) => chapters.some((c) => c.key === l.section)).map((l, i) => (
-            <li data-rise><a href={`#${l.section}`}><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span class="k">{l.label}</span><span class="t">{l.line}</span></a></li>
+            <li data-rise data-cover-line={l.section}><a href={`#${l.section}`}><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span class="k">{l.label}</span><span class="t">{l.line}</span></a></li>
           ))}
         </ol>
       </div>
-      {coverPhoto && (
-        <figure class="feature" data-rise>
-          <a href={COVER_LINK} class="shot" data-reveal><Image src={coverPhoto} alt={COVER_CAPTION} width={1400} /></a>
-          <figcaption><span class="mono">On the cover</span> {COVER_CAPTION}</figcaption>
-        </figure>
+      {slides.length > 0 && (
+        <div class="show" data-show>
+          <p class="meta mono" aria-hidden="true"><span class="now" data-show-now>01</span> / {pad2(slides.length)} <span class="dot">·</span> <span data-show-label>{slides[0].label}</span></p>
+          <div class="stage">
+            {slides.map((sl, i) => (
+              <figure class:list={['slide', { on: i === 0 }]} data-slide={sl.section} data-label={sl.label} data-bg={sl.look.bg} data-fg={sl.look.ink} data-accent={sl.look.accent}>
+                <a href={sl.link}><Image src={sl.src} alt={sl.caption} width={1400} loading={i === 0 ? 'eager' : 'lazy'} /></a>
+                <figcaption>{i === 0 && <span class="mono">On the cover</span>} {sl.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="bar" aria-hidden="true"><i data-show-bar></i></div>
+        </div>
       )}
     </div>
   </section>
@@ -144,26 +166,40 @@ const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
 
 <style>
   .intro { position: relative; overflow: hidden; min-height: calc(100svh - 72px); display: grid; align-items: center; padding-block: clamp(32px, 5vw, 72px) clamp(48px, 6vw, 88px); }
-  .intro :global(canvas) { color: var(--clay); }
+  .intro :global(canvas) { color: var(--accent-c, var(--clay)); }
   .cover { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 88px); align-items: end; }
   .issue { margin: 0 0 clamp(14px, 1.6vw, 22px); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
-  .issue span { color: var(--clay); }
+  .issue span { color: var(--accent-c, var(--clay)); }
   .name { font-size: clamp(64px, 9.6vw, 160px); line-height: 0.86; letter-spacing: -0.02em; margin: 0; }
   .lede { font-size: clamp(18px, 1.7vw, 24px); line-height: 1.3; font-weight: 500; margin: clamp(16px, 2vw, 26px) 0 0; display: flex; flex-wrap: wrap; gap: 0 0.6em; }
   .lede span[aria-hidden] { opacity: 0.45; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lines { list-style: none; padding: 0; margin: clamp(26px, 3.2vw, 46px) 0 0; border-top: 3px solid currentColor; max-width: 600px; }
-  .lines a { display: grid; grid-template-columns: 38px 136px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .lines a { display: grid; grid-template-columns: 38px 136px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); text-decoration: none; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
   .lines a:hover, .lines a:focus-visible { padding-left: 10px; }
-  .lines .n { color: var(--clay); font-size: 12px; }
+  .lines .n { color: var(--accent-c, var(--clay)); font-size: 12px; }
   .lines .k { font-family: var(--display); text-transform: uppercase; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
   .lines .t { font-size: 16px; line-height: 1.4; }
-  .feature { margin: 0; justify-self: end; }
-  .shot { display: block; }
-  /* Never cropped: the photo keeps its own shape, capped in height. */
-  .shot :global(img) { display: block; max-width: 100%; max-height: min(68svh, 720px); width: auto; height: auto; box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.45); }
-  .feature figcaption { margin-top: 12px; font-size: 14px; display: flex; gap: 12px; align-items: baseline; }
-  .feature figcaption .mono { color: var(--clay); font-size: 11px; white-space: nowrap; text-transform: uppercase; }
+  .lines a { transition: opacity 0.4s, padding 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .is-show .lines li:not(.now-on) a { opacity: 0.45; }
+  .lines .now-on .n::before { content: '●'; margin-right: 4px; }
+  .intro.is-show { min-height: 100svh; }
+
+  /* The cover slideshow. Every photo keeps its own shape (never cropped): each
+     is capped by the stage's height and width and sits at the stage's bottom. */
+  .show { --h: min(64svh, 660px); align-self: end; }
+  .meta { margin: 0 0 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; gap: 8px; }
+  .meta .now { color: var(--accent-c, var(--clay)); }
+  .meta .dot { opacity: 0.5; }
+  .stage { position: relative; height: var(--h); }
+  .slide { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; visibility: hidden; transform-origin: 50% 100%; }
+  .slide.on { visibility: visible; }
+  .slide a { display: block; max-width: 100%; }
+  .slide :global(img) { display: block; max-width: 100%; max-height: calc(var(--h) - 48px); width: auto; height: auto; box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.5); }
+  .slide figcaption { margin-top: 12px; font-size: 14px; line-height: 1.4; min-height: 2.8em; max-width: 52ch; }
+  .slide figcaption .mono { color: var(--accent-c, var(--clay)); font-size: 11px; text-transform: uppercase; margin-right: 8px; }
+  .bar { height: 2px; margin-top: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
+  .bar i { display: block; height: 100%; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
 
   .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
   .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
@@ -185,7 +221,11 @@ const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
   @media (max-width: 860px) {
     .intro { min-height: 0; }
     .cover { grid-template-columns: 1fr; }
-    .feature { justify-self: start; }
+    .show { --h: min(52svh, 520px); }
+    .intro.is-show { padding-block: 20px 24px; align-items: start; }
+    .intro.is-show .lines { display: none; }
+    .intro.is-show .cover { gap: 20px; }
+    .intro.is-show .show { --h: calc(100svh - 330px); }
     .lines a { grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; }
     .lines .t { grid-column: 2; font-size: 15px; opacity: 0.85; }
     .chapter { min-height: 0; }
