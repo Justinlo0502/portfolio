@@ -268,7 +268,7 @@
  },
  "rover-controller": {
   "file": "/boards/rover-controller/board.glb",
-  "bytes": 3825612,
+  "bytes": 3823696,
   "missing": [],
   "standIns": [],
   "parts": {

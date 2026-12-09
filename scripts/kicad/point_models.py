@@ -35,8 +35,9 @@ while True:
     m=re.compile(r'\(footprint "(?:[^":]*:)?([^"]+)"').search(txt,i)
     if not m: break
     st=m.start(); name=m.group(1); e=block_end(txt,st)
-    if name in FP:
-        f=FP[name]; off,rot=T.get(f,['0 0 0','0 0 0'])
+    blk0=txt[st:e]
+    if name in FP or 'PTS526' in blk0:
+        f=FP.get(name) or 'PTS526SM15SMTR2LFS.step'; off,rot=T.get(f,['0 0 0','0 0 0'])
         blk=txt[st:e]
         # drop existing model blocks
         while True:
@@ -59,5 +60,14 @@ while True:
         done.setdefault(f,[]).append(r.group(1) if r else '?')
         os.makedirs(mdir,exist_ok=True); shutil.copy(f'{SRC}/{f}',f'{mdir}/{f}')
     i=e+1
+# drop a model block repeated verbatim inside one footprint (two copies z-fight into a garbled part)
+def dedupe(m):
+    b=m.group(0); seen=set(); out=b; k=0
+    for mm in list(re.finditer(r'\n\s*\(model "[^"]+"\s*\(offset\s*\(xyz[^)]*\)\s*\)\s*\(scale\s*\(xyz[^)]*\)\s*\)\s*\(rotate\s*\(xyz[^)]*\)\s*\)\s*\)',b)):
+        key=re.sub(r'\s+',' ',mm.group(0)).replace('-0 ','0 ').strip()
+        if key in seen: out=out.replace(mm.group(0),'',1); done.setdefault('deduped',[]).append(1)
+        seen.add(key)
+    return out
+txt=re.sub(r'\n\t\(footprint .*?(?=\n\t\()',dedupe,txt,flags=re.S)
 open(pcb,'w',encoding='utf-8').write(txt)
 print(json.dumps(done))
