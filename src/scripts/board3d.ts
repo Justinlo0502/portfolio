@@ -57,13 +57,31 @@ export async function mountBoard3D(host: HTMLElement, url: string, parts: Parts,
   const model = gltf.scene;
   // Centre the board on the origin, millimetres -> scene units stay metres.
   const box = new THREE.Box3().setFromObject(model);
-  const centre = box.getCenter(new THREE.Vector3());
+  // Centre on the board, not on everything (an antenna would pull it off-centre).
+  const boardBox = new THREE.Box3();
+  {
+    const r0 = model.children.length === 1 && !model.children[0].name ? model.children[0] : model;
+    for (const o of r0.children) if (!parts[o.name]) boardBox.expandByObject(o);
+  }
+  const centre = (boardBox.isEmpty() ? box : boardBox).getCenter(new THREE.Vector3()).lerp(box.getCenter(new THREE.Vector3()), 0.45);
   model.position.sub(centre);
   const pivot = new THREE.Group();
   pivot.add(model);
   scene.add(pivot);
   const size = box.getSize(new THREE.Vector3());
-  const span = Math.max(size.x, size.z);
+  // Frame the board itself (its widest flat layer), so a long antenna or cable
+  // doesn't shrink the board to a speck.
+  let span = Math.max(size.x, size.z);
+  {
+    const r0 = model.children.length === 1 && !model.children[0].name ? model.children[0] : model;
+    let best = 0;
+    for (const o of r0.children) {
+      if (parts[o.name]) continue;
+      const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+      best = Math.max(best, s.x, s.z);
+    }
+    if (best > 0) span = Math.min(span, best * 1.6);
+  }
   key.position.set(-span * 0.9, span * 1.1, span * 0.5);
   rim.position.set(span * 0.8, span * 0.5, -span * 1.1);
   const sc = key.shadow.camera;
