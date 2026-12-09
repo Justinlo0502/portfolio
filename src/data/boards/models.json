@@ -1,13 +1,8 @@
 {
  "hpvdt-motherboard-rev1": {
   "file": "/boards/hpvdt-motherboard-rev1/board.glb",
-  "bytes": 1167504,
+  "bytes": 1186948,
   "missing": [
-   {
-    "ref": "BT1",
-    "part": "XT30",
-    "model": "AMASS_XT30U-F_1x02_P5.0mm_Vertical"
-   },
    {
     "ref": "RT1",
     "part": "103AT-2",
@@ -32,6 +27,7 @@
    "C10": "47uF",
    "J5": "Conn_01x02_Pin",
    "R12": "5.1K",
+   "U6": "TPS63802DLAR",
    "U2": "ESP32-S3-WROOM-1",
    "L2": "0.47uH",
    "C8": "10uF",
@@ -54,10 +50,12 @@
    "C2": "0.1u",
    "C5": "10u",
    "R2": "10k",
+   "U5": "TPS63802DLAR",
    "C17": "22uF",
    "C18": "10uF",
    "SW1": "SW_Push",
    "C9": "10uF",
+   "D8": "SMBJ5.0A",
    "D10": "LED",
    "R18": "10k",
    "R25": "91k",
@@ -90,14 +88,8 @@
  },
  "hpvdt-downlink-rev2": {
   "file": "/boards/hpvdt-downlink-rev2/board.glb",
-  "bytes": 1295272,
-  "missing": [
-   {
-    "ref": "J2",
-    "part": "SCREEN",
-    "model": "JST_XA_B04B-XASK-1_1x04_P2.50mm_Vertical"
-   }
-  ],
+  "bytes": 1303132,
+  "missing": [],
   "standIns": [
    {
     "ref": "L1",
@@ -160,14 +152,8 @@
  },
  "hpvdt-speed-cadence-v2": {
   "file": "/boards/hpvdt-speed-cadence-v2/board.glb",
-  "bytes": 726152,
-  "missing": [
-   {
-    "ref": "J2",
-    "part": "USB_C_Receptacle_USB2.0_16P",
-    "model": "USB_C_Receptacle_JAE_DX07S016JA1R1500"
-   }
-  ],
+  "bytes": 730412,
+  "missing": [],
   "standIns": [],
   "parts": {
    "J3": "Conn_01x03_Pin",
@@ -196,9 +182,11 @@
    "J4": "Conn_01x02_Pin",
    "C2": "100n",
    "SW3": "SW_Push",
+   "Y1": "CSTNE8M00G52Z000R0",
    "R8": "2.7M",
    "D1": "LED",
    "C1": "100n",
+   "U4": "TPSM861253RDXR",
    "J1": "Conn_ST_STDC14",
    "F1": "Polyfuse",
    "C8": "100n",
@@ -207,14 +195,8 @@
  },
  "hpvdt-power-meter-rev5": {
   "file": "/boards/hpvdt-power-meter-rev5/board.glb",
-  "bytes": 615644,
-  "missing": [
-   {
-    "ref": "J6",
-    "part": "USB_C_Receptacle_USB2.0_16P",
-    "model": "USB_C_Receptacle_JAE_DX07S016JA1R1500"
-   }
-  ],
+  "bytes": 619868,
+  "missing": [],
   "standIns": [],
   "parts": {
    "J5": "Conn_01x02",
@@ -366,27 +348,12 @@
  },
  "hpvdt-lighting-v4": {
   "file": "/boards/hpvdt-lighting-v4/board.glb",
-  "bytes": 1436812,
+  "bytes": 1483732,
   "missing": [
    {
     "ref": "F4",
     "part": "4628",
     "model": "4628"
-   },
-   {
-    "ref": "S2",
-    "part": "TS04-66-70-BK-100-SMT",
-    "model": "TS04-66-70-BK-100-SMT"
-   },
-   {
-    "ref": "S1",
-    "part": "TS04-66-70-BK-100-SMT",
-    "model": "TS04-66-70-BK-100-SMT"
-   },
-   {
-    "ref": "BT1",
-    "part": "12.8V",
-    "model": "AMASS_XT30U-F_1x02_P5.0mm_Vertical"
    },
    {
     "ref": "F3",
@@ -414,59 +381,9 @@
     "model": "4628"
    },
    {
-    "ref": "D1",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D13",
-    "part": "ESD321DPYR",
-    "model": "TVS_ESD321DPYR"
-   },
-   {
-    "ref": "D2",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D12",
-    "part": "ESD321DPYR",
-    "model": "TVS_ESD321DPYR"
-   },
-   {
-    "ref": "D4",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D8",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
     "ref": "J2",
     "part": "UJ20-C-H-C-4-SMT-TR",
     "model": "CUI_UJ20-C-H-C-4-SMT-TR"
-   },
-   {
-    "ref": "D6",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D3",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D5",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
-   },
-   {
-    "ref": "D7",
-    "part": "LED",
-    "model": "LED_JE2835_CRW"
    }
   ],
   "standIns": [
@@ -640,7 +557,17 @@
    "Q8": "NMOS",
    "U9": "TLC5917",
    "R10": "330",
-   "C14": "10u"
+   "C14": "10u",
+   "D1": "LED",
+   "D13": "ESD321DPYR",
+   "D2": "LED",
+   "D12": "ESD321DPYR",
+   "D4": "LED",
+   "D8": "LED",
+   "D6": "LED",
+   "D3": "LED",
+   "D5": "LED",
+   "D7": "LED"
   }
  },
  "hpvdt-rollover-rev2": {
