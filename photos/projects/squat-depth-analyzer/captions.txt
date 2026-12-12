@@ -3,5 +3,5 @@
 # <Figure src="...">) carry their captions there and are left out of the gallery
 # at the bottom; captions here are for the rest. Lines starting with # never show.
 
-cover.jpg: Mid-rep in the lab, with the stick figure on the monitor behind me.
+cover.jpg: Jimmy mid-rep in the lab, with the stick figure on the monitor behind him.
 block-diagram.png:
