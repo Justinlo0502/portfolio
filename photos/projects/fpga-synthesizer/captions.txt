@@ -3,4 +3,5 @@
 # <Figure src="...">) carry their captions there and are left out of the gallery
 # at the bottom; captions here are for the rest. Lines starting with # never show.
 
+cover.jpg: The whole synth on the counter: the FPGA board, the pink keyboard, and the speaker box.
 soldering_setup.JPEG: The bench in the middle of the build: FPGA, laptop, soldering iron and the pink keyboard.

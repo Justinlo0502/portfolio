@@ -1,13 +1,8 @@
 {
  "hpvdt-motherboard-rev1": {
   "file": "/boards/hpvdt-motherboard-rev1/board.glb",
-  "bytes": 1167504,
+  "bytes": 1186948,
   "missing": [
-   {
-    "ref": "BT1",
-    "part": "XT30",
-    "model": "AMASS_XT30U-F_1x02_P5.0mm_Vertical"
-   },
    {
     "ref": "RT1",
     "part": "103AT-2",
@@ -32,6 +27,7 @@
    "C10": "47uF",
    "J5": "Conn_01x02_Pin",
    "R12": "5.1K",
+   "U6": "TPS63802DLAR",
    "U2": "ESP32-S3-WROOM-1",
    "L2": "0.47uH",
    "C8": "10uF",
@@ -54,10 +50,12 @@
    "C2": "0.1u",
    "C5": "10u",
    "R2": "10k",
+   "U5": "TPS63802DLAR",
    "C17": "22uF",
    "C18": "10uF",
    "SW1": "SW_Push",
    "C9": "10uF",
+   "D8": "SMBJ5.0A",
    "D10": "LED",
    "R18": "10k",
    "R25": "91k",
@@ -90,14 +88,8 @@
  },
  "hpvdt-downlink-rev2": {
   "file": "/boards/hpvdt-downlink-rev2/board.glb",
-  "bytes": 1295272,
-  "missing": [
-   {
-    "ref": "J2",
-    "part": "SCREEN",
-    "model": "JST_XA_B04B-XASK-1_1x04_P2.50mm_Vertical"
-   }
-  ],
+  "bytes": 1303132,
+  "missing": [],
   "standIns": [
    {
     "ref": "L1",
@@ -160,14 +152,8 @@
  },
  "hpvdt-speed-cadence-v2": {
   "file": "/boards/hpvdt-speed-cadence-v2/board.glb",
-  "bytes": 726152,
-  "missing": [
-   {
-    "ref": "J2",
-    "part": "USB_C_Receptacle_USB2.0_16P",
-    "model": "USB_C_Receptacle_JAE_DX07S016JA1R1500"
-   }
-  ],
+  "bytes": 730412,
+  "missing": [],
   "standIns": [],
   "parts": {
    "J3": "Conn_01x03_Pin",
@@ -196,9 +182,11 @@
    "J4": "Conn_01x02_Pin",
    "C2": "100n",
    "SW3": "SW_Push",
+   "Y1": "CSTNE8M00G52Z000R0",
    "R8": "2.7M",
    "D1": "LED",
    "C1": "100n",
+   "U4": "TPSM861253RDXR",
    "J1": "Conn_ST_STDC14",
    "F1": "Polyfuse",
    "C8": "100n",
@@ -207,14 +195,8 @@
  },
  "hpvdt-power-meter-rev5": {
   "file": "/boards/hpvdt-power-meter-rev5/board.glb",
-  "bytes": 615644,
-  "missing": [
-   {
-    "ref": "J6",
-    "part": "USB_C_Receptacle_USB2.0_16P",
-    "model": "USB_C_Receptacle_JAE_DX07S016JA1R1500"
-   }
-  ],
+  "bytes": 619868,
+  "missing": [],
   "standIns": [],
   "parts": {
    "J5": "Conn_01x02",
@@ -286,7 +268,7 @@
  },
  "rover-controller": {
   "file": "/boards/rover-controller/board.glb",
-  "bytes": 3825612,
+  "bytes": 3823696,
   "missing": [],
   "standIns": [],
   "parts": {
@@ -362,6 +344,350 @@
    "R7": "5.1k",
    "SW3": "1825910-6",
    "C9": "10uF"
+  }
+ },
+ "hpvdt-lighting-v4": {
+  "file": "/boards/hpvdt-lighting-v4/board.glb",
+  "bytes": 1483732,
+  "missing": [
+   {
+    "ref": "F4",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "F3",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "F7",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "F2",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "F6",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "F5",
+    "part": "4628",
+    "model": "4628"
+   },
+   {
+    "ref": "J2",
+    "part": "UJ20-C-H-C-4-SMT-TR",
+    "model": "CUI_UJ20-C-H-C-4-SMT-TR"
+   }
+  ],
+  "standIns": [
+   {
+    "ref": "U14",
+    "part": "PTL0431 Break Lights",
+    "footprint_model": "JST_XH_B3B-XH-AM_1x03_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U8",
+    "part": "Kinsteck Turning Lights",
+    "footprint_model": "JST_XH_B2B-XH-AM_1x02_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U12",
+    "part": "WINBANG Driving Lights",
+    "footprint_model": "JST_XH_B2B-XH-AM_1x02_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U15",
+    "part": "PTL0431 Break Lights",
+    "footprint_model": "JST_XH_B3B-XH-AM_1x03_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U13",
+    "part": "Marasuto Head Lights",
+    "footprint_model": "JST_XH_B2B-XH-AM_1x02_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+   },
+   {
+    "ref": "J3",
+    "part": "Conn_01x04_Socket",
+    "footprint_model": "JST_XH_B4B-XH-AM_1x04_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U10",
+    "part": "Kinsteck Turning Lights",
+    "footprint_model": "JST_XH_B2B-XH-AM_1x02_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+   },
+   {
+    "ref": "U6",
+    "part": "WINBANG Driving Lights",
+    "footprint_model": "JST_XH_B2B-XH-AM_1x02_P2.50mm_Vertical",
+    "stand_in": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+   },
+   {
+    "ref": "Q1",
+    "part": "PMOS",
+    "footprint_model": "TRANS_BSS159NH6327XTSA2",
+    "stand_in": "SOT-23"
+   },
+   {
+    "ref": "Q10",
+    "part": "NMOS",
+    "footprint_model": "QNMOS1G2D3S_PG-SOT223_INF",
+    "stand_in": "SOT-223"
+   },
+   {
+    "ref": "Q7",
+    "part": "NMOS",
+    "footprint_model": "QNMOS1G2D3S_PG-SOT223_INF",
+    "stand_in": "SOT-223"
+   },
+   {
+    "ref": "Q4",
+    "part": "NMOS",
+    "footprint_model": "QNMOS1G2D3S_PG-SOT223_INF",
+    "stand_in": "SOT-223"
+   },
+   {
+    "ref": "Q9",
+    "part": "NMOS",
+    "footprint_model": "QNMOS1G2D3S_PG-SOT223_INF",
+    "stand_in": "SOT-223"
+   },
+   {
+    "ref": "Q8",
+    "part": "NMOS",
+    "footprint_model": "QNMOS1G2D3S_PG-SOT223_INF",
+    "stand_in": "SOT-223"
+   },
+   {
+    "ref": "U11",
+    "part": "BMI323",
+    "footprint_model": "BMI323_BOS",
+    "stand_in": "Bosch_LGA-14_3x2.5mm_P0.5mm"
+   },
+   {
+    "ref": "U9",
+    "part": "TLC5917",
+    "footprint_model": "D16",
+    "stand_in": "SOIC-16_3.9x9.9mm_P1.27mm"
+   }
+  ],
+  "parts": {
+   "F4": "4628",
+   "R12": "1k",
+   "U3": "TLV76133DCY",
+   "U2": "NCV1117ST12T3G",
+   "R14": "10k",
+   "Q1": "PMOS",
+   "D9": "LED",
+   "S2": "TS04-66-70-BK-100-SMT",
+   "Q10": "NMOS",
+   "U4": "TLV76150DCY",
+   "S1": "TS04-66-70-BK-100-SMT",
+   "R11": "330",
+   "C12": "10u",
+   "BT1": "12.8V",
+   "U14": "PTL0431 Break Lights",
+   "C10": "1u",
+   "R4": "5.1k",
+   "R18": "10k",
+   "C7": "1uF",
+   "U7": "TPS2116DRL",
+   "U5": "BDJ2FD0WHFP-TR",
+   "U11": "BMI323",
+   "Q7": "NMOS",
+   "U8": "Kinsteck Turning Lights",
+   "C17": "1uF",
+   "C5": "100nF",
+   "C3": "2.2uF",
+   "U18": "SN65HVD230",
+   "C18": "10uF",
+   "R21": "1M",
+   "F3": "4628",
+   "D10": "LED",
+   "C19": "1uF",
+   "U12": "WINBANG Driving Lights",
+   "C20": "100nF",
+   "R5": "5.1k",
+   "R9": "330",
+   "Q4": "NMOS",
+   "C6": "1uF",
+   "R3": "10k",
+   "C9": "1uF",
+   "C1": "1uF",
+   "C13": "10u",
+   "C8": "2.2uF",
+   "U15": "PTL0431 Break Lights",
+   "R19": "20k",
+   "U13": "Marasuto Head Lights",
+   "R6": "3.3M",
+   "F7": "4628",
+   "C21": "100nF",
+   "Q9": "NMOS",
+   "C4": "2.2uF",
+   "D11": "LED",
+   "J1": "Conn_01x08_Pin",
+   "C25": "100nF",
+   "C2": "1uF",
+   "R7": "1k",
+   "F2": "4628",
+   "R8": "1M",
+   "J3": "Conn_01x04_Socket",
+   "C11": "1u",
+   "U1": "ESP32-S3-WROOM-1",
+   "F6": "4628",
+   "U10": "Kinsteck Turning Lights",
+   "U6": "WINBANG Driving Lights",
+   "C16": "100nF",
+   "C15": "100nF",
+   "F5": "4628",
+   "R16": "120",
+   "Q8": "NMOS",
+   "U9": "TLC5917",
+   "R10": "330",
+   "C14": "10u",
+   "D1": "LED",
+   "D13": "ESD321DPYR",
+   "D2": "LED",
+   "D12": "ESD321DPYR",
+   "D4": "LED",
+   "D8": "LED",
+   "D6": "LED",
+   "D3": "LED",
+   "D5": "LED",
+   "D7": "LED"
+  }
+ },
+ "hpvdt-rollover-rev2": {
+  "file": "/boards/hpvdt-rollover-rev2/board.glb",
+  "bytes": 643808,
+  "missing": [],
+  "standIns": [
+   {
+    "ref": "U1",
+    "part": "BMI323",
+    "footprint_model": "BMI323_BOS",
+    "stand_in": "Bosch_LGA-14_3x2.5mm_P0.5mm"
+   },
+   {
+    "ref": "U5",
+    "part": "TLC5917",
+    "footprint_model": "D16",
+    "stand_in": "SOIC-16_3.9x9.9mm_P1.27mm"
+   }
+  ],
+  "parts": {
+   "J2": "Conn_01x03_Pin",
+   "D10": "LED",
+   "R4": "1.5k",
+   "D9": "LED",
+   "D8": "LED",
+   "D4": "LED",
+   "U1": "BMI323",
+   "D2": "LED",
+   "C10": "100n",
+   "U3": "ATtiny1616-S",
+   "U5": "TLC5917",
+   "D1": "LED",
+   "D3": "LED",
+   "D7": "LED",
+   "R3": "2.7M",
+   "C5": "10n",
+   "C3": "100n",
+   "C8": "10u",
+   "C9": "22u",
+   "U4": "TPSM861253RDXR",
+   "D5": "LED",
+   "C4": "100n",
+   "C7": "100n",
+   "D6": "LED",
+   "C2": "100n",
+   "C6": "1u",
+   "R2": "330",
+   "R1": "330",
+   "J1": "Conn_01x02_Pin"
+  }
+ },
+ "hpvdt-heart-rate": {
+  "file": "/boards/hpvdt-heart-rate/board.glb",
+  "bytes": 373456,
+  "missing": [],
+  "standIns": [
+   {
+    "ref": "D4",
+    "part": "BAT54-7-F",
+    "footprint_model": "SOT91P240X110-3N",
+    "stand_in": "SOT-23"
+   }
+  ],
+  "parts": {
+   "R7": "2.8k",
+   "R11": "220",
+   "R4": "47k",
+   "J2": "UJC-HP-G-5-SMT-TR",
+   "C1": "33n",
+   "D1": "D_Photo",
+   "R8": "2.8k",
+   "C6": "100nF",
+   "R1": "10k",
+   "R6": "1M",
+   "C5": "100nF",
+   "R12": "330",
+   "D2": "LED",
+   "C7": "100nF",
+   "R9": "1M",
+   "C4": "100u",
+   "R3": "47k",
+   "U6": "LMV358ID",
+   "R5": "5.1k",
+   "C3": "10u",
+   "U3/U4": "LMV358ID",
+   "C2": "100u",
+   "D4": "BAT54-7-F",
+   "D3": "LED",
+   "U2/U1": "LMV358ID",
+   "J1": "Conn_01x03_Pin"
+  }
+ },
+ "hpvdt-telemetry-rev1": {
+  "file": "/boards/hpvdt-telemetry-rev1/board.glb",
+  "bytes": 696824,
+  "missing": [],
+  "standIns": [],
+  "parts": {
+   "R4": "10k",
+   "C3": "100n",
+   "J1": "Conn_01x04_Pin",
+   "D1": "LED",
+   "U2": "NRF24L01_Breakout",
+   "C7": "1u",
+   "C5": "100n",
+   "R1": "330",
+   "D3": "LED",
+   "C6": "10n",
+   "C4": "100n",
+   "Y1": "8M",
+   "C1": "10u",
+   "U1": "STM32F103C8Tx",
+   "J3": "Conn_ST_STDC14",
+   "C2": "100n",
+   "R5": "10k",
+   "D2": "LED",
+   "R3": "330",
+   "R2": "330",
+   "C8": "0.1u"
   }
  }
 }
