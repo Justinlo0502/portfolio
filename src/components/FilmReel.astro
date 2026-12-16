@@ -31,7 +31,6 @@ const copies = [false, true];
       </div>
     </div>
     <div class="ctl mono">
-      <span class="hint">Roll 01 · hover to stop · click to open</span>
       <button type="button" data-film-pause aria-pressed="false" aria-label="Pause the photo reel">Pause</button>
     </div>
   </section>
@@ -60,7 +59,7 @@ const copies = [false, true];
   .frame:focus-visible { outline: 2px solid var(--edge); outline-offset: -2px; }
   .frame:focus-visible :global(img) { filter: none; }
   .frame:focus-visible .cap { opacity: 1; }
-  .ctl { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px max(5vw, 16px) 0; }
+  .ctl { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 10px max(5vw, 16px) 0; }
   .ctl button { font: inherit; background: none; border: 1.5px solid currentColor; color: inherit; padding: 0 14px; min-height: 40px; cursor: pointer; transition: transform 0.16s ease-out; }
   .ctl button:active { transform: scale(0.97); }
   @media (hover: hover) { .ctl button:hover { background: var(--ink); color: var(--paper); } }
@@ -70,7 +69,5 @@ const copies = [false, true];
   @media (max-width: 860px) {
     .film { --h: 46vw; }
     .cap { opacity: 1; }
-    .hint { display: none; }
-    .ctl { justify-content: flex-end; }
   }
 </style>

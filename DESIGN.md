@@ -85,18 +85,19 @@ grey. No fully saturated or fluorescent colours.
 Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
 (the Journal hangs off After hours), About. About is one spread: a
 headshot on a rose field (crop marks and a trace until the photo lands in
-`src/assets/about/`), a short first-person background and a credits list. The home page is short (2026-12-16): a magazine cover, then a film reel. Never quantify (no counts of internships or projects). No slogans about
+`src/assets/about/`), a short first-person background and a credits list. The home page is short (2026-12-16): a big name and the section titles, then a film reel. Never quantify (no counts of internships or projects). No slogans about
 "hardware and software".
 
 **Home (2026-12-16, simplified).** An audit found the old home too busy (about
 11 things moving above the fold, five shuffling-deck chapters repeating the nav,
 about 8 screens long), so it is now two pieces and about two screens:
 
-- The cover: a mono issue line ("Portfolio · Toronto · <season> <year>"), the
-  name stacked in Panchang, "ECE @ UofT | Systems RTL @ Altera", and the cover
-  lines beside it (a mono number, the section in small Panchang, a short teaser,
-  no stats), each opening its section. On phones the cover lines move below the
-  reel so the photos show on the first screen.
+- The cover (Justin, 2026-12-16: bigger name, titles only): the name stacked
+  in Panchang as large as its column allows, "ECE @ UofT" under it in spaced
+  Martian Mono capitals and nothing else (no issue line, no Altera line), and
+  the section titles in small Panchang beside it with no teasers, each opening
+  its section. On phones the titles move below the reel so the photos show on
+  the first screen.
 - The film reel (`src/components/FilmReel.astro`, `src/scripts/film.ts`),
   Justin's pick over a viewfinder and slide-mount take: one row of photos on a
   strip of 35mm film (`--film` base, sprocket holes, orange `#e0b25a` edge print
