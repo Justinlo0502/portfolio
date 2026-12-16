@@ -1,0 +1,7 @@
+# Captions for the Music slideshow.
+#
+# One line per photo: the file name, a colon, then your caption. Leave the part
+# after the colon empty and that photo shows with no caption.
+
+alto_sax.JPG: My Skule Nite band headshot, alto sax.
+skule_nite_band_all.JPG: The whole Skule Nite band.

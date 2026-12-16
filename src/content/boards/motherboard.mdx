@@ -19,13 +19,39 @@ coverAlt: The assembled Typhoon motherboard (silkscreen V2.0, J. Lo) with its ES
 boardCaption: The motherboard, Rev 0 and Rev 1, layer by layer. Note the copper cut back from under the ESP32's antenna on every layer.
 ---
 
-The hub. It holds the battery, powers every other board and collects their data.
+The motherboard acts as the brain of the whole system. It holds the battery,
+powers every other board and collects their data. The whole point of this project
+was to divide the workload and let each one of those members learn, hence there
+is one MCU in each board.
+
 It runs on an ESP32-S3-WROOM-1 module (the N4R8 variant, with 8 MB of PSRAM)
 because it needs Bluetooth for the power meter and plenty of headroom.
 
-Looking back at my first version is a little painful.
+When the system matures, the plan is to put the motherboard directly in contact
+with all the other sensors, all reporting to one ESP32 running multiple threads
+in FreeRTOS. The ESP32 will be able to handle the bandwidth of the data, even
+with a wireless connection to the power monitor.
+
+## First idea
+
+This was very early into my PCB designing career, and as you can tell it looks
+very funny with the mickey mouse ears. We didn't end up putting this through
+production because there were a lot of physical violations.
 
 <Figure src="nexus/motherboard/photos/photos/asset/first_idea.PNG" size="inset" caption="My first motherboard design. Oh, how far we've come." />
+
+## Rev 0
+
+This was the first batch of boards that I sent to JLCPCB for production, and I
+was really excited for it when it came... just to find out I'd swapped polarities
+on batteries, forgot differential routing on USB signals, wrong ports to the
+ESP...
+
+TL;DR: this board ended up being a very expensive coaster.
+
+The failure of this board also fortified my verification process, as well as
+knowing what to check, how to check and when to check. All my later boards have
+seen much success.
 
 Rev 0 took a single lithium cell through an XT30 connector. A TPS63060
 buck-boost made 5 V from it and an MCP1825S LDO made 3.3 V. Schottky diodes
@@ -41,6 +67,15 @@ schematic warns you never to plug in both at once.
   <Figure src="nexus/motherboard/photos/photos/asset/rev0_3d.png" caption="Rev 0 in 3D: the ESP32-S3 module, with a keep-out zone under its antenna." />
   <Figure src="nexus/motherboard/photos/photos/asset/rev0_layout.png" caption="Rev 0 copper, with the ground pours cut back around the antenna." />
 </Figures>
+
+## Rev 1
+
+Rev 1 packs in even more features, including a battery pack that charges itself
+through the battery management system (tested and validated in the lab). I'm very
+proud of that one, because we can only afford to put this system in a very
+limited space, so everything has to be small. A small battery means a short life,
+so this was crucial. Building the charging in also cuts down the number of boards
+we need during development.
 
 Rev 1 rebuilt the power side. A TI BQ25895 charger now sits between USB-C and
 the battery. It charges the cell, runs the board from USB when one is plugged in,
