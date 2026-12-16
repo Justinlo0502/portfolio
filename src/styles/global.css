@@ -128,3 +128,11 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Animatable lift for leaning prints (outside/index.astro). */
 @property --up { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+/* Hobby pages: a quiet note that scrolling up past the top puts the book back
+   on the After hours shelf (src/scripts/book.ts). */
+.bk-up { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 96px); z-index: 70; padding: 8px 14px; background: rgba(34, 32, 29, 0.72); color: #ece7dd; font: 500 13px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, -6px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
+.bk-up::before { content: '\2191\00a0'; }
+.bk-up.on { opacity: 0.9; transform: translate(-50%, 0); }
+.bk-up.pull { opacity: 1; transform: translate(-50%, 4px); }
+@media (prefers-reduced-motion: reduce) { .bk-up { transition: none; } }

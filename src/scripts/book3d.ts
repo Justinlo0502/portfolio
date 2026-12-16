@@ -373,7 +373,7 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.2;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     canvasEl.style.cssText = 'display:block;width:100%;height:100%;pointer-events:auto;touch-action:manipulation';
@@ -410,8 +410,8 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   const applyCam = (c: Cam) => Object.assign(camState, c);
 
   /* lights, as in the prototype */
-  scene.add(new THREE.HemisphereLight('#fff1dc', '#2a2622', 0.85));
-  const key = new THREE.DirectionalLight('#ffe2b8', 2.3);
+  scene.add(new THREE.HemisphereLight('#fff6e8', '#b9ad9a', 1.35));
+  const key = new THREE.DirectionalLight('#fff0da', 2.4);
   key.position.set(-2.6, 3.6, 3.2);
   key.target.position.set(0, 0.6, -0.5);
   key.castShadow = true;
@@ -595,7 +595,7 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   // ledge (wood) and a wall that only takes shadow
   const wc = canvas(512, 512);
   const wctx = wc.getContext('2d')!;
-  wctx.fillStyle = '#4b4032'; wctx.fillRect(0, 0, 512, 512);
+  wctx.fillStyle = '#b39670'; wctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 260; i++) {
     wctx.strokeStyle = `rgba(${Math.random() < 0.5 ? '20,14,8' : '120,100,74'},${0.05 + Math.random() * 0.12})`;
     wctx.lineWidth = 0.6 + Math.random() * 2.2;
@@ -609,12 +609,12 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   woodTex.repeat.set(1.6, 1);
   const ledge = new THREE.Mesh(
     new THREE.BoxGeometry(3.4, 0.1, 1.4),
-    new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8, color: '#cdbfa6' }),
+    new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8, color: '#f3e8d2' }),
   );
   ledge.position.set(0, -0.05, -0.7);
   ledge.receiveShadow = true;
   shelfRoot.add(ledge);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.ShadowMaterial({ opacity: 0.3 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.ShadowMaterial({ opacity: 0.14 }));
   wall.position.set(0, 2, -1.6);
   wall.receiveShadow = true;
   shelfRoot.add(wall);

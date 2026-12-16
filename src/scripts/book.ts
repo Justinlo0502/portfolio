@@ -12,6 +12,7 @@
 import { gsap } from 'gsap';
 import { navigate } from 'astro:transitions/client';
 import type { BookData, Shelf3D } from './book3d';
+import { holdScroll } from './motion';
 
 const KEY = 'after-hours-book';
 let bound = false;
@@ -196,14 +197,15 @@ function startReading(id: string, href: string) {
   reading = { id, href };
   target = 0; current = 0;
   document.documentElement.classList.add('bk-reading');
+  holdScroll(true);
   hint = document.createElement('div');
   hint.className = 'bk-hint';
   const touch = matchMedia('(pointer: coarse)').matches;
-  hint.innerHTML = `<span>${touch ? 'Swipe up to read' : 'Scroll to read'}</span><button type="button">Put it back</button>`;
+  hint.innerHTML = `<span>${touch ? 'Swipe up to read \u2191' : 'Scroll to read \u2193'}</span><button type="button">Put it back</button>`;
   hint.querySelector('button')!.addEventListener('click', (e) => { e.stopPropagation(); putBackNow(); });
   document.body.appendChild(hint);
   requestAnimationFrame(() => hint?.classList.add('on'));
-  addEventListener('wheel', onWheel, { passive: false });
+  addEventListener('wheel', onWheel, { passive: false, capture: true });
   addEventListener('touchstart', onTouchStart, { passive: true });
   addEventListener('touchmove', onTouchMove, { passive: false });
   addEventListener('keydown', onKey);
@@ -214,8 +216,9 @@ function stopReading() {
   reading = null;
   cancelAnimationFrame(tickRaf); tickRaf = 0;
   document.documentElement.classList.remove('bk-reading');
+  holdScroll(false);
   hint?.remove(); hint = null;
-  removeEventListener('wheel', onWheel);
+  removeEventListener('wheel', onWheel, { capture: true });
   removeEventListener('touchstart', onTouchStart);
   removeEventListener('touchmove', onTouchMove);
   removeEventListener('keydown', onKey);
@@ -263,6 +266,7 @@ function tick(now: number) {
 
 const onWheel = (e: WheelEvent) => {
   e.preventDefault();
+  e.stopPropagation();
   const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
   nudge(px / (innerHeight * 1.4));
 };
@@ -339,9 +343,61 @@ async function mountShelf() {
   }
 }
 
+// On a hobby page, scrolling up past the top puts the book back: we go to the
+// shelf, which starts on this book's full-screen title page and closes it.
+let upAcc = 0, upTimer = 0, upTouchY = 0, upHint: HTMLElement | null = null;
+const hobbySlug = () => location.pathname.match(/^\/outside\/([^/]+)\/?$/)?.[1] ?? null;
+
+function backToShelf() {
+  const slug = hobbySlug();
+  if (!slug) return;
+  unbindPageUp();
+  try { sessionStorage.setItem(KEY, slug); } catch {}
+  navigate('/outside/');
+}
+function pullUp(px: number) {
+  if (scrollY > 0 || px <= 0) { upAcc = 0; upHint?.classList.remove('pull'); return; }
+  upAcc += px;
+  upHint?.classList.add('pull');
+  clearTimeout(upTimer);
+  upTimer = window.setTimeout(() => { upAcc = 0; upHint?.classList.remove('pull'); }, 500);
+  if (upAcc > Math.min(260, innerHeight * 0.3)) backToShelf();
+}
+const onPageWheel = (e: WheelEvent) => pullUp(-(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY));
+const onPageTouchStart = (e: TouchEvent) => { upTouchY = e.touches[0]?.clientY ?? 0; upAcc = 0; };
+const onPageTouchMove = (e: TouchEvent) => {
+  const y = e.touches[0]?.clientY ?? upTouchY;
+  pullUp(y - upTouchY);
+  upTouchY = y;
+};
+const onPageScroll = () => upHint?.classList.toggle('on', scrollY < 40);
+
+function bindPageUp() {
+  unbindPageUp();
+  if (!hobbySlug() || reduced()) return;
+  upHint = document.createElement('div');
+  upHint.className = 'bk-up';
+  upHint.textContent = matchMedia('(pointer: coarse)').matches ? 'Pull down at the top to put the book back' : 'Scroll up to put the book back';
+  document.body.appendChild(upHint);
+  requestAnimationFrame(() => upHint?.classList.toggle('on', scrollY < 40));
+  addEventListener('wheel', onPageWheel, { passive: true });
+  addEventListener('touchstart', onPageTouchStart, { passive: true });
+  addEventListener('touchmove', onPageTouchMove, { passive: true });
+  addEventListener('scroll', onPageScroll, { passive: true });
+}
+function unbindPageUp() {
+  upAcc = 0;
+  upHint?.remove(); upHint = null;
+  removeEventListener('wheel', onPageWheel);
+  removeEventListener('touchstart', onPageTouchStart);
+  removeEventListener('touchmove', onPageTouchMove);
+  removeEventListener('scroll', onPageScroll);
+}
+
 function teardown() {
   mountToken++;
   stopReading();
+  unbindPageUp();
   shelf?.dispose();
   shelf = null;
   removeFlood();
@@ -395,4 +451,5 @@ export function initBooks() {
     });
   }
   void mountShelf();
+  bindPageUp();
 }

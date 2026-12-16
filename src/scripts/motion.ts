@@ -137,3 +137,9 @@ export function initMotion() {
 export function scrollToTop() {
   lenis?.scrollTo(0, { immediate: true });
 }
+
+// Hold smooth scrolling still while something else owns the wheel (the open
+// book on After hours reads in with it).
+export function holdScroll(on: boolean) {
+  if (on) lenis?.stop(); else lenis?.start();
+}
