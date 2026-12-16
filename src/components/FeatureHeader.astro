@@ -35,7 +35,7 @@ const logoBg = look.logoBg ?? '#f4f0e8';
     <div class="row">
       <div>
         {deck && <p class="deck">{deck}</p>}
-        <p class="sum">{summary}</p>
+        <p class:list={["sum", { "has-deck": !!deck }]}>{summary}</p>
       </div>
       {credits.length > 0 && (
         <dl class="credits" data-credits>{credits.map((c) => (<><dt>{c.label}</dt><dd>{c.value}</dd></>))}</dl>
@@ -76,5 +76,11 @@ const logoBg = look.logoBg ?? '#f4f0e8';
   @media (max-width: 760px) {
     .row { grid-template-columns: 1fr; }
     .hero :global(.standin) { aspect-ratio: 4 / 3 !important; }
+    /* Phones: title, meta, the one-line deck and the specs. The summary repeats the article's opening. */
+    .sum.has-deck { display: none; }
+    .back { margin-bottom: 28px; min-height: 44px; }
+    .fh { padding-bottom: 110px; }
+    .hero { margin-top: -80px; }
+    .logo { aspect-ratio: 16 / 9; }
   }
 </style>

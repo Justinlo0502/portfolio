@@ -65,4 +65,9 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
   .next p { margin: 0; }
   .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  /* Phones: the work comes first; the note about the company follows it. */
+  @media (max-width: 760px) {
+    .side { order: 2; border-top: 1px solid var(--rule); padding-top: 18px; }
+    .side a { display: inline-block; padding-block: 8px; }
+  }
 </style>
