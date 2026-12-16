@@ -1,0 +1,6 @@
+# Healfy
+
+**Edit the words on this page:** [src/content/projects/healfy/index.mdx](../../../src/content/projects/healfy/index.mdx) (click it, then the pencil icon). Captions for photos go in `captions.txt` here; notes for Claude go in `CLAUDE.md` here.
+
+Drop photos for **Healfy** here: **Add file → Upload files**, drag them in, then **Commit changes**.
+The site updates about two minutes later. Captions and ordering: see [assets/README.md](../../README.md).
