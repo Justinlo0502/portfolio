@@ -73,12 +73,9 @@ with `look:`, never handed out in rotation; `accent2` is a second colour):
 | iron (Iron Dragons) | `#262a58` | `#f2ebd7` | `#e6c13f` | `#cf4b33` |
 | orchestra (Skule Orchestra) | `#2c5240` | `#efe9da` | `#e0b25a` | `#1d1b18` |
 
-Sections own a look on the home page: Design teams moss, Academic clay,
-Personal ochre, After hours graphite. Companies wear their own brand colours
-(`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The home
-page's experience chapter is titled "Internships." and has no fixed look: it
-takes on the colourway of whichever company card is on top of its deck,
-cross-fading as the deck shuffles, with the caption naming that role. The footer is film
+Sections own a look: Design teams moss, Academic clay, Personal ochre, After
+hours graphite. Companies wear their own brand colours (`brand:` in experience
+frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.
@@ -88,28 +85,32 @@ grey. No fully saturated or fluorescent colours.
 Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
 (the Journal hangs off After hours), About. About is one spread: a
 headshot on a rose field (crop marks and a trace until the photo lands in
-`src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
-a magazine-cover intro, then one full-height
-chapter per section with a line of story, a shuffling deck of that section's
-cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
-tabs. Never quantify (no counts of internships or projects). No slogans about
+`src/assets/about/`), a short first-person background and a credits list. The home page is short (2026-12-16): a magazine cover, then a film reel. Never quantify (no counts of internships or projects). No slogans about
 "hardware and software".
 
-**Home cover (2026-12-08, Justin picked it over a scope-screen and a film-strip
-hero).** The intro reads like a magazine cover on paper with the signal behind:
-a mono issue line ("Portfolio · Toronto · <season> <year>"), the name stacked
-on two lines in Panchang, the one line "ECE @ UofT | Systems RTL @ Altera",
-then cover lines: one per home chapter, a mono number, the section in small
-Panchang and a short teaser (no stats), each jumping to its chapter. Behind the words and in
-front of the signal, photos from across the site float like loose prints
-(`src/scripts/float.ts`): each keeps its own shape (never cropped), tilted a
-little, at a depth (near ones bigger, brighter, with deeper shadows). They are
-always gently drifting on their own slow loops, lean away from the pointer by
-depth, rise at different speeds as you scroll off the cover, and straighten and
-come forward on hover with a mono tag; a click opens the page. Phones show six,
-above the name. Justin rejected a pinned scroll slideshow (2026-12-08: having to
-scroll through it felt weird). With reduced motion they rest in place. Photos,
-their spots and the cover lines are set at the top of `src/pages/index.astro`.
+**Home (2026-12-16, simplified).** An audit found the old home too busy (about
+11 things moving above the fold, five shuffling-deck chapters repeating the nav,
+about 8 screens long), so it is now two pieces and about two screens:
+
+- The cover: a mono issue line ("Portfolio · Toronto · <season> <year>"), the
+  name stacked in Panchang, "ECE @ UofT | Systems RTL @ Altera", and the cover
+  lines beside it (a mono number, the section in small Panchang, a short teaser,
+  no stats), each opening its section. On phones the cover lines move below the
+  reel so the photos show on the first screen.
+- The film reel (`src/components/FilmReel.astro`, `src/scripts/film.ts`),
+  Justin's pick over a viewfinder and slide-mount take: one row of photos on a
+  strip of 35mm film (`--film` base, sprocket holes, orange `#e0b25a` edge print
+  with frame numbers and the year), rolling slowly left and looping. Fixed
+  height, each frame as wide as its photo: never cropped. Photos are slightly
+  faded and warm, like old prints, and come to full colour on hover with a
+  caption. Hover, focus, off screen or the Pause button stop it; with reduced
+  motion it is a still strip you scroll sideways.
+- A light film grain over the home page (the only page with it).
+
+One moving thing per screen on the home page: don't add decks, floating photos
+or parallax back. Earlier rejected: a pinned scroll slideshow (2026-12-08) and
+floating photos (2026-12-16). Reel photos and cover lines are set at the top of
+`src/pages/index.astro`.
 
 ## Layout
 
@@ -136,8 +137,6 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
-- Home chapters: decks deal in, then shuffle every few seconds (paused on hover
-  or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
 - After hours intro: small icons (notes, dragon boat, weight plates, camera,
   ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on

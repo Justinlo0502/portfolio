@@ -1,0 +1,76 @@
+---
+// The home page's film reel: one row of photos on a strip of 35mm film that
+// rolls slowly under the cover. Sprocket holes and orange edge print (frame
+// numbers, the year) run along both edges. Every photo keeps its own shape:
+// the strip has a fixed height and each frame is as wide as its photo needs.
+// Photos sit a little faded and warm, like old prints, and come to full colour
+// on hover. Hover, focus or the Pause button stops it; with reduced motion it
+// is a still strip you scroll sideways. Behaviour: src/scripts/film.ts.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface ReelPhoto { src: ImageMetadata; caption: string; link: string; year?: string }
+interface Props { photos: ReelPhoto[]; label?: string }
+const { photos, label = 'Photo reel' } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+// The roll is printed twice so it can loop without a seam; the copy is hidden from screen readers.
+const copies = [false, true];
+---
+{photos.length > 0 && (
+  <section class="film" data-film aria-label={label}>
+    <div class="gate" data-lenis-prevent-touch>
+      <div class="track" data-film-track>
+        {copies.map((dup) => photos.map((p, i) => (
+          <a class="frame" href={p.link} aria-hidden={dup ? 'true' : undefined} tabindex={dup ? -1 : undefined}>
+            <span class="edge top" aria-hidden="true">JL 400 <span>▸ {i + 1}A</span></span>
+            <Image src={p.src} alt={dup ? '' : p.caption} height={600} loading={i < 4 && !dup ? 'eager' : 'lazy'} />
+            <span class="edge bottom" aria-hidden="true">{pad(i + 1)} <span>◂ {p.year ? `’${p.year.slice(2)}` : ''}</span></span>
+            <span class="cap mono" aria-hidden="true">{p.caption}</span>
+          </a>
+        )))}
+      </div>
+    </div>
+    <div class="ctl mono">
+      <span class="hint">Roll 01 · hover to stop · click to open</span>
+      <button type="button" data-film-pause aria-pressed="false" aria-label="Pause the photo reel">Pause</button>
+    </div>
+  </section>
+)}
+
+<style>
+  .film { --h: clamp(170px, 21vw, 300px); --hole: 46px; --edge: #e0b25a; position: relative; }
+  .gate { background: var(--film, #1a1917); padding-block: var(--hole); overflow: hidden; }
+  .track { display: flex; width: max-content; will-change: transform; }
+  .frame { position: relative; flex: none; display: block; padding-inline: clamp(10px, 1vw, 16px); text-decoration: none; color: inherit; }
+  /* Sprocket holes: a row above and below every frame, printed on the film. */
+  .frame::before, .frame::after { content: ''; position: absolute; left: 0; right: 0; height: var(--hole); opacity: 0.9; background-repeat: repeat-x; background-position: left top; }
+  .frame::before { top: calc(-1 * var(--hole)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='46'%3E%3Crect x='5' y='6' width='12' height='14' rx='2.5' fill='%23ebe6dc'/%3E%3C/svg%3E"); }
+  .frame::after { bottom: calc(-1 * var(--hole)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='46'%3E%3Crect x='5' y='26' width='12' height='14' rx='2.5' fill='%23ebe6dc'/%3E%3C/svg%3E"); }
+  /* Height is fixed, width follows the photo: never cropped. */
+  .frame :global(img) { display: block; height: var(--h); width: auto; max-width: none; border-radius: 2px; filter: sepia(0.22) saturate(0.8) contrast(0.94) brightness(1.02); transition: filter 0.5s cubic-bezier(.16, 1, .3, 1); }
+  .edge { position: absolute; z-index: 1; left: clamp(10px, 1vw, 16px); font: 9.5px/1 var(--mono); letter-spacing: 0.12em; white-space: nowrap; color: var(--edge); }
+  .edge span { margin-left: 1.2em; }
+  .edge.top { top: -16px; }
+  .edge.bottom { bottom: -16px; }
+  .cap { position: absolute; left: clamp(10px, 1vw, 16px); right: clamp(10px, 1vw, 16px); bottom: 8px; font-size: 11px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.3s; }
+  @media (hover: hover) {
+    .frame:hover :global(img) { filter: none; }
+    .frame:hover .cap { opacity: 1; }
+  }
+  .frame:focus-visible { outline: 2px solid var(--edge); outline-offset: -2px; }
+  .frame:focus-visible :global(img) { filter: none; }
+  .frame:focus-visible .cap { opacity: 1; }
+  .ctl { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px max(5vw, 16px) 0; }
+  .ctl button { font: inherit; background: none; border: 1.5px solid currentColor; color: inherit; padding: 0 14px; min-height: 40px; cursor: pointer; transition: transform 0.16s ease-out; }
+  .ctl button:active { transform: scale(0.97); }
+  @media (hover: hover) { .ctl button:hover { background: var(--ink); color: var(--paper); } }
+  /* Still strip: scroll it sideways instead. */
+  .film.still .gate { overflow-x: auto; }
+  .film.still .ctl { display: none; }
+  @media (max-width: 860px) {
+    .film { --h: 46vw; }
+    .cap { opacity: 1; }
+    .hint { display: none; }
+    .ctl { justify-content: flex-end; }
+  }
+</style>
