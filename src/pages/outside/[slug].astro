@@ -1,6 +1,6 @@
 ---
-// A hobby's own page, made for any hobby that has photos in
-// photos/outside/<slug>/: the club's colour field with its scene, the story
+// A hobby's own page, one for every book on the After hours shelf. Photos in
+// photos/outside/<slug>/ (or none yet): the club's colour field with its scene, the story
 // with results beside it, any video, then every photo as a slideshow.
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
@@ -15,7 +15,8 @@ import { lookFor, lookStyle } from '../../looks';
 export async function getStaticPaths() {
   const items = await getOutside();
   const looks = new Map(items.map((it, i) => [it.id, lookFor(i, it.data.look)]));
-  const withPages = items.filter((it) => it.roll.length > 0);
+  // Every hobby is a book on the After hours shelf, so every hobby has a page.
+  const withPages = items;
   return withPages.map((it, i) => ({
     params: { slug: it.id },
     props: { it, look: looks.get(it.id)!, next: withPages[(i + 1) % withPages.length], nextLook: looks.get(withPages[(i + 1) % withPages.length].id)! },
@@ -32,7 +33,7 @@ const marks = it.logos.filter((l) => l !== crest);
   <section class="head band" style={lookStyle(look)}>
     {data.scene && <Scene kind={data.scene} opacity={0.3} />}
     <div class="wrap top">
-      <a class="back" href={`/outside/#${it.id}`}><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>After hours</a>
+      <a class="back" href="/outside/"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>After hours</a>
       <div class="lede">
         <div>
           {data.headline && data.where ? (
@@ -119,7 +120,7 @@ const marks = it.logos.filter((l) => l !== crest);
     </section>
   )}
 
-  <section class="roll band" style={lookStyle(look)}>
+  {it.roll.length > 0 && <section class="roll band" style={lookStyle(look)}>
     <div class="wrap">
       <div class="rh">
         <h2 class="display" data-split>The roll</h2>
@@ -127,7 +128,7 @@ const marks = it.logos.filter((l) => l !== crest);
       </div>
       <Reel photos={it.roll} label={`${data.title} photos`} />
     </div>
-  </section>
+  </section>}
 
   {next && next.id !== it.id ? (
     <a class="next band" href={`/outside/${next.id}/`} style={lookStyle(nextLook)}>

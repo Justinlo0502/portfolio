@@ -36,10 +36,25 @@ still fits, then add it here.
   spread shows its page's scene faintly behind it. Previews of every option:
   https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL. Never reference "Go Deeper
   Please" for the squat analyzer (Justin, 2026-12-16).
-- **After hours scenes.** Below the After hours intro (which keeps the signal,
-  "changing instrument" as you hover each hobby), every hobby spread swaps the
-  signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
-  canvas 2D). Each is printed linework in the field's ink with the accent spent
+- **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
+  else: a hardcover per hobby, drawn in three.js (`src/scripts/book3d.ts`), on a
+  wooden ledge. Pointing slides a book a little out of the row; clicking takes it
+  off the shelf, turns it to its cover and opens it (no page flipping): a
+  frontispiece on the left (the hobby's photo, whole) and the title page on the
+  right in the club's colour. Then the page holds still and scrolling (wheel,
+  swipe, arrow keys; a tap reads all the way) grows the title page until it
+  fills the screen and becomes the hobby page (`src/scripts/book.ts`). Scrolling
+  back past the start, Escape or "Put it back" returns the book; coming back
+  from a hobby page plays it in reverse. Every hobby has a page.
+  Covers follow modern literary fiction (Fitzcarraldo Editions' flat typographic
+  fields, Penguin-style spine marks): one flat field in the club's colour, the
+  title in Instrument Serif, "JUSTIN LO" in small spaced capitals in the accent,
+  a hairline with a "JL" monogram as the imprint. Spines: title in the serif
+  reading down, author in spaced caps, "JL" at the foot. No photos on covers.
+  The CSS shelf in the page is the fallback (no WebGL; reduced motion just
+  navigates) and keeps the keyboard and screen-reader links.
+  Each hobby page keeps its own scene (`scene:` in frontmatter,
+  `src/scripts/scenes.ts`, canvas 2D). Each is printed linework in the field's ink with the accent spent
   on one detail: dragon boat crews pulling across engraved water under a low
   Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
   drifting with a swing-time tune that lights up at a playhead (pointer bends
@@ -57,6 +72,7 @@ still fits, then add it here.
 |---|---|---|
 | Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
+| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | Only on the After hours books (titles, spines, frontispiece captions). |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
 Display titles never break inside a word. When a long word (ENGINEERING,
@@ -181,8 +197,7 @@ Phones get the simplest version of each page, not the desktop squeezed
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
-- After hours intro: small icons (notes, dragon boat, weight plates, camera,
-  ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
+- After hours bookcase: see "After hours is a bookcase" above. Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on
   pointer move.
 - Team and club marks: any `logo*.png`/`.svg` in a hobby's photo folder
@@ -208,7 +223,7 @@ Phones get the simplest version of each page, not the desktop squeezed
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
-- Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
+- Hobby pages (`/outside/<slug>/`, one per book on the shelf): the club's
   field with its scene (dimmed so copy reads), the crest as a still medallion beside
   the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
@@ -226,10 +241,9 @@ Phones get the simplest version of each page, not the desktop squeezed
   frame counter in the accent, the caption beside it, the whole roll as a
   numbered contact strip underneath. Arrows, swipe, ← → and full screen.
   `#frame-3` opens it on that frame.
-- After hours spreads for hobbies with a page stay short (title, summary,
-  credits) and link to it; under each, four 4:5 prints that open the roll on
-  that frame plus an "All the photos" tile. A hobby with a wide cover names an
-  upright `spread:` photo for the 4:5 slot.
+- A hobby's book cover uses its upright `spread:` photo, else its cover, else
+  its first photo, set whole on the cloth. (The old After hours spreads, with
+  their prints, coin and record sleeve, were retired for the bookcase.)
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed
   shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
@@ -269,11 +283,10 @@ Phones get the simplest version of each page, not the desktop squeezed
     handle (a real range input). The frame takes the first photo's ratio; both
     are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT
     telemetry board, KiCad layout to assembled board.
-  - Record shelf on the After hours intro (`src/scripts/shelf.ts`): one spine
-    per hobby in its colours; pointing at one slides it out with its photo
-    shown whole and its line. Stacks into rows on phones. Replaced the chips.
-  - Leaning prints (`[data-lean]`, `objects.ts`): After hours spread photos and
-    4:5 prints tilt a few degrees toward a mouse pointer. The frame moves, the
+  - Bookcase on After hours (`src/scripts/book.ts`): replaced the record
+    shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
+    390px phone, so phones get the same shelf.
+  - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the
     photo inside is never shifted or trimmed. Nothing on touch.
   - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
     slowly turning helix above the roll, all at one height with their own

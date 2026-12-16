@@ -33,6 +33,7 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <meta name="theme-color" content={mastBg} />
     {!offlineFonts && <Font cssVariable="--font-panchang" preload />}
     {!offlineFonts && <Font cssVariable="--font-switzer" preload />}
+    {!offlineFonts && <Font cssVariable="--font-instrument-serif" />}
     <ClientRouter />
   </head>
   <body>
@@ -85,8 +86,8 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
       import { initObjects, destroyObjects } from '../scripts/objects';
       import { initReels, destroyReels } from '../scripts/reel';
       import { initSpirals, destroySpirals } from '../scripts/spiral';
-      import { initShelves } from '../scripts/shelf';
-      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initSpirals(); initShelves(); initFit(); initMotion(); });
+      import { initBooks } from '../scripts/book';
+      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initSpirals(); initBooks(); initFit(); initMotion(); });
       document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); destroyObjects(); destroyReels(); destroySpirals(); });
     </script>
   </body>
