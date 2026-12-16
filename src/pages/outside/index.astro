@@ -75,6 +75,8 @@ const books = await Promise.all(
   .in { pointer-events: none; }
   .in :global(*) { pointer-events: auto; }
   .case.is-3d .shelf, .case.is-3d .ledge { opacity: 0; pointer-events: none; }
+  /* The (invisible) HTML shelf must not catch clicks meant for the 3D books. */
+  .case.is-3d .shelf-wrap { pointer-events: none; }
   .ledge { height: 14px; margin-inline: clamp(0px, 3vw, 40px); background: #3a332a; box-shadow: 0 18px 30px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 
   /* A cloth-bound spine: the club's colour, gilt bands in its accent, the
@@ -122,4 +124,11 @@ const books = await Promise.all(
   /* Endpaper: the club's accent with a small printed dot. */
   .bk .in { transform: rotateY(180deg); background: var(--look) radial-gradient(circle, rgba(0, 0, 0, 0.13) 1.5px, transparent 2.5px) 0 0 / 18px 18px; }
   .bk-flood { position: fixed; inset: 0; z-index: 101; background: var(--bg); pointer-events: none; }
+  /* While a book is open the page holds still: scrolling reads into the book. */
+  html.bk-reading, html.bk-reading body { overflow: hidden; overscroll-behavior: none; }
+  .bk-hint { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 70; display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 20px; background: rgba(34, 32, 29, 0.82); color: #ece7dd; font: 500 15px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, 12px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
+  .bk-hint.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .bk-hint span::after { content: ' \2193'; }
+  .bk-hint button { min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .bk-hint button:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
 </style>

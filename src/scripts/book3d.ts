@@ -1,4 +1,4 @@
-// The After hours shelf in three.js: a port of the approved prototype
+// The After hours shelf in three.js, from the approved prototype
 // (/home/user/book3d/index.html). Same procedural hardcover books (rounded cloth
 // spine, gilt bands, page block, bending page sheets), same shelf, lights,
 // camera framings, sheet stagger and timings. What changed for the site:
@@ -31,10 +31,15 @@ export interface ShelfOptions {
 }
 
 export interface Shelf3D {
-  /** Pull the book off the shelf, open it and grow the title page to fill the screen. */
-  open(id: string): Promise<void>;
-  /** Start from the end of open() (title page full screen) and put the book back. */
+  /** Pull the book off the shelf, turn it to its cover and open it on the title page. */
+  take(id: string): Promise<void>;
+  /** Read in: 0 is the open book, 1 is its title page filling the screen. */
+  setProgress(p: number): void;
+  /** Close the open book and slide it back into its gap. */
+  putBack(): Promise<void>;
+  /** Coming back from a hobby page: start on its full-screen title page and put the book back. */
   closeFrom(id: string): Promise<void>;
+  isOpen(): boolean;
   /** Lift a book as if pointed at (used for keyboard focus). null lowers it. */
   highlight(id: string | null): void;
   dispose(): void;
@@ -47,7 +52,7 @@ const OV = 0.022;
 const BT = 0.022;
 const BULGE = 0.05;
 const NC = 20;
-const NS = 6;
+const NS = 0;                // no page flipping: the cover opens on the title page
 const SHEET_STEP = 0.0045;
 const TH_OPEN = (170 * Math.PI) / 180;
 const TILT = 0.21;
@@ -61,7 +66,7 @@ const CREAM = '#eee5cc';
 // shelf sits low on the page under the title while the open book stays centred.
 type Cam = { x: number; y: number; z: number; lx: number; ly: number; lz: number; sy: number };
 type Rect = { left: number; top: number; width: number; height: number };
-type Fonts = { display: string; text: string };
+type Fonts = { display: string; text: string; serif: string };
 type Fit = { size: number; lines: string[]; lh: number; weight: number; family: string };
 interface Hob { id: string; title: string; where: string; bg: string; fg: string; ac: string; img: HTMLImageElement | null; h: number }
 interface Sheet { p: number }
@@ -89,6 +94,8 @@ async function loadFonts(f: Fonts): Promise<void> {
   const loads = Promise.all([
     document.fonts.load(`800 64px ${f.display}`),
     document.fonts.load(`600 20px ${f.text}`),
+    document.fonts.load(`400 64px ${f.serif}`),
+    document.fonts.load(`italic 400 32px ${f.serif}`),
   ]).catch(() => undefined);
   await Promise.race([loads, new Promise((r) => setTimeout(r, 2500))]);
   await document.fonts.ready;
@@ -205,105 +212,118 @@ function drawCoverBarbell(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   }
 }
 
+/* Covers follow modern literary fiction (Fitzcarraldo Editions' plain typographic
+   fields, Penguin's spine marks): one flat field in the club's colour, the title
+   in a serif, the author in small spaced capitals, a hairline and a monogram as
+   the "imprint". No photo on the cover; the photo is the frontispiece inside. */
+const AUTHOR = 'Justin Lo';
+const PAPER = '#f2ebdc';
+const INK = '#2a2622';
+
+function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, family: string, color: string, track = 0.22, weight = 600) {
+  ctx.font = `${weight} ${Math.round(size)}px ${family}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setSpacing(ctx, `${(size * track).toFixed(1)}px`);
+  ctx.fillText(text, x, y);
+  setSpacing(ctx, '0px');
+}
+
+function italic(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, family: string, color: string, maxW: number) {
+  let s = size;
+  ctx.font = `italic 400 ${Math.round(s)}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 10) { s -= 1; ctx.font = `italic 400 ${Math.round(s)}px ${family}`; }
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+}
+
+function imprint(ctx: CanvasRenderingContext2D, cx: number, y: number, w: number, size: number, f: Fonts, color: string) {
+  ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, size * 0.05);
+  const gap = size * 1.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2, y); ctx.lineTo(cx - gap, y);
+  ctx.moveTo(cx + gap, y); ctx.lineTo(cx + w / 2, y);
+  ctx.stroke();
+  ctx.font = `400 ${Math.round(size)}px ${f.serif}`;
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('JL', cx, y + size * 0.04);
+}
+
 function coverCanvas(hob: Hob, Hb: number, f: Fonts): HTMLCanvasElement {
-  const cw = 900, ch = Math.round((cw * Hb) / (W + OV));
+  const cw = 1000, ch = Math.round((cw * Hb) / (W + OV));
   const c = canvas(cw, ch);
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = hob.bg; ctx.fillRect(0, 0, cw, ch);
-  // gilt frame rule
-  ctx.strokeStyle = hob.ac; ctx.lineWidth = 3;
-  ctx.strokeRect(34, 34, cw - 68, ch - 68);
-  ctx.lineWidth = 1;
-  ctx.strokeRect(42, 42, cw - 84, ch - 84);
-  // photo box: contained, keeps its aspect, never cropped
-  const pad = cw * 0.12;
-  const areaX = pad, areaY = ch * 0.12, areaW = cw - 2 * pad, areaH = ch * 0.56;
-  if (hob.img) {
-    const im = hob.img;
-    const s = Math.min(areaW / im.naturalWidth, areaH / im.naturalHeight);
-    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-    const dx = areaX + (areaW - dw) / 2, dy = areaY + (areaH - dh) / 2;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
-    ctx.drawImage(im, dx, dy, dw, dh);
-    ctx.restore();
-    ctx.strokeStyle = hob.ac; ctx.lineWidth = 2;
-    ctx.strokeRect(dx - 6, dy - 6, dw + 12, dh + 12);
-  } else {
-    // Gym: no photo, so a simple barbell
-    drawCoverBarbell(ctx, cw / 2, areaY + areaH / 2, areaW * 0.92, hob);
-  }
-  // title and where
-  const tx = pad, ty = areaY + areaH + ch * 0.07;
-  ctx.fillStyle = hob.ac;
-  ctx.fillRect(tx, ty - ch * 0.028, cw * 0.1, 4);
-  const title = fitText(ctx, hob.title.toUpperCase(), { maxW: areaW, maxH: ch * 0.2, maxLines: 2, start: 150, family: f.display });
-  drawFit(ctx, title, tx, ty, 'left', hob.fg);
-  const wy = ty + title.lines.length * title.lh + ch * 0.02;
-  ctx.font = `600 ${Math.round(cw * 0.026)}px ${f.text}`;
-  ctx.fillStyle = hob.ac;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  setSpacing(ctx, '2px');
-  ctx.fillText(hob.where.toUpperCase().slice(0, 44), tx, wy);
-  setSpacing(ctx, '0px');
+  spaced(ctx, AUTHOR.toUpperCase(), cw / 2, ch * 0.12, cw * 0.034, f.text, hob.ac);
+  const title = fitText(ctx, hob.title, { maxW: cw * 0.78, maxH: ch * 0.36, maxLines: 2, weight: 400, family: f.serif, start: 190 });
+  const th = title.lines.length * title.lh;
+  const ty = ch * 0.46 - th / 2;
+  drawFit(ctx, title, cw / 2, ty, 'center', hob.fg);
+  if (hob.where) italic(ctx, hob.where, cw / 2, ty + th + cw * 0.07, cw * 0.042, f.serif, hob.fg, cw * 0.78);
+  imprint(ctx, cw / 2, ch * 0.89, cw * 0.36, cw * 0.042, f, hob.ac);
   return c;
 }
 
 function spineCanvas(hob: Hob, T: number, Hb: number, f: Fonts): HTMLCanvasElement {
-  const cw = 180, ch = Math.round((cw * Hb) / T);
+  const cw = 200, ch = Math.round((cw * Hb) / T);
   const c = canvas(cw, ch);
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = hob.bg; ctx.fillRect(0, 0, cw, ch);
-  // gilt bands near head and tail
+  // a hairline at the head, the monogram at the foot (set across, like an imprint)
   ctx.fillStyle = hob.ac;
-  for (const k of [0.035, 0.065, 0.935, 0.965]) ctx.fillRect(0, ch * k, cw, ch * 0.009);
-  // hinge joints where the boards meet the spine
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.fillRect(0, 0, 3, ch); ctx.fillRect(cw - 3, 0, 3, ch);
-  // title reads top to bottom
+  ctx.fillRect(cw * 0.3, ch * 0.05, cw * 0.4, Math.max(2, cw * 0.012));
+  ctx.font = `400 ${Math.round(cw * 0.26)}px ${f.serif}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('JL', cw / 2, ch * 0.93);
+  // title then author, reading top to bottom
   ctx.save();
-  ctx.translate(cw / 2, ch / 2);
+  ctx.translate(cw / 2, 0);
   ctx.rotate(Math.PI / 2);
-  const fit = fitText(ctx, hob.title.toUpperCase(), { maxW: ch * 0.6, maxH: cw * 0.66, maxLines: 1, start: 110, family: f.display });
-  drawFit(ctx, fit, 0, -fit.size * 0.52, 'center', hob.fg);
+  const fit = fitText(ctx, hob.title, { maxW: ch * 0.56, maxH: cw * 0.6, maxLines: 1, weight: 400, start: 130, family: f.serif });
+  ctx.font = `400 ${fit.size}px ${f.serif}`;
+  ctx.fillStyle = hob.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(fit.lines[0], ch * 0.1, 0);
+  ctx.font = `600 ${Math.round(cw * 0.15)}px ${f.text}`;
+  ctx.fillStyle = hob.ac; ctx.textAlign = 'right';
+  setSpacing(ctx, `${(cw * 0.03).toFixed(1)}px`);
+  ctx.fillText(AUTHOR.toUpperCase(), ch * 0.85, 0);
+  setSpacing(ctx, '0px');
   ctx.restore();
   return c;
 }
 
-function endpaperCanvas(hob: Hob, Hb: number): HTMLCanvasElement {
-  const cw = 512, ch = Math.round((cw * Hb) / (W + OV));
+// Inside the front board: a frontispiece on paper, the hobby's photo whole.
+function endpaperCanvas(hob: Hob, Hb: number, f: Fonts): HTMLCanvasElement {
+  const cw = 900, ch = Math.round((cw * Hb) / (W + OV));
   const c = canvas(cw, ch);
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = hob.ac; ctx.fillRect(0, 0, cw, ch);
-  ctx.fillStyle = 'rgba(34,32,29,.22)';
-  for (let y = 12; y < ch; y += 22) for (let x = (((y / 22) % 2) ? 11 : 22); x < cw; x += 22) {
-    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, cw, ch);
+  const mx = cw * 0.14, top = ch * 0.12, areaW = cw - 2 * mx, areaH = ch * 0.62;
+  if (hob.img) {
+    const im = hob.img;
+    const s = Math.min(areaW / im.naturalWidth, areaH / im.naturalHeight);
+    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    ctx.drawImage(im, mx + (areaW - dw) / 2, top + (areaH - dh) / 2, dw, dh);
+  } else {
+    drawCoverBarbell(ctx, cw / 2, top + areaH / 2, areaW * 0.8, { bg: PAPER, fg: INK, ac: hob.bg });
   }
+  italic(ctx, hob.where || hob.title, cw / 2, top + areaH + ch * 0.07, cw * 0.04, f.serif, INK, areaW);
   return c;
 }
 
+// The first page, in the club's colour: what the hobby page grows out of.
 function titlePageCanvas(hob: Hob, H1: number, f: Fonts): HTMLCanvasElement {
-  const cw = 800, ch = Math.round(cw * H1);
+  const cw = 1200, ch = Math.round(cw * H1);
   const c = canvas(cw, ch);
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = hob.bg; ctx.fillRect(0, 0, cw, ch);
-  const x = cw * 0.1;
-  const title = fitText(ctx, hob.title, { maxW: cw * 0.8, maxH: ch * 0.28, maxLines: 2, weight: 800, family: f.display, start: 150 });
-  const titleTop = ch * 0.9 - title.lines.length * title.lh;
-  ctx.fillStyle = hob.ac;
-  ctx.fillRect(x, titleTop - ch * 0.07, cw * 0.14, 5);
-  ctx.font = `600 ${Math.round(cw * 0.03)}px ${f.text}`;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  setSpacing(ctx, '3px');
-  ctx.fillStyle = hob.ac;
-  ctx.fillText(hob.where.toUpperCase().slice(0, 48), x, titleTop - ch * 0.055);
-  setSpacing(ctx, '0px');
-  drawFit(ctx, title, x, titleTop, 'left', hob.fg);
-  ctx.font = `500 ${Math.round(cw * 0.03)}px ${f.text}`;
-  ctx.fillStyle = hob.fg; ctx.globalAlpha = 0.6;
-  ctx.textAlign = 'right';
-  ctx.fillText('1', cw * 0.9, ch * 0.94);
-  ctx.globalAlpha = 1;
+  if (hob.where) spaced(ctx, hob.where.toUpperCase().slice(0, 40), cw / 2, ch * 0.2, cw * 0.026, f.text, hob.ac, 0.24);
+  const title = fitText(ctx, hob.title, { maxW: cw * 0.62, maxH: ch * 0.34, maxLines: 2, weight: 400, family: f.serif, start: 230 });
+  const th = title.lines.length * title.lh;
+  drawFit(ctx, title, cw / 2, ch * 0.47 - th / 2, 'center', hob.fg);
+  italic(ctx, AUTHOR, cw / 2, ch * 0.47 + th / 2 + cw * 0.07, cw * 0.04, f.serif, hob.fg, cw * 0.6);
+  imprint(ctx, cw / 2, ch * 0.88, cw * 0.24, cw * 0.034, f, hob.ac);
   return c;
 }
 
@@ -337,6 +357,7 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   const fonts: Fonts = {
     display: cssVar('--display', '"Arial Black", Arial, sans-serif'),
     text: cssVar('--text', 'Arial, sans-serif'),
+    serif: cssVar('--serif', 'Georgia, "Times New Roman", serif'),
   };
   await loadFonts(fonts);
   const images = await Promise.all(data.map((d) => loadImage(d.cover)));
@@ -379,9 +400,12 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
     const d = distFor(1.2, 0.95);
     return { x: 0, y: 0, z: 0.35 + d, lx: 0, ly: 0, lz: 0.35, sy: 0 };
   };
+  // The open book's first page, centred and just covering the screen.
   const pageCam = (): Cam => {
-    const d = Math.min(0.5 / (TAN * aspect()), 0.71 / TAN) * 0.98;
-    return { x: 0.5, y: -0.26, z: 0.4 + d, lx: 0.5, ly: -0.26, lz: 0.4, sy: 0 };
+    const halfH = (active?.Hbk ?? BASE_H) / 2;
+    const d = Math.min(0.5 / (TAN * aspect()), halfH / TAN) * 0.97;
+    const z = (active?.T ?? 0.2) / 2;
+    return { x: 0.5, y: 0, z: z + d, lx: 0.5, ly: 0, lz: z, sy: 0 };
   };
   const applyCam = (c: Cam) => Object.assign(camState, c);
 
@@ -449,7 +473,7 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
     const coverMat = new THREE.MeshStandardMaterial({
       map: texFromCanvas(coverCanvas(hob, Hb, fonts)), roughness: 0.85, bumpMap: bumpTex, bumpScale: 0.6,
     });
-    const endMat = new THREE.MeshStandardMaterial({ map: texFromCanvas(endpaperCanvas(hob, Hb)), roughness: 0.9 });
+    const endMat = new THREE.MeshStandardMaterial({ map: texFromCanvas(endpaperCanvas(hob, Hb, fonts)), roughness: 0.9 });
     const frontPivot = new THREE.Group();
     frontPivot.position.set(-W / 2, 0, T / 2 - BT / 2);
     const front = new THREE.Mesh(boardGeo, [bodyCloth, bodyCloth, bodyCloth, bodyCloth, coverMat, endMat]);
@@ -674,9 +698,10 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   }
   function setHover(b: Book | null) {
     if (b === hovered) return;
-    if (hovered && mode === 'shelf') gsap.to(hovered.root.position, { y: 0, duration: 0.3, ease: 'power2.out', onUpdate: invalidate });
+    // Pointing slides a book a little way out of the row, toward you.
+    if (hovered && mode === 'shelf') gsap.to(hovered.root.position, { z: 0, y: 0, duration: 0.35, ease: 'power3.out', onUpdate: invalidate });
     hovered = b;
-    if (b && mode === 'shelf') gsap.to(b.root.position, { y: b.Hbk * 0.04, duration: 0.3, ease: 'power2.out', onUpdate: invalidate });
+    if (b && mode === 'shelf') gsap.to(b.root.position, { z: 0.16, y: b.Hbk * 0.02, duration: 0.35, ease: 'power3.out', onUpdate: invalidate });
     canvasEl.style.cursor = b ? 'pointer' : 'default';
     invalidate();
   }
@@ -695,8 +720,9 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   canvasEl.addEventListener('pointerleave', onLeave);
   canvasEl.addEventListener('click', onClick);
 
-  /* open: the prototype's timeline; the canvas takes over the screen as it starts */
-  function open(id: string): Promise<void> {
+  /* take: pull the book off the shelf, turn it to its cover and open it on the
+     title page. The canvas leaves the page and covers the screen as it starts. */
+  function take(id: string): Promise<void> {
     const b = find(id);
     if (!b || busy || mode !== 'shelf') return Promise.resolve();
     setHover(null);
@@ -708,13 +734,11 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
       const tl = gsap.timeline({
         onUpdate: invalidate,
         onComplete: () => {
-          mode = 'open'; fullScreen(); layout(); applyCam(pageCam()); invalidate();
-          busy = false; pendingDone = null; anim = null; resolve();
+          mode = 'open'; fullScreen(); layout(); applyCam(spreadCam()); invalidate();
+          busy = false; pendingDone = null; anim = null; progress = 0; resolve();
         },
       });
       anim = tl;
-      // The canvas leaves the page and grows over the header to the full
-      // screen while the book comes off the shelf (one continuous move).
       scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       const r0 = rectOf(host.getBoundingClientRect());
       detach(r0);
@@ -722,43 +746,35 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
       tl.to(grow, { t: 1, duration: 0.6, ease: 'expo.inOut', onUpdate: () => {
         setRect(lerpRect(r0, { left: 0, top: 0, width: innerWidth, height: innerHeight }, grow.t)); layout();
       } }, 0.1);
-      // 1. tip out by the top, slide toward the camera
-      tl.to(root.position, { z: 0.35, duration: 0.32, ease: 'power2.out' }, 0);
-      tl.to(root.rotation, { x: TILT, duration: 0.32, ease: 'power2.out' }, 0);
-      // 2. turn to face the camera and move to the centre
-      tl.to(root.rotation, { x: 0, duration: 0.7, ease: 'expo.inOut' }, 0.32);
-      tl.to(A.rotation, { y: 0, duration: 0.7, ease: 'expo.inOut' }, 0.32);
-      tl.to(root.position, { x: -0.5, y: hy, duration: 0.7, ease: 'expo.inOut' }, 0.32);
-      tl.to(camState, { ...spreadCam(), duration: 0.7, ease: 'expo.inOut' }, 0.32);
-      // 3. open the cover, the sheets follow with a stagger, the spread centres
-      tl.to(st, { beta: TH_OPEN, duration: 0.8, ease: 'power3.inOut' }, 1.02);
-      tl.to(root.position, { x: 0, duration: 0.8, ease: 'power3.inOut' }, 1.02);
-      for (let k = 0; k < NS; k++) {
-        tl.to(st.sheets[k], { p: 1, duration: 0.8, ease: 'power3.inOut' }, 1.1 + 0.06 * k);
-      }
-      // 4. dolly into the title page until it fills the frame
-      tl.to(camState, { ...pageCam(), duration: 0.6, ease: 'expo.inOut' }, 2.0);
+      // 1. slide the rest of the way out, tipping by the top like a hand pulls it
+      tl.to(root.position, { z: 0.45, duration: 0.4, ease: 'power3.out' }, 0);
+      tl.to(root.rotation, { x: TILT * 0.6, duration: 0.4, ease: 'power3.out' }, 0);
+      // 2. turn to the cover and bring it to the middle
+      tl.to(root.rotation, { x: 0, duration: 0.75, ease: 'expo.inOut' }, 0.4);
+      tl.to(A.rotation, { y: 0, duration: 0.75, ease: 'expo.inOut' }, 0.4);
+      tl.to(root.position, { x: -0.5, y: hy, duration: 0.75, ease: 'expo.inOut' }, 0.4);
+      tl.to(camState, { ...spreadCam(), duration: 0.75, ease: 'expo.inOut' }, 0.4);
+      // 3. a beat on the cover, then it opens on the title page
+      tl.to(st, { beta: TH_OPEN, duration: 0.9, ease: 'power3.inOut' }, 1.4);
+      tl.to(root.position, { x: 0, duration: 0.9, ease: 'power3.inOut' }, 1.4);
     });
   }
 
-  /* close: start from the end of open (book open, title page full screen), play it back into its slot */
-  function closeFrom(id: string): Promise<void> {
-    const b = find(id);
-    if (!b || busy || mode !== 'shelf') return Promise.resolve();
-    setHover(null);
-    busy = true; mode = 'closing'; active = b;
-    const { root, A, st } = b;
-    const hy = -b.Hbk / 2;
-    st.beta = TH_OPEN;
-    st.sheets.forEach((s) => { s.p = 1; });
-    root.position.set(0, hy, 0);
-    root.rotation.set(0, 0, 0);
-    A.rotation.set(0, 0, 0);
-    detach(rectOf(host.getBoundingClientRect()));
-    fullScreen();
-    layout();
-    applyCam(pageCam());
+  /* reading in: 0 is the open book, 1 is the title page filling the screen */
+  let progress = 0;
+  function setProgress(p: number) {
+    if (mode !== 'open') return;
+    progress = Math.min(1, Math.max(0, p));
+    applyCam(lerpCam(spreadCam(), pageCam(), progress));
     invalidate();
+  }
+
+  /* put back: close the cover, turn to the spine and slide into the gap */
+  function putBack(): Promise<void> {
+    const b = active;
+    if (!b || busy || mode !== 'open') return Promise.resolve();
+    busy = true; mode = 'closing';
+    const { root, A, st } = b;
     return new Promise<void>((resolve) => {
       pendingDone = resolve;
       const tl = gsap.timeline({
@@ -767,34 +783,57 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
           attachBack();
           layout();
           applyCam(shelfCam());
-          mode = 'shelf'; busy = false; active = null; anim = null; pendingDone = null;
+          mode = 'shelf'; busy = false; active = null; anim = null; pendingDone = null; progress = 0;
           st.beta = 0;
-          st.sheets.forEach((s) => { s.p = 0; });
           invalidate();
           resolve();
         },
       });
       anim = tl;
-      // cover shuts, sheets follow
-      tl.to(camState, { ...spreadCam(), duration: 0.3, ease: 'power2.inOut' }, 0.1);
-      tl.to(st, { beta: 0, duration: 0.6, ease: 'power3.inOut' }, 0.5);
-      for (let k = NS - 1; k >= 0; k--) {
-        tl.to(st.sheets[k], { p: 0, duration: 0.5, ease: 'power3.inOut' }, 0.3 + 0.04 * (NS - 1 - k));
-      }
-      tl.to(root.position, { x: -0.5, duration: 0.6, ease: 'power3.inOut' }, 0.5);
-      // return to the slot, tip back in, straighten
-      tl.to(root.position, { x: b.shelfX, y: 0, z: 0, duration: 0.7, ease: 'expo.inOut' }, 1.1);
-      tl.to(A.rotation, { y: Math.PI / 2, duration: 0.7, ease: 'expo.inOut' }, 1.1);
-      tl.to(root.rotation, { x: TILT, duration: 0.2, ease: 'power2.out' }, 1.1);
-      tl.to(root.rotation, { x: 0, duration: 0.25, ease: 'power2.inOut' }, 1.3);
-      // the camera pulls back to the shelf and the canvas shrinks into the page
+      const from = { ...camState };
+      const cam = { t: 0 };
+      tl.to(cam, { t: 1, duration: 0.45, ease: 'power3.inOut', onUpdate: () => applyCam(lerpCam(from, spreadCam(), cam.t)) }, 0);
+      tl.to(st, { beta: 0, duration: 0.6, ease: 'power3.inOut' }, 0.3);
+      tl.to(root.position, { x: -0.5, duration: 0.6, ease: 'power3.inOut' }, 0.3);
+      tl.to(root.position, { x: b.shelfX, y: 0, z: 0, duration: 0.7, ease: 'expo.inOut' }, 0.9);
+      tl.to(A.rotation, { y: Math.PI / 2, duration: 0.7, ease: 'expo.inOut' }, 0.9);
+      tl.to(root.rotation, { x: TILT * 0.6, duration: 0.25, ease: 'power2.out' }, 0.9);
+      tl.to(root.rotation, { x: 0, duration: 0.3, ease: 'power2.inOut' }, 1.2);
+      tl.to(camState, { ...shelfCam(), duration: 0.7, ease: 'expo.inOut' }, 0.9);
       const back = { t: 0 };
       const rFull = rectOf(host.getBoundingClientRect());
-      tl.to(camState, { ...shelfCam(), duration: 0.7, ease: 'expo.inOut' }, 1.1);
       tl.to(back, { t: 1, duration: 0.6, ease: 'expo.inOut', onUpdate: () => {
         const r1 = placeholder ? rectOf(placeholder.getBoundingClientRect()) : rFull;
         setRect(lerpRect(rFull, r1, back.t)); layout();
-      } }, 1.2);
+      } }, 1.0);
+    });
+  }
+
+  /* coming back from the hobby page: start on the full-screen title page,
+     read back out to the open book, then put it back on the shelf */
+  function closeFrom(id: string): Promise<void> {
+    const b = find(id);
+    if (!b || busy || mode !== 'shelf') return Promise.resolve();
+    setHover(null);
+    active = b;
+    const { root, A, st } = b;
+    st.beta = TH_OPEN;
+    root.position.set(0, -b.Hbk / 2, 0);
+    root.rotation.set(0, 0, 0);
+    A.rotation.set(0, 0, 0);
+    detach(rectOf(host.getBoundingClientRect()));
+    fullScreen();
+    layout();
+    mode = 'open';
+    setProgress(1);
+    return new Promise<void>((resolve) => {
+      const p = { v: 1 };
+      busy = true;
+      anim = gsap.to(p, {
+        v: 0, duration: 0.6, ease: 'power3.inOut', delay: 0.05,
+        onUpdate: () => { mode = 'open'; setProgress(p.v); },
+        onComplete: () => { busy = false; anim = null; void putBack().then(resolve); },
+      });
     });
   }
 
@@ -807,7 +846,7 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   const ro = new ResizeObserver(() => {
     layout();
     if (!busy && mode === 'shelf') applyCam(shelfCam());
-    if (!busy && mode === 'open') applyCam(pageCam());
+    if (!busy && mode === 'open') setProgress(progress);
     invalidate();
   });
   ro.observe(host);
@@ -824,9 +863,12 @@ export async function mountShelf3D(host: HTMLElement, data: BookData[], options:
   invalidate();
 
   return {
-    open,
+    take,
+    setProgress,
+    putBack,
     closeFrom,
     highlight,
+    isOpen: () => mode === 'open',
     dispose() {
       if (disposed) return;
       disposed = true;

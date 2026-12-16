@@ -20,6 +20,7 @@
   --film: #1a1917;
   --display: var(--font-panchang, 'Arial Black'), 'Arial Black', sans-serif;
   --text: var(--font-switzer, system-ui), system-ui, sans-serif;
+  --serif: var(--font-instrument-serif, Georgia), Georgia, serif;
   --mono: 'Martian Mono Variable', ui-monospace, monospace;
   --gutter: max(5vw, 16px);
   --measure: 66ch;

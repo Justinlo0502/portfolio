@@ -33,6 +33,7 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <meta name="theme-color" content={mastBg} />
     {!offlineFonts && <Font cssVariable="--font-panchang" preload />}
     {!offlineFonts && <Font cssVariable="--font-switzer" preload />}
+    {!offlineFonts && <Font cssVariable="--font-instrument-serif" />}
     <ClientRouter />
   </head>
   <body>

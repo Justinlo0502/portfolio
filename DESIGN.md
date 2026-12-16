@@ -17,20 +17,22 @@ still fits, then add it here.
   both. This is the signature motion on the engineering pages. Don't add
   competing background effects there.
 - **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
-  else: a cloth-bound spine per hobby in its club's colours (gilt bands in the
-  accent, name up the spine, the hobby's icon at the foot), standing at slightly
-  different heights on a ledge. Pointing lifts a book; clicking one pulls it off
-  the shelf, turns it to its cover (the hobby's photo, whole), swings the cover
-  open onto an endpaper in the accent, and the first page grows into that
-  hobby's page (`src/scripts/book.ts`). Coming back closes the book and slides
-  it into its gap. Every hobby has a page, photos or not. One interaction only:
-  no hover sleeves, no spreads below. The books are rendered in three.js
-  (`src/scripts/book3d.ts`): hardcovers with rounded cloth spines, gilt bands,
-  a page block and page sheets that bend as they fan open. The title page fills
-  the screen before the hobby page takes over. The CSS shelf in the page is the
-  fallback (no WebGL, or reduced motion, which just navigates) and still carries
-  the keyboard and screen-reader links. Picked from three prototypes (pull and
-  open, covers face out, library wall; /mnt/project-files/design/bookcase/).
+  else: a hardcover per hobby, drawn in three.js (`src/scripts/book3d.ts`), on a
+  wooden ledge. Pointing slides a book a little out of the row; clicking takes it
+  off the shelf, turns it to its cover and opens it (no page flipping): a
+  frontispiece on the left (the hobby's photo, whole) and the title page on the
+  right in the club's colour. Then the page holds still and scrolling (wheel,
+  swipe, arrow keys; a tap reads all the way) grows the title page until it
+  fills the screen and becomes the hobby page (`src/scripts/book.ts`). Scrolling
+  back past the start, Escape or "Put it back" returns the book; coming back
+  from a hobby page plays it in reverse. Every hobby has a page.
+  Covers follow modern literary fiction (Fitzcarraldo Editions' flat typographic
+  fields, Penguin-style spine marks): one flat field in the club's colour, the
+  title in Instrument Serif, "JUSTIN LO" in small spaced capitals in the accent,
+  a hairline with a "JL" monogram as the imprint. Spines: title in the serif
+  reading down, author in spaced caps, "JL" at the foot. No photos on covers.
+  The CSS shelf in the page is the fallback (no WebGL; reduced motion just
+  navigates) and keeps the keyboard and screen-reader links.
   Each hobby page keeps its own scene (`scene:` in frontmatter,
   `src/scripts/scenes.ts`, canvas 2D). Each is printed linework in the field's ink with the accent spent
   on one detail: dragon boat crews pulling across engraved water under a low
@@ -50,6 +52,7 @@ still fits, then add it here.
 |---|---|---|
 | Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
+| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | Only on the After hours books (titles, spines, frontispiece captions). |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
 Display titles never break inside a word. When a long word (ENGINEERING,

@@ -177,13 +177,112 @@ function removeFlood() {
   flood = null;
 }
 
-// Pull the book off the shelf in 3D, then go to its page.
+// Take the book off the shelf in 3D. It opens on its title page and waits:
+// scrolling (wheel, a swipe up, or the arrow keys) reads in, growing the page
+// until it fills the screen and becomes the hobby page. A tap reads all the
+// way in; scrolling back past the start, Escape or "Put it back" returns it.
 async function openOnShelf(id: string, href: string) {
   busy = true;
-  try { await shelf?.open(id); } catch {}
-  try { sessionStorage.setItem(KEY, id); } catch {}
-  navigate(href);
+  try { await shelf?.take(id); } catch {}
+  busy = false;
+  if (shelf?.isOpen()) startReading(id, href);
 }
+
+let reading: { id: string; href: string } | null = null;
+let target = 0, current = 0, tickRaf = 0, touchY = 0, lastT = 0;
+let hint: HTMLElement | null = null;
+
+function startReading(id: string, href: string) {
+  reading = { id, href };
+  target = 0; current = 0;
+  document.documentElement.classList.add('bk-reading');
+  hint = document.createElement('div');
+  hint.className = 'bk-hint';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  hint.innerHTML = `<span>${touch ? 'Swipe up to read' : 'Scroll to read'}</span><button type="button">Put it back</button>`;
+  hint.querySelector('button')!.addEventListener('click', (e) => { e.stopPropagation(); putBackNow(); });
+  document.body.appendChild(hint);
+  requestAnimationFrame(() => hint?.classList.add('on'));
+  addEventListener('wheel', onWheel, { passive: false });
+  addEventListener('touchstart', onTouchStart, { passive: true });
+  addEventListener('touchmove', onTouchMove, { passive: false });
+  addEventListener('keydown', onKey);
+  addEventListener('click', onTap);
+}
+
+function stopReading() {
+  reading = null;
+  cancelAnimationFrame(tickRaf); tickRaf = 0;
+  document.documentElement.classList.remove('bk-reading');
+  hint?.remove(); hint = null;
+  removeEventListener('wheel', onWheel);
+  removeEventListener('touchstart', onTouchStart);
+  removeEventListener('touchmove', onTouchMove);
+  removeEventListener('keydown', onKey);
+  removeEventListener('click', onTap);
+}
+
+function putBackNow() {
+  const id = reading?.id;
+  stopReading();
+  busy = true;
+  void shelf?.putBack().then(() => {
+    busy = false;
+    if (id) spineFor(id)?.focus({ preventScroll: true });
+  });
+}
+
+function nudge(d: number) {
+  if (!reading) return;
+  target += d;
+  if (target < -0.15 && current < 0.02) { putBackNow(); return; }
+  target = Math.min(1, Math.max(0, target));
+  if (!tickRaf) tickRaf = requestAnimationFrame(tick);
+}
+
+// Ease toward the scrolled position, so a flick of the wheel feels smooth.
+function tick(now: number) {
+  tickRaf = 0;
+  if (!reading || !shelf) return;
+  const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60;
+  lastT = now;
+  current += (target - current) * (1 - Math.exp(-dt / 0.11));
+  if (Math.abs(target - current) < 0.002) current = target;
+  shelf.setProgress(current);
+  hint?.classList.toggle('on', current < 0.04);
+  if (current >= 0.999) {
+    const { id, href } = reading;
+    stopReading();
+    try { sessionStorage.setItem(KEY, id); } catch {}
+    navigate(href);
+    return;
+  }
+  if (current !== target) tickRaf = requestAnimationFrame(tick);
+  else lastT = 0;
+}
+
+const onWheel = (e: WheelEvent) => {
+  e.preventDefault();
+  const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+  nudge(px / (innerHeight * 1.4));
+};
+const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? 0; };
+const onTouchMove = (e: TouchEvent) => {
+  const y = e.touches[0]?.clientY ?? touchY;
+  e.preventDefault();
+  nudge((touchY - y) / (innerHeight * 0.8));
+  touchY = y;
+};
+const onKey = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') { putBackNow(); return; }
+  if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); nudge(e.key === 'Enter' ? 1 : 0.25); }
+  if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); nudge(-0.25); }
+};
+const onTap = (e: MouseEvent) => {
+  if ((e.target as HTMLElement).closest?.('.bk-hint')) return;
+  e.preventDefault();
+  nudge(1);
+};
 
 function open(spine: HTMLElement) {
   const href = spine.getAttribute('href')!;
@@ -242,6 +341,7 @@ async function mountShelf() {
 
 function teardown() {
   mountToken++;
+  stopReading();
   shelf?.dispose();
   shelf = null;
   removeFlood();
