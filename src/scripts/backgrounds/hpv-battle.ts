@@ -34,7 +34,7 @@ export default function scene() {
       const P = (x, z) => [vx + (f * (x + OFF)) / z, hz + (f * camH) / z];
 
       // Sun: an engraved disc clearing the ridge, hatched with level lines.
-      const sunX = W * (W > 600 ? 0.66 : 0.8) - view * u * 0.012, sunY = hz - Hh * 0.33, sr = u * 0.055;
+      const sunX = W * (W > 600 ? 0.66 : 0.28) - view * u * 0.012, sunY = hz - Hh * 0.33, sr = u * 0.055;
       g.save();
       g.beginPath(); g.arc(sunX, sunY, sr, 0, TAU); g.clip();
       g.strokeStyle = rgba(s.ink, 0.45); g.lineWidth = 1;
