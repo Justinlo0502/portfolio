@@ -82,4 +82,14 @@ const logoBg = look.logoBg ?? '#f4f0e8';
     .photo { max-width: 520px; }
     .look { min-height: auto; }
   }
+  /* Phones: a look is photo, title, meta, the deck and the button. Summary and specs live on the page itself. */
+  @media (max-width: 760px) {
+    .look { padding-block: 48px 56px; }
+    .spread { gap: 22px; }
+    .copy:has(.deck) .sum, .credits { display: none; }
+    .deck { margin-top: 16px; }
+    .cta { margin-top: 22px; }
+    .logo-card { aspect-ratio: 16 / 10; padding: 10% 22%; }
+    .photo :global(.img) { max-height: 62svh; }
+  }
 </style>

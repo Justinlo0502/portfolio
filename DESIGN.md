@@ -147,6 +147,28 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   at ~86svh); where a fixed frame is unavoidable (the deck cards, the slideshow
   stage, contact-sheet frames) the photo is letterboxed with `object-fit: contain`.
 
+## Phones (760px and under)
+
+Phones get the simplest version of each page, not the desktop squeezed
+(phone audit, 2026-12-16). The rules:
+
+- The masthead is one line: the name and a **Menu** button. The tabs (plus the
+  Journal) open as a full-screen sheet in the page's colours, in big Panchang, the
+  current tab marked with an arrow. A native `popover`, no script; it drops in on
+  the drawer curve and closes when a link is followed. No tab is ever hidden off
+  the edge of a scrolling strip.
+- Section pages (`Spread.astro`): photo, title, meta, the one-line deck and the
+  button. The longer summary and the specs stay on the project's own page.
+  Logo cards go wide (16:10) instead of a 4:5 square that fills the screen.
+- Feature headers drop the summary when there is a deck (the article opens with
+  the same story). The specs stay; they are the lookbook credits.
+- Side columns (role, tools, links) become label | value rows between two rules,
+  above the article. On jobs, the note about the company moves under the article.
+- HPVDT's board grid becomes a list: a small uncropped print of the board beside
+  its number, name, line and links. Specs live on each board page.
+- Touch targets are at least 44px tall (Menu, back links) and link rows get
+  vertical padding. The footer is shorter and its links sit on one line.
+
 ## Motion
 
 - **Lenis** smooth scroll, synced to GSAP ScrollTrigger.
