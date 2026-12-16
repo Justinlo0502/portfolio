@@ -19,13 +19,16 @@ still fits, then add it here.
   signals in the background doesn't make sense", so each project, job and team
   page gets a scene of its own subject, at the dragon boat scene's level: an
   illustrated place or object with depth, flat printed linework in the field's
-  ink, the accent spent on one detail, always moving on its own. Battle Mountain at
-  dawn (HPVDT: a speedbike runs SR 305 into the 200 m trap), Waterford Hills chase
-  view (every HPVDT board page), an Agilex chiplet package with signals flying
-  (Altera: general architecture, never the project), Wall-E with the VCU inside
-  sending to a cell tower (EDL), and one each for the projects (MESI caches, a run on
-  a contour map, the mecanum rover, a VGA squat judge with three lights, the SSB
-  phasing trick, hanging PCB ornaments in snow, the synth keys). Scenes live in
+  ink, the accent spent on one detail, always moving on its own. HPVDT (team page and
+  every board page): the real Waterford Hills layout, traced from the circuit's
+  facility map, with top-down speedbikes lapping it clockwise (Justin rejected a
+  Battle Mountain road scene and a side-on hill chase as "not the real thing").
+  Altera: an Agilex chiplet package with signals flying (general architecture,
+  never the project). EDL: Wall-E with the VCU inside sending to a cell tower.
+  Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
+  one heart-rate trace. One each for the other projects (MESI caches, the mecanum
+  rover, a VGA squat judge with three lights, the SSB phasing trick, hanging PCB
+  ornaments in snow, the synth keys). Scenes live in
   `src/scripts/backgrounds/<name>.ts` and load only on their page; the HPVDT
   speedbike is one shared side-profile drawing (`streamliner` in `h.ts`) taken from
   the team's photos: tall rounded tail where the rider's head is, long taper to a

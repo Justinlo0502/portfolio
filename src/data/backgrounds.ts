@@ -4,8 +4,8 @@
 // https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL
 export const PAGE_BACKGROUNDS: Record<string, string> = {
   // Design team, and every HPVDT board page.
-  'teams/hpvdt': 'hpv-battle',          // Battle Mountain at dawn: a speedbike into the 200 m trap
-  'boards/*': 'hpv-waterford',          // Waterford Hills, chase view over the hills
+  'teams/hpvdt': 'hpv-circuit',         // the real Waterford Hills layout, speedbikes lapping it
+  'boards/*': 'hpv-circuit',
   // Experience.
   'experience/altera': 'agilex-package', // an Agilex package, signals flying between its tiles
   'experience/edl': 'edl-rover',         // Wall-E with the VCU inside, sending to the tower

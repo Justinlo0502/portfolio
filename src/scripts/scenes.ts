@@ -12,8 +12,7 @@ type Kind = 'boats' | 'staves' | 'barbells' | 'viewfinder' | 'pitch';
 // Page backgrounds (one per engineering page) live in ./backgrounds/ and load only
 // on the page that uses them.
 const PAGE_SCENES: Record<string, () => Promise<{ default: () => Scene }>> = {
-  'hpv-battle': () => import('./backgrounds/hpv-battle'),
-  'hpv-waterford': () => import('./backgrounds/hpv-waterford'),
+  'hpv-circuit': () => import('./backgrounds/hpv-circuit'),
   'agilex-package': () => import('./backgrounds/agilex-package'),
   'fpga-fabric': () => import('./backgrounds/fpga-fabric'),
   'edl-rover': () => import('./backgrounds/edl-rover'),
