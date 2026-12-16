@@ -4,6 +4,7 @@
 // then the write-up.
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import { sceneFor } from '../../../data/backgrounds';
 import FeatureHeader from '../../../components/FeatureHeader.astro';
 import Figure from '../../../components/Figure.astro';
 import Figures from '../../../components/Figures.astro';
@@ -34,6 +35,7 @@ const me = entries.find((e) => e.kind === 'team' && e.id === team.id)!;
 <Base title={`${data.name} · ${team.data.name} · Justin Lo`} description={data.summary} mastBg={me.look.bg} mastFg={me.look.ink} current="teams">
   <FeatureHeader
     look={me.look}
+    scene={sceneFor('boards', board.id)}
     transitionName={`title-board-${board.id}`}
     meta={[team.data.name, `Board ${String(index + 1).padStart(2, '0')} of ${String(total).padStart(2, '0')}`]}
     title={data.name}

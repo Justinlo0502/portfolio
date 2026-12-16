@@ -1,4 +1,5 @@
 ---
+import { sceneFor } from '../../data/backgrounds';
 import Base from '../../layouts/Base.astro';
 import SectionHero from '../../components/SectionHero.astro';
 import Spread from '../../components/Spread.astro';
@@ -16,6 +17,7 @@ const boards = teams.reduce((n, t) => n + t.data.contributions.length, 0);
     return (
       <Spread
         look={l.look}
+        scene={sceneFor('teams', t.id)}
         href={`/teams/${t.id}/`}
         title={t.data.name}
         transitionName={`title-team-${t.id}`}

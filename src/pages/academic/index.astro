@@ -1,4 +1,5 @@
 ---
+import { sceneFor } from '../../data/backgrounds';
 import Base from '../../layouts/Base.astro';
 import SectionHero from '../../components/SectionHero.astro';
 import Spread from '../../components/Spread.astro';
@@ -16,6 +17,7 @@ const statusLabel: Record<string, string> = { 'in-progress': 'In progress', plac
     return (
       <Spread
         look={l.look}
+        scene={sceneFor('projects', p.id)}
         href={`/projects/${p.id}/`}
         title={p.data.title}
         transitionName={`title-project-${p.id}`}

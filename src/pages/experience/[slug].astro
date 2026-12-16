@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { sceneFor } from '../../data/backgrounds';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import Figure from '../../components/Figure.astro';
 import Figures from '../../components/Figures.astro';
@@ -33,6 +34,7 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
     domain={data.domain}
     credits={[...(data.team ? [{ label: 'Team', value: data.team }] : []), ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
     logo={data.logo}
+    scene={sceneFor('experience', job.id)}
     back={{ href: '/experience/', label: 'All experience' }}
     logoUrl={data.logoUrl}
   />

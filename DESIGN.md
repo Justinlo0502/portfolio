@@ -12,10 +12,30 @@ still fits, then add it here.
   saturated colour field, a big photo, a huge title, and credits where a
   lookbook would list garments, except they list parts and specs.
 - **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
-  like a probe: traces near it ring and flatten. The trace shape tells you the
-  kind of work: smooth sine for hardware, square for software, in between for
-  both. This is the signature motion on the engineering pages. Don't add
-  competing background effects there.
+  like a probe: traces near it ring and flatten. Since 2026-12-16 the signal is only
+  the fallback and the home/section backdrop: every engineering page with an entry in
+  `src/data/backgrounds.ts` wears its own scene instead (see Page backgrounds).
+- **Page backgrounds (2026-12-16).** Justin: "an FPGA internship with analog
+  signals in the background doesn't make sense", so each project, job and team
+  page gets a scene of its own subject, at the dragon boat scene's level: an
+  illustrated place or object with depth, flat printed linework in the field's
+  ink, the accent spent on one detail, always moving on its own. Battle Mountain at
+  dawn (HPVDT: a speedbike runs SR 305 into the 200 m trap), Waterford Hills chase
+  view (every HPVDT board page), an Agilex chiplet package with signals flying
+  (Altera: general architecture, never the project), Wall-E with the VCU inside
+  sending to a cell tower (EDL), and one each for the projects (MESI caches, a run on
+  a contour map, the mecanum rover, a VGA squat judge with three lights, the SSB
+  phasing trick, hanging PCB ornaments in snow, the synth keys). Scenes live in
+  `src/scripts/backgrounds/<name>.ts` and load only on their page; the HPVDT
+  speedbike is one shared side-profile drawing (`streamliner` in `h.ts`) taken from
+  the team's photos: tall rounded tail where the rider's head is, long taper to a
+  low nose, wheels barely showing. Pointer effects are optional and small; drop any
+  that fight the animation. On a page header the scene plays on a stage at the top
+  of the field with the title at its foot, and the deck and credits sit below it on
+  the plain field, so the scene never runs under body text. On section pages a
+  spread shows its page's scene faintly behind it. Previews of every option:
+  https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL. Never reference "Go Deeper
+  Please" for the squat analyzer (Justin, 2026-12-16).
 - **After hours scenes.** Below the After hours intro (which keeps the signal,
   "changing instrument" as you hover each hobby), every hobby spread swaps the
   signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
@@ -133,6 +153,7 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
 - **SplitText** line reveals on display titles only (lines slide up out of a mask).
 - **View transitions** between pages (Astro `ClientRouter`); a project's title
   morphs from the home page into its page header.
+- **Page background scenes** in `src/scripts/backgrounds/` (canvas 2D, run by `src/scripts/scenes.ts`, paused off screen).
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.

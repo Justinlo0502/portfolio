@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
+import { sceneFor } from '../../data/backgrounds';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import Gallery from '../../components/Gallery.astro';
 import Figure from '../../components/Figure.astro';
@@ -44,6 +45,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     cover={data.cover}
     coverAlt={data.coverAlt}
     flag={statusLabel[data.status]}
+    scene={sceneFor('projects', project.id)}
     back={categoryOf(project) === 'personal' ? { href: '/personal/', label: 'Personal projects' } : { href: '/academic/', label: 'Academic projects' }}
   />
 

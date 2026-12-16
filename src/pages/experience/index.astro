@@ -1,4 +1,5 @@
 ---
+import { sceneFor } from '../../data/backgrounds';
 import Base from '../../layouts/Base.astro';
 import SectionHero from '../../components/SectionHero.astro';
 import Spread from '../../components/Spread.astro';
@@ -15,6 +16,7 @@ const looks = await getLookEntries();
     return (
       <Spread
         look={l.look}
+        scene={sceneFor('experience', j.id)}
         href={`/experience/${j.id}/`}
         title={j.data.company}
         transitionName={`title-experience-${j.id}`}

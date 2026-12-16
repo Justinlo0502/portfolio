@@ -3,10 +3,11 @@
 // position: relative). Linework follows the parent's text colour; the one
 // accent detail uses the section's `--look`. See src/scripts/scenes.ts.
 export type SceneKind = 'boats' | 'staves' | 'barbells' | 'viewfinder' | 'pitch';
-interface Props { kind: SceneKind; opacity?: number }
+// Page backgrounds (src/data/backgrounds.ts) pass their own names.
+interface Props { kind: SceneKind | string; opacity?: number }
 // Each scene's strength, tuned so copy on top stays easy to read.
-const STRENGTH: Record<SceneKind, number> = { boats: 0.55, staves: 0.45, barbells: 0.36, viewfinder: 0.5, pitch: 0.45 };
-const { kind, opacity = STRENGTH[kind] } = Astro.props;
+const STRENGTH: Record<string, number> = { boats: 0.55, staves: 0.45, barbells: 0.36, viewfinder: 0.5, pitch: 0.45 };
+const { kind, opacity = STRENGTH[kind] ?? 0.6 } = Astro.props;
 ---
 <canvas data-scene={kind} aria-hidden="true" style={`--o:${opacity}`}></canvas>
 <style>
