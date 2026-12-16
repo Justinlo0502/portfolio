@@ -16,10 +16,18 @@ still fits, then add it here.
   kind of work: smooth sine for hardware, square for software, in between for
   both. This is the signature motion on the engineering pages. Don't add
   competing background effects there.
-- **After hours scenes.** Below the After hours intro (which keeps the signal,
-  "changing instrument" as you hover each hobby), every hobby spread swaps the
-  signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
-  canvas 2D). Each is printed linework in the field's ink with the accent spent
+- **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
+  else: a cloth-bound spine per hobby in its club's colours (gilt bands in the
+  accent, name up the spine, the hobby's icon at the foot), standing at slightly
+  different heights on a ledge. Pointing lifts a book; clicking one pulls it off
+  the shelf, turns it to its cover (the hobby's photo, whole), swings the cover
+  open onto an endpaper in the accent, and the first page grows into that
+  hobby's page (`src/scripts/book.ts`). Coming back closes the book and slides
+  it into its gap. Every hobby has a page, photos or not. One interaction only:
+  no hover sleeves, no spreads below. Picked from three prototypes (pull and
+  open, covers face out, library wall; /mnt/project-files/design/bookcase/).
+  Each hobby page keeps its own scene (`scene:` in frontmatter,
+  `src/scripts/scenes.ts`, canvas 2D). Each is printed linework in the field's ink with the accent spent
   on one detail: dragon boat crews pulling across engraved water under a low
   Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
   drifting with a swing-time tune that lights up at a playhead (pointer bends
@@ -138,8 +146,7 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
 - Photos drift slightly against the scroll inside a look.
 - Home chapters: decks deal in, then shuffle every few seconds (paused on hover
   or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
-- After hours intro: small icons (notes, dragon boat, weight plates, camera,
-  ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
+- After hours bookcase: see "After hours is a bookcase" above. Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on
   pointer move.
 - Team and club marks: any `logo*.png`/`.svg` in a hobby's photo folder
@@ -165,7 +172,7 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
-- Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
+- Hobby pages (`/outside/<slug>/`, one per book on the shelf): the club's
   field with its scene (dimmed so copy reads), the crest as a still medallion beside
   the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
@@ -183,10 +190,9 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   frame counter in the accent, the caption beside it, the whole roll as a
   numbered contact strip underneath. Arrows, swipe, ← → and full screen.
   `#frame-3` opens it on that frame.
-- After hours spreads for hobbies with a page stay short (title, summary,
-  credits) and link to it; under each, four 4:5 prints that open the roll on
-  that frame plus an "All the photos" tile. A hobby with a wide cover names an
-  upright `spread:` photo for the 4:5 slot.
+- A hobby's book cover uses its upright `spread:` photo, else its cover, else
+  its first photo, set whole on the cloth. (The old After hours spreads, with
+  their prints, coin and record sleeve, were retired for the bookcase.)
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed
   shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
@@ -226,11 +232,10 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
     handle (a real range input). The frame takes the first photo's ratio; both
     are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT
     telemetry board, KiCad layout to assembled board.
-  - Record shelf on the After hours intro (`src/scripts/shelf.ts`): one spine
-    per hobby in its colours; pointing at one slides it out with its photo
-    shown whole and its line. Stacks into rows on phones. Replaced the chips.
-  - Leaning prints (`[data-lean]`, `objects.ts`): After hours spread photos and
-    4:5 prints tilt a few degrees toward a mouse pointer. The frame moves, the
+  - Bookcase on After hours (`src/scripts/book.ts`): replaced the record
+    shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
+    390px phone, so phones get the same shelf.
+  - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the
     photo inside is never shifted or trimmed. Nothing on touch.
   - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
     slowly turning helix above the roll, all at one height with their own

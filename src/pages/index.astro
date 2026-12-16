@@ -110,7 +110,7 @@ const all: (Chapter | false)[] = [
     heading: 'After hours: music and dragon boat.',
     text: 'Alto sax, flute and guitar, a seat in the boat, and a camera most of the time.',
     // Hobbies without photos yet show as colour tiles, not circuit boards.
-    cards: outside.map((o, k) => ({ key: o.id, href: `/outside/#${o.id}`, title: o.data.title, meta: o.data.where, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })),
+    cards: outside.map((o, k) => ({ key: o.id, href: `/outside/${o.id}/`, title: o.data.title, meta: o.data.where, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })),
   },
 ];
 const chapters = all.filter(Boolean) as Chapter[];
