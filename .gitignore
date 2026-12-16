@@ -32,3 +32,6 @@ npm-debug.log*
 
 # Scratch frames Claude grabs while titling videos
 .claude-frames/
+
+# extract-design skill output
+design-extract-output/
