@@ -24,7 +24,12 @@ still fits, then add it here.
   open onto an endpaper in the accent, and the first page grows into that
   hobby's page (`src/scripts/book.ts`). Coming back closes the book and slides
   it into its gap. Every hobby has a page, photos or not. One interaction only:
-  no hover sleeves, no spreads below. Picked from three prototypes (pull and
+  no hover sleeves, no spreads below. The books are rendered in three.js
+  (`src/scripts/book3d.ts`): hardcovers with rounded cloth spines, gilt bands,
+  a page block and page sheets that bend as they fan open. The title page fills
+  the screen before the hobby page takes over. The CSS shelf in the page is the
+  fallback (no WebGL, or reduced motion, which just navigates) and still carries
+  the keyboard and screen-reader links. Picked from three prototypes (pull and
   open, covers face out, library wall; /mnt/project-files/design/bookcase/).
   Each hobby page keeps its own scene (`scene:` in frontmatter,
   `src/scripts/scenes.ts`, canvas 2D). Each is printed linework in the field's ink with the accent spent

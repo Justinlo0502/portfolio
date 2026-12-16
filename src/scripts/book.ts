@@ -1,25 +1,42 @@
 // The After hours bookcase (src/pages/outside/index.astro).
 //
-// Open: the clicked spine becomes a 3D book that lifts off the shelf, turns to
-// show its cover, swings the cover open on its hinge, and the first page grows
-// to fill the screen in the hobby's colour. Then we navigate to the hobby page,
-// whose header is that same colour, so the page is what the book opened into.
+// With WebGL and motion allowed, the shelf is drawn in three.js (book3d.ts): a
+// click (or Enter on a spine, or a pick in the canvas) pulls the book off the
+// shelf, opens it and grows the title page to fill the screen in the hobby's
+// colour. Then we navigate to the hobby page, whose header is that same colour.
+// Coming back, the same open book is already on screen and plays its close into
+// its gap on the shelf.
 //
-// Close: when you come back to /outside/ from the hobby you opened, the page
-// shrinks back into the open book, the cover closes, and the book turns and
-// slides back into its gap on the shelf.
-//
-// Easing follows Emil Kowalski's rules: strong ease-out to start, ease-in-out
-// for on-screen travel, the flood is a clip-path (no layout work), and the
-// close runs faster than the open. Reduced motion skips straight to the page.
+// Without WebGL the CSS shelf (the spines in the page) runs the same story with
+// flat CSS 3D boxes, as before. Reduced motion skips straight to the page.
 import { gsap } from 'gsap';
 import { navigate } from 'astro:transitions/client';
+import type { BookData, Shelf3D } from './book3d';
 
 const KEY = 'after-hours-book';
 let bound = false;
 let busy = false;
+let shelf: Shelf3D | null = null;     // the live three.js shelf on /outside/
+let mountToken = 0;                   // bumped on teardown so a late mount disposes itself
+let pendingClose: string | null = null;
+let flood: HTMLElement | null = null;  // the colour that covers the screen between pages
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let hasWebgl: boolean | null = null;
+function webgl(): boolean {
+  if (hasWebgl === null) {
+    try {
+      const c = document.createElement('canvas');
+      hasWebgl = !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      hasWebgl = false;
+    }
+  }
+  return hasWebgl;
+}
+
+/* ---------- CSS fallback (no WebGL): flat CSS 3D boxes ---------- */
 
 type Geo = { s: DOMRect; W: number; H: number; D: number; sc: number; cx: number; cy: number };
 
@@ -77,9 +94,8 @@ function clipFor(r: DOMRect) {
   return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
 }
 
-function open(spine: HTMLElement) {
+function openCss(spine: HTMLElement) {
   const href = spine.getAttribute('href')!;
-  if (reduced()) { navigate(href); return; }
   busy = true;
   const g = geometry(spine);
   const { book, lid, first } = build(spine, g);
@@ -87,11 +103,11 @@ function open(spine: HTMLElement) {
   spine.classList.add('gone');
   try { sessionStorage.setItem(KEY, spine.dataset.book!); } catch {}
 
-  const flood = document.createElement('div');
-  flood.className = 'bk-flood';
-  flood.setAttribute('style', spine.getAttribute('style') ?? '');
-  flood.style.visibility = 'hidden';
-  document.body.appendChild(flood);
+  const f = document.createElement('div');
+  f.className = 'bk-flood';
+  f.setAttribute('style', spine.getAttribute('style') ?? '');
+  f.style.visibility = 'hidden';
+  document.body.appendChild(f);
 
   gsap.timeline({ onComplete: () => navigate(href) })
     .to(book, { y: '-=36', duration: 0.22, ease: 'power4.out' })
@@ -99,64 +115,184 @@ function open(spine: HTMLElement) {
     .to(lid, { rotationY: -165, duration: 0.75, ease: 'power3.inOut' }, '-=0.08')
     .to(book, { x: g.cx, duration: 0.75, ease: 'power3.inOut' }, '<')
     .add(() => {
-      gsap.set(flood, { visibility: 'visible', clipPath: clipFor(first.getBoundingClientRect()) });
+      gsap.set(f, { visibility: 'visible', clipPath: clipFor(first.getBoundingClientRect()) });
     })
-    .to(flood, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.55, ease: 'expo.inOut' });
+    .to(f, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.55, ease: 'expo.inOut' });
 }
 
 // Back on the shelf: rebuild the open book under a full flood, then reverse.
-function close(spine: HTMLElement) {
+function closeCss(spine: HTMLElement) {
   const g = geometry(spine);
   const { stage, book, lid, first } = build(spine, g);
   gsap.set(book, { x: g.cx, y: g.cy, rotationY: 0, scale: 1, transformOrigin: '0% 50%' });
   gsap.set(lid, { rotationY: -165 });
   spine.classList.add('gone');
-  const flood = document.createElement('div');
-  flood.className = 'bk-flood';
-  flood.setAttribute('style', spine.getAttribute('style') ?? '');
-  flood.style.clipPath = 'inset(0px 0px 0px 0px)';
-  document.body.appendChild(flood);
+  const f = document.createElement('div');
+  f.className = 'bk-flood';
+  f.setAttribute('style', spine.getAttribute('style') ?? '');
+  f.style.clipPath = 'inset(0px 0px 0px 0px)';
+  document.body.appendChild(f);
   busy = true;
-  const done = () => { stage.remove(); flood.remove(); spine.classList.remove('gone'); busy = false; spine.focus({ preventScroll: true }); };
+  const done = () => { stage.remove(); f.remove(); spine.classList.remove('gone'); busy = false; spine.focus({ preventScroll: true }); };
   // Wait a frame so the page under it has laid out.
   requestAnimationFrame(() => {
     gsap.timeline({ onComplete: done, delay: 0.1 })
-      .to(flood, { clipPath: clipFor(first.getBoundingClientRect()), duration: 0.45, ease: 'expo.inOut' })
-      .set(flood, { visibility: 'hidden' })
+      .to(f, { clipPath: clipFor(first.getBoundingClientRect()), duration: 0.45, ease: 'expo.inOut' })
+      .set(f, { visibility: 'hidden' })
       .to(lid, { rotationY: 0, duration: 0.5, ease: 'power3.inOut' })
       .to(book, { x: g.cx - g.W / 2, duration: 0.5, ease: 'power3.inOut' }, '<')
       .to(book, { ...onShelf(g), duration: 0.55, ease: 'expo.inOut' });
   });
 }
 
+/* ---------- three.js shelf ---------- */
+
+const spineFor = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-bookcase] [data-book="${CSS.escape(id)}"]`);
+
+function bookData(): BookData[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-bookcase] [data-book]')].map((s) => ({
+    id: s.dataset.book!,
+    title: s.dataset.title ?? '',
+    where: s.dataset.where ?? '',
+    bg: s.style.getPropertyValue('--bg').trim(),
+    fg: s.style.getPropertyValue('--fg').trim(),
+    accent: s.style.getPropertyValue('--look').trim(),
+    cover: s.dataset.cover ?? '',
+    height: parseFloat(s.closest<HTMLElement>('li')?.style.getPropertyValue('--h') ?? '') || 1,
+  }));
+}
+
+// A flat screen of the book's colour, shown between the CSS shelf and the 3D one.
+function showFlood(spine: HTMLElement) {
+  removeFlood();
+  flood = document.createElement('div');
+  flood.className = 'bk-flood';
+  flood.style.setProperty('--bg', spine.style.getPropertyValue('--bg'));
+  document.body.appendChild(flood);
+}
+
+function removeFlood() {
+  flood?.remove();
+  flood = null;
+}
+
+// Pull the book off the shelf in 3D, then go to its page.
+async function openOnShelf(id: string, href: string) {
+  busy = true;
+  try { await shelf?.open(id); } catch {}
+  try { sessionStorage.setItem(KEY, id); } catch {}
+  navigate(href);
+}
+
+function open(spine: HTMLElement) {
+  const href = spine.getAttribute('href')!;
+  if (reduced()) { navigate(href); return; }
+  if (shelf) { void openOnShelf(spine.dataset.book!, href); return; }
+  openCss(spine);
+}
+
+function pickFromShelf(id: string) {
+  const spine = spineFor(id);
+  if (spine && !busy) open(spine);
+}
+
+// Mount the 3D shelf on /outside/ (lazy: three.js loads only here). If we came
+// back from a book, play its close as soon as the shelf is up.
+async function mountShelf() {
+  const token = ++mountToken;
+  const host = document.querySelector<HTMLElement>('[data-shelf3d]');
+  const section = host?.closest<HTMLElement>('section') ?? null;
+  if (!host || !section || reduced() || !webgl()) {
+    if (pendingClose) {
+      // Nothing to mount on this page: finish the close in CSS if we can.
+      const spine = spineFor(pendingClose);
+      pendingClose = null;
+      removeFlood();
+      if (spine) closeCss(spine);
+    }
+    return;
+  }
+  let s: Shelf3D | null = null;
+  try {
+    const mod = await import('./book3d');
+    s = await mod.mountShelf3D(host, bookData(), { onPick: pickFromShelf });
+  } catch (err) {
+    console.warn('After hours: 3D shelf unavailable, using the CSS shelf.', err);
+  }
+  if (token !== mountToken) { s?.dispose(); return; }
+  if (!s) {
+    const slug = pendingClose;
+    pendingClose = null;
+    removeFlood();
+    const spine = slug ? spineFor(slug) : null;
+    if (spine) closeCss(spine);
+    return;
+  }
+  shelf = s;
+  section.classList.add('is-3d');
+  if (pendingClose) {
+    const id = pendingClose;
+    pendingClose = null;
+    const done = s.closeFrom(id);
+    removeFlood();   // the open book now fills the screen
+    await done;
+  }
+}
+
+function teardown() {
+  mountToken++;
+  shelf?.dispose();
+  shelf = null;
+  removeFlood();
+}
+
 export function initBooks() {
   if (!location.pathname.startsWith('/outside/')) {
     try { sessionStorage.removeItem(KEY); } catch {}
   }
-  if (bound) return;
-  bound = true;
-  document.addEventListener('click', (e) => {
-    const spine = (e.target as HTMLElement).closest?.<HTMLElement>('[data-bookcase] [data-book]');
-    if (!spine || e.defaultPrevented) return;
-    const m = e as MouseEvent;
-    if (m.button !== 0 || m.metaKey || m.ctrlKey || m.shiftKey || m.altKey) return;
-    // Capture phase, ahead of Astro's router, which would navigate at once.
-    e.preventDefault();
-    e.stopPropagation();
-    if (!busy) open(spine);
-  }, true);
-  // Arriving back on the shelf from the book you opened: close it.
-  document.addEventListener('astro:after-swap', () => {
-    busy = false;
-    let slug: string | null = null;
-    try { slug = sessionStorage.getItem(KEY); } catch {}
-    if (!slug) return;
-    const path = location.pathname.replace(/\/?$/, '/');
-    // Still inside the book you opened: keep the bookmark.
-    if (path === `/outside/${slug}/`) return;
-    try { sessionStorage.removeItem(KEY); } catch {}
-    if (path !== '/outside/' || reduced()) return;
-    const spine = document.querySelector<HTMLElement>(`[data-bookcase] [data-book="${CSS.escape(slug)}"]`);
-    if (spine) close(spine);
-  });
+  if (!bound) {
+    bound = true;
+    document.addEventListener('click', (e) => {
+      const spine = (e.target as HTMLElement).closest?.<HTMLElement>('[data-bookcase] [data-book]');
+      if (!spine || e.defaultPrevented) return;
+      const m = e as MouseEvent;
+      if (m.button !== 0 || m.metaKey || m.ctrlKey || m.shiftKey || m.altKey) return;
+      // Capture phase, ahead of Astro's router, which would navigate at once.
+      e.preventDefault();
+      e.stopPropagation();
+      if (!busy) open(spine);
+    }, true);
+    // Keyboard focus on a spine lifts the matching 3D book.
+    document.addEventListener('focusin', (e) => {
+      const a = (e.target as HTMLElement).closest?.<HTMLElement>('[data-bookcase] [data-book]');
+      if (a) shelf?.highlight(a.dataset.book!);
+    });
+    document.addEventListener('focusout', (e) => {
+      if ((e.target as HTMLElement).closest?.('[data-bookcase] [data-book]')) shelf?.highlight(null);
+    });
+    document.addEventListener('astro:before-swap', teardown);
+    // Arriving back on the shelf from the book you opened: close it.
+    document.addEventListener('astro:after-swap', () => {
+      busy = false;
+      let slug: string | null = null;
+      try { slug = sessionStorage.getItem(KEY); } catch {}
+      if (!slug) return;
+      const path = location.pathname.replace(/\/?$/, '/');
+      // Still inside the book you opened: keep the bookmark.
+      if (path === `/outside/${slug}/`) return;
+      try { sessionStorage.removeItem(KEY); } catch {}
+      if (path !== '/outside/' || reduced()) return;
+      const spine = spineFor(slug);
+      if (!spine) return;
+      if (webgl() && document.querySelector('[data-shelf3d]')) {
+        // Cover the screen in the book's colour until the 3D shelf takes over.
+        pendingClose = slug;
+        showFlood(spine);
+        return;
+      }
+      closeCss(spine);
+    });
+  }
+  void mountShelf();
 }

@@ -3,7 +3,9 @@
 // colours. Clicking one pulls the book off the shelf, turns it to its cover
 // (the hobby's photo, whole), swings the cover open and grows the first page
 // into that hobby's page. Coming back plays it in reverse and the book slides
-// back into its gap. Behaviour in src/scripts/book.ts.
+// back into its gap. With WebGL the shelf is drawn in three.js over this HTML
+// shelf (src/scripts/book3d.ts), which stays as the fallback and the keyboard
+// and screen-reader links. Behaviour in src/scripts/book.ts.
 import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Background from '../../components/Background.astro';
@@ -53,6 +55,7 @@ const books = await Promise.all(
       </ul>
       <div class="ledge" aria-hidden="true"></div>
     </div>
+    <div class="shelf3d" data-shelf3d aria-hidden="true"></div>
   </section>
 </Base>
 
@@ -66,6 +69,12 @@ const books = await Promise.all(
   .shelf-wrap { position: relative; z-index: 1; width: 100%; margin-top: auto; padding-top: clamp(40px, 6vh, 80px); }
   .shelf { list-style: none; margin: 0; padding: 0 clamp(4px, 4vw, 64px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(3px, 0.5vw, 6px); height: clamp(260px, 46svh, 430px); }
   .shelf li { height: calc(100% * var(--h)); flex: 0 1 clamp(54px, 6.2vw, 78px); display: flex; }
+  /* The three.js shelf fills the whole section behind the title once mounted;
+     the HTML spines stay focusable (keyboard focus lifts the matching 3D book). */
+  .shelf3d { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .in { pointer-events: none; }
+  .in :global(*) { pointer-events: auto; }
+  .case.is-3d .shelf, .case.is-3d .ledge { opacity: 0; pointer-events: none; }
   .ledge { height: 14px; margin-inline: clamp(0px, 3vw, 40px); background: #3a332a; box-shadow: 0 18px 30px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 
   /* A cloth-bound spine: the club's colour, gilt bands in its accent, the
