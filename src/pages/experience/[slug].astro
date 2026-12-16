@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { sceneFor } from '../../data/backgrounds';
 import FeatureHeader from '../../components/FeatureHeader.astro';
 import Figure from '../../components/Figure.astro';
 import Figures from '../../components/Figures.astro';
@@ -33,6 +34,7 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
     domain={data.domain}
     credits={[...(data.team ? [{ label: 'Team', value: data.team }] : []), ...(data.tools.length ? [{ label: 'Tools', value: data.tools.join(', ') }] : [])]}
     logo={data.logo}
+    scene={sceneFor('experience', job.id)}
     back={{ href: '/experience/', label: 'All experience' }}
     logoUrl={data.logoUrl}
   />
@@ -65,4 +67,9 @@ const next = jobs[(jobs.indexOf(me) + 1) % jobs.length];
   .next p { margin: 0; }
   .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  /* Phones: the work comes first; the note about the company follows it. */
+  @media (max-width: 760px) {
+    .side { order: 2; border-top: 1px solid var(--rule); padding-top: 18px; }
+    .side a { display: inline-block; padding-block: 8px; }
+  }
 </style>

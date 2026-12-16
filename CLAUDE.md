@@ -31,7 +31,7 @@ Every page's text is in one file. Photos stay in `photos/`; each photo folder's
 | A job | `src/content/experience/<slug>.mdx` (logo beside it) | `photos/work/<slug>/` |
 | A hobby (After hours) | `src/content/outside/<slug>/index.mdx` | `photos/outside/<slug>/` |
 | About | paragraphs and credits in `src/pages/about.astro`; the photo's story in `photos/aboutme/content.md` | `photos/aboutme/` |
-| Home | the cover's floating photos (`COVER_PHOTOS`, spots in `FLOAT_SPOTS`) and the cover lines at the top of `src/pages/index.astro`; the chapters pull each entry's `title`/`summary`/`deck`, so edit those in the files above | |
+| Home | the film reel's photos (`REEL`) and the cover lines (`COVER_LINES`) at the top of `src/pages/index.astro` | |
 
 In an `index.mdx`, the block between the `---` lines holds the title, the one-line
 `summary`, the italic `deck` and the specs; everything below it is the article.
@@ -81,8 +81,12 @@ In an `index.mdx`, the block between the `---` lines holds the title, the one-li
 ## Stack and checks
 
 - Content schema: `src/content.config.ts`.
-- Design skills are committed in `.claude/skills/`: `frontend-design`,
-  `impeccable`, and the official `gsap-*` skills. Use them.
+- Design skills are committed in `.claude/skills/` (sources in its `SOURCES.md`):
+  `frontend-design`, `impeccable`, the official `gsap-*` skills, `emil-design-eng`
+  (motion and interaction taste), `ui-ux-pro-max` (searchable styles, palettes, font
+  pairings, UX rules), `web-design-guidelines` (Vercel's UI review checklist) and
+  `extract-design` (pull an inspiration site's tokens with `npx designlang`). Use them.
+  DESIGN.md still wins over any skill's defaults.
 - Stack: Astro 7 + MDX, GSAP 3.15 (ScrollTrigger, SplitText), Lenis, Astro view
   transitions, a hand-written WebGL shader for the background traces. No React.
 - Fonts download from Fontshare at build time. Without network access, build with

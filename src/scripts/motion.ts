@@ -2,8 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import { setupDeck } from './deck';
-import { setupFloat } from './float';
+import { setupFilm } from './film';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -111,26 +110,16 @@ export function initMotion() {
 
   // Everything lives inside matchMedia, so switching on reduced motion
   // reverts it all and leaves the content plainly visible.
-  mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 861px)' }, (c) => {
-    const { motion, wide } = c.conditions as { motion: boolean; wide: boolean };
-    // Card decks shuffle in both modes; with reduced motion the Shuffle button swaps cards instantly.
-    const cleanups = [...document.querySelectorAll<HTMLElement>('[data-deck]')].map((d) => setupDeck(d, !motion));
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', any: 'all' }, (c) => {
+    const { motion } = c.conditions as { motion: boolean };
+    // The home film reel rolls with motion allowed; with reduced motion it's a still strip you scroll.
+    const cleanups = [...document.querySelectorAll<HTMLElement>('[data-film]')].map((el) => setupFilm(el, motion));
     if (!motion) return () => cleanups.forEach((f) => f());
-
-    // The home cover's floating photos drift, lean toward the pointer and part as you scroll.
-    document.querySelectorAll<HTMLElement>('[data-float]').forEach((el) => cleanups.push(setupFloat(el)));
 
     // Build in document order, top to bottom, as ScrollTrigger expects.
     document.querySelectorAll<HTMLElement>(HOOKS).forEach((el) => {
       for (const k in BUILDERS) if (k in el.dataset) BUILDERS[k](el);
     });
-
-    // On wide screens each home chapter's photo pile drifts as you scroll through it.
-    if (wide) {
-      document.querySelectorAll<HTMLElement>('[data-chapter] [data-deck] .stack').forEach((el) => {
-        gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el.closest('[data-chapter]'), start: 'top bottom', end: 'bottom top', scrub: true } });
-      });
-    }
     return () => cleanups.forEach((f) => f());
   });
 
@@ -147,4 +136,10 @@ export function initMotion() {
 
 export function scrollToTop() {
   lenis?.scrollTo(0, { immediate: true });
+}
+
+// Hold smooth scrolling still while something else owns the wheel (the open
+// book on After hours reads in with it).
+export function holdScroll(on: boolean) {
+  if (on) lenis?.stop(); else lenis?.start();
 }

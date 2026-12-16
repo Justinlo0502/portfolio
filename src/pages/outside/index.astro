@@ -1,281 +1,130 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
+// After hours is one bookcase and nothing else: a spine per hobby in its club's
+// colours. Clicking one pulls the book off the shelf, turns it to its cover
+// (the hobby's photo, whole), swings the cover open and grows the first page
+// into that hobby's page. Coming back plays it in reverse and the book slides
+// back into its gap. With WebGL the shelf is drawn in three.js over this HTML
+// shelf (src/scripts/book3d.ts), which stays as the fallback and the keyboard
+// and screen-reader links. Behaviour in src/scripts/book.ts.
+import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Background from '../../components/Background.astro';
-import Scene from '../../components/Scene.astro';
 import RiderIcon from '../../components/RiderIcon.astro';
-import Coin from '../../components/Coin.astro';
-import VideoEmbed from '../../components/VideoEmbed.astro';
 import { getOutside } from '../../lib';
-import { lookFor, lookStyle } from '../../looks';
+import { lookFor } from '../../looks';
 
 const items = await getOutside();
-const rendered = await Promise.all(items.map(async (it) => ({ it, Content: (await render(it)).Content })));
+// Books stand at slightly different heights, like a real shelf.
+const HEIGHTS = [1, 0.9, 0.84, 0.96, 0.88, 0.93, 0.86];
+const books = await Promise.all(
+  items.map(async (it, i) => {
+    const look = lookFor(i, it.data.look);
+    // The cover wants an upright photo: the spread photo, else the cover, else the first in the roll.
+    const art = it.data.spread ?? it.data.cover ?? it.roll[0]?.src;
+    const cover = art ? (await getImage({ src: art, width: 640 })).src : '';
+    return { it, look, cover, h: HEIGHTS[i % HEIGHTS.length] };
+  }),
+);
 ---
-<Base title="After hours · Justin Lo" mastBg="#22201d" mastFg="#ece7dd" current="outside">
-  <section class="oh band">
-    <Background id="outside-signal" wave="swing" lines={3} opacity={0.55} riders={[...new Set(items.map((it) => it.data.rider).filter(Boolean))] as any} />
+<Base title="After hours · Justin Lo" mastBg="#f3efe6" mastFg="#22201d" current="outside">
+  <section class="case band">
     <div class="wrap in">
       <h1 class="display t" data-split>After hours</h1>
-      <div class="row">
-        <p class="intro">Music, the boat, the gym, a camera and a ball. The signal keeps running after work, it just changes instrument. Hover one to switch it.</p>
-      </div>
-      {/* The shelf: one record spine per hobby in its own colours. The open one
-          slides its photo out whole (never cropped); hobbies without photos yet
-          show their line instead. Behaviour in src/scripts/shelf.ts. */}
-      <div class="shelf" data-shelf>
-        {items.map((it, i) => {
-          const look = lookFor(i, it.data.look);
-          const art = it.data.spread ?? it.data.cover;
-          // The first hobby with a photo starts open.
-          const first = items.findIndex((o) => o.data.spread ?? o.data.cover);
-          const isOpen = i === (first < 0 ? 0 : first);
-          const href = it.roll.length > 0 ? `/outside/${it.id}/` : `#${it.id}`;
-          return (
-            <div class:list={['rec', { open: isOpen }]} style={lookStyle(look)} data-rec>
-              <a class="spine" href={`#${it.id}`} data-wave-hover="#outside-signal" data-wave={it.data.wave} aria-expanded={isOpen ? 'true' : 'false'} aria-controls={`sleeve-${it.id}`}>
-                <span class="st">{it.data.title}</span>
-                {it.data.rider && <RiderIcon kind={it.data.rider} />}
-              </a>
-              <div class="sleeve" id={`sleeve-${it.id}`}>
-                {art && <Image src={art} alt={(it.data.spread ? it.data.spreadAlt : it.data.coverAlt) ?? ''} width={900} class="sp" />}
-                <div class="sx">
-                  <p class="sl">{it.data.where && <strong>{it.data.where}</strong>}{it.data.summary}</p>
-                  <a class="go" href={href}>{it.roll.length > 0 ? 'The whole story' : 'Read on'} →</a>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <p class="intro">Music, the boat, the gym, a camera and a ball. Take one off the shelf.</p>
     </div>
+    <div class="wrap shelf-wrap">
+      <ul class="shelf" data-bookcase role="list">
+        {books.map(({ it, look, cover, h }) => (
+          <li style={`--h:${h}`}>
+            <a
+              class="spine"
+              href={`/outside/${it.id}/`}
+              data-book={it.id}
+              data-cover={cover}
+              data-title={it.data.title}
+              data-where={it.data.where ?? ''}
+              style={`--bg:${look.bg};--fg:${look.ink};--look:${look.accent}`}
+            >
+              <span class="bands" aria-hidden="true"><i></i><i></i></span>
+              <span class="st">{it.data.title}</span>
+              <span class="foot" aria-hidden="true">{it.data.rider ? <RiderIcon kind={it.data.rider} /> : <i></i>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="ledge" aria-hidden="true"></div>
+    </div>
+    <div class="shelf3d" data-shelf3d aria-hidden="true"></div>
   </section>
-
-  {rendered.map(({ it, Content }, i) => {
-    const look = lookFor(i, it.data.look);
-    // Logos become objects. Round crests (wide < 1.4:1) and wide wordmarks are told apart by shape.
-    const crests = it.logos.filter((l) => l.width / l.height < 1.4);
-    const words = it.logos.filter((l) => l.width / l.height >= 1.4);
-    const record = !it.data.cover && it.data.wave === 'swing';
-    // Music, before photos: the wordmark is printed on the sleeve, the crest is the record's label.
-    const sleeveMark = record ? words[0] : undefined;
-    const labelMark = record ? crests[0] : undefined;
-    // Elsewhere, before photos, a crest is struck as a coin.
-    const coin = !it.data.cover && !record ? crests[0] : undefined;
-    const badges = it.logos.filter((l) => l !== sleeveMark && l !== labelMark && l !== coin);
-    // The spread wants an upright photo; a hobby can name one if its cover is wide.
-    const art = it.data.spread ?? it.data.cover;
-    const artAlt = it.data.spread ? it.data.spreadAlt : it.data.coverAlt;
-    const page = it.roll.length > 0;
-    // A few prints under the spread, each opening the slideshow on that frame.
-    const prints = it.roll.filter((p) => p.src.src !== art?.src).slice(0, 4);
-    return (
-      <section class:list={['hobby band', { flip: i % 2 === 1 }]} id={it.id} style={lookStyle(look)}>
-        {it.data.scene ? <Scene kind={it.data.scene} />
-          : <Background wave={it.data.wave} lines={3} opacity={0.38} riders={it.data.rider ? [it.data.rider, it.data.rider, it.data.rider].slice(0, it.data.rider === 'boat' ? 1 : 3) : []} />}
-        <div class="wrap spread">
-          <div class="art">
-            {art ? <a href={`/outside/${it.id}/`} class="art-link" data-lean aria-label={`${it.data.title}: the whole story and every photo`}><Image src={art} alt={artAlt ?? ''} width={1400} class="img" /></a>
-              : coin ? (
-                <div class="coin-tile">
-                  <Coin logo={coin} name={it.data.where ?? it.data.title} line="U of T Engineering" icon={it.data.rider} />
-                  <span class="mono">Photos coming soon</span>
-                </div>
-              )
-              : record ? (
-                <div class="sleeve3d" data-tilt role="img" aria-label={`A jazz record sliding out of its sleeve${it.logos.length ? `, printed with ${it.data.where?.replace(' · ', ' and ')} logos` : ''}`}>
-                  <svg class="plane back" viewBox="0 0 400 400" aria-hidden="true">
-                    <rect x="10" y="40" width="300" height="320" fill={look.ink} opacity="0.85" />
-                  </svg>
-                  <svg class="plane disc" viewBox="0 0 400 400" aria-hidden="true">
-                    <g class="slide"><g class="vinyl">
-                      <circle cx="250" cy="200" r="148" fill="#141210" />
-                      {Array.from({ length: 14 }, (_, k) => <circle cx="250" cy="200" r={60 + k * 6.5} fill="none" stroke="#2c2925" stroke-width="1.2" />)}
-                      <circle cx="250" cy="200" r="46" fill={look.accent} />
-                      {labelMark && <>
-                        <clipPath id={`label-${it.id}`}><circle cx="250" cy="200" r="44" /></clipPath>
-                        <image href={labelMark.src} x="204" y="154" width="92" height="92" clip-path={`url(#label-${it.id})`} />
-                      </>}
-                      <circle cx="250" cy="200" r="4" fill="#141210" />
-                      <path d="M250 154 A46 46 0 0 1 292 180" stroke="#141210" stroke-width="3" fill="none" opacity="0.4" />
-                    </g></g>
-                  </svg>
-                  <svg class="plane front" viewBox="0 0 400 400" aria-hidden="true">
-                    <defs>
-                      {/* Uncoated paper: a little grain over the print. */}
-                      <filter id={`grain-${it.id}`} x="0" y="0" width="100%" height="100%">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
-                        <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0.16 0" />
-                        <feComposite in2="SourceGraphic" operator="in" />
-                      </filter>
-                    </defs>
-                    <rect x="10" y="40" width="190" height="320" fill={look.ink} />
-                    <rect x="34" y="70" width="56" height="200" fill={look.bg} />
-                    <rect x="104" y="70" width="70" height="70" fill={look.accent} />
-                    <rect x="104" y="154" width="70" height="8" fill={look.bg} /><rect x="104" y="170" width="44" height="8" fill={look.bg} />
-                    {sleeveMark && <image href={sleeveMark.src} x="24" y="292" width="166" height="50" preserveAspectRatio="xMinYMid meet" style="mix-blend-mode:multiply" />}
-                    <rect x="10" y="40" width="190" height="320" fill="#fff" filter={`url(#grain-${it.id})`} />
-                    {/* Worn edge where the record slides out. */}
-                    <rect x="198" y="40" width="2" height="320" fill={look.bg} opacity="0.18" />
-                  </svg>
-                </div>
-              ) : it.data.wave === 'stroke' ? (
-                <svg class="boat" viewBox="0 0 400 300" role="img" aria-label="A dragon boat crew pulling in time">
-                  <path d="M20 170 Q200 200 370 165 L360 185 Q200 225 34 190 Z" fill={look.ink} />
-                  <path d="M370 165 q22 -18 18 -42 q-14 6 -22 2 q8 14 -6 30 z" fill={look.accent} />
-                  <path d="M20 170 q-10 -14 -2 -30 q6 14 14 18 z" fill={look.accent} />
-                  <circle cx="352" cy="150" r="9" fill={look.accent} /><rect x="342" y="158" width="20" height="10" rx="3" fill={look.ink} />
-                  {Array.from({ length: 10 }, (_, k) => {
-                    const x = 70 + k * 27;
-                    return (
-                      <g class="paddler" style={`--d:${(k % 2) * 0.04}s`}>
-                        <circle cx={x} cy="150" r="7" fill={look.ink} />
-                        <rect x={x - 6} y="157" width="12" height="14" rx="4" fill={look.ink} />
-                        <line class="oar" x1={x} y1="158" x2={x - 18} y2="215" stroke={look.ink} stroke-width="3" stroke-linecap="round" style={`transform-origin:${x}px 158px`} />
-                      </g>
-                    );
-                  })}
-                  {Array.from({ length: 6 }, (_, k) => <path d={`M${30 + k * 55} 238 q14 -8 28 0 t28 0`} fill="none" stroke={look.ink} stroke-width="1.5" opacity="0.45" />)}
-                </svg>
-              ) : <div class="icon-tile" style={`background:${look.ink};color:${look.bg}`}>{it.data.rider && <RiderIcon kind={it.data.rider} />}<span class="mono">Photos coming soon</span></div>}
-          </div>
-          <div class="copy">
-            <h2 class="display title" data-split>{it.data.title}</h2>
-            {it.data.where && (
-              <p class:list={['where', { 'has-mark': badges.length }]}>
-                {badges.map((l) => {
-                  const wide = l.width / l.height >= 1.4;
-                  return <Image src={l} alt="" width={wide ? 360 : 128} class:list={['mark', { wide }]} style={wide ? `background:${look.ink}` : ''} />;
-                })}
-                {it.data.where}
-              </p>
-            )}
-            <p class="sum">{it.data.summary}</p>
-            {/* Hobbies with their own page keep the story there; the spread stays short. */}
-            {!page && <div class="prose body"><Content /></div>}
-            {!page && it.data.videos.length > 0 && (
-              <div class="vids">{it.data.videos.map((v) => <VideoEmbed url={v.url} title={v.title ?? `${it.data.title} video`} start={v.start} end={v.end} quiet={v.quiet} />)}</div>
-            )}
-            {it.data.facts.length > 0 && <dl class="credits" data-credits>{it.data.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}</dl>}
-            {page && <a class="cta solid" href={`/outside/${it.id}/`}>The whole story →</a>}
-            {it.id === 'photography' && <a class="cta" href="/journal/">Open the Journal →</a>}
-            {it.data.links.map((l) => <a class="cta" href={l.url}>{l.label} {l.url.startsWith('/') ? '→' : '↗'}</a>)}
-          </div>
-        </div>
-        {page && prints.length > 0 && (
-          <div class="wrap prints">
-            {prints.map((p) => (
-              <a href={`/outside/${it.id}/#frame-${it.roll.indexOf(p) + 1}`} data-reveal data-lean>
-                <Image src={p.src} alt={p.alt} width={700} />
-                <span class="mono n">{String(it.roll.indexOf(p) + 1).padStart(2, '0')}</span>
-              </a>
-            ))}
-            <a class="more" href={`/outside/${it.id}/`} data-reveal><span class="display">All the photos</span><span aria-hidden="true">→</span></a>
-          </div>
-        )}
-      </section>
-    );
-  })}
 </Base>
 
 <style>
-  .oh { position: relative; overflow: hidden; background: #22201d; color: #ece7dd; padding-block: clamp(56px, 9vw, 140px) clamp(40px, 5vw, 72px); }
-  .oh :global(canvas) { color: var(--ochre); }
-  .in { position: relative; z-index: 1; }
-  .t { font-size: clamp(34px, 7vw, 108px); color: var(--ochre); max-width: 12ch; }
-  .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: clamp(24px, 3vw, 40px); }
-  .intro { margin: 0; max-width: 48ch; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; color: #d8d2c6; }
-  .row { grid-template-columns: minmax(0, 1fr) !important; }
-  /* Record shelf: spines in each hobby's colours; the open one slides its photo out. */
-  .shelf { display: flex; gap: 6px; height: clamp(300px, 34vw, 440px); margin-top: clamp(28px, 4vw, 56px); }
-  .rec { display: flex; flex: 0 0 64px; min-width: 0; overflow: hidden; background: var(--bg); color: var(--fg); transition: flex-grow 0.6s cubic-bezier(.16, 1, .3, 1), flex-basis 0.6s cubic-bezier(.16, 1, .3, 1); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.18); }
-  .rec.open { flex: 1 1 auto; }
-  .spine { flex: 0 0 64px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 18px 0; text-decoration: none; color: inherit; }
-  .spine .st { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: 0.04em; white-space: nowrap; }
-  .spine :global(svg) { width: 22px; height: 22px; fill: var(--look); flex: none; }
-  .spine:focus-visible { outline: 3px solid var(--look); outline-offset: -6px; }
-  .sleeve { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(20px, 3vw, 48px); padding: 18px 28px 18px 4px; opacity: 0; transform: translateX(-12px); transition: opacity 0.3s, transform 0.5s cubic-bezier(.16, 1, .3, 1); }
-  .rec.open .sleeve { opacity: 1; transform: none; transition-delay: 0.18s; }
-  .sleeve :global(.sp) { display: block; flex: 0 1 auto; max-width: 58%; max-height: 100%; width: auto; height: auto; object-fit: contain; min-height: 0; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.6); }
-  .sx { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
-  .sl { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; }
-  .sl strong { display: block; font-weight: 600; margin-bottom: 6px; color: var(--look); }
-  .go { font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 2px no-repeat; padding-bottom: 2px; white-space: nowrap; }
+  .case { position: relative; overflow: hidden; background: #f3efe6; color: #22201d; min-height: calc(100svh - 72px); display: flex; flex-direction: column; padding-block: clamp(40px, 7vw, 110px) clamp(48px, 8vh, 96px); }
+  .in { position: relative; z-index: 1; width: 100%; }
+  .t { font-size: clamp(40px, 8vw, 120px); color: #22201d; }
+  .intro { margin: clamp(14px, 2vw, 24px) 0 0; max-width: 40ch; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: #57514a; }
 
-  .hobby { position: relative; overflow: hidden; padding-block: clamp(64px, 8vw, 120px); }
-  .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
-  .flip .art { order: 2; }
-  .art :global(.img) { display: block; width: auto; height: auto; max-width: 100%; max-height: 82svh; }
-  .art svg { width: 100%; height: auto; display: block; }
-  /* The coin sits on its own spot-lit patch of the section's colour. */
-  .coin-tile {
-    aspect-ratio: 4 / 5; position: relative; display: grid;
-    background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--bg) 86%, white) 0%, color-mix(in srgb, var(--bg) 72%, black) 78%);
+  .shelf-wrap { position: relative; z-index: 1; width: 100%; margin-top: auto; padding-top: clamp(40px, 6vh, 80px); }
+  .shelf { list-style: none; margin: 0; padding: 0 clamp(4px, 4vw, 64px); display: flex; justify-content: center; align-items: flex-end; gap: clamp(3px, 0.5vw, 6px); height: clamp(260px, 46svh, 430px); }
+  .shelf li { height: calc(100% * var(--h)); flex: 0 1 clamp(54px, 6.2vw, 78px); display: flex; }
+  /* The three.js shelf fills the whole section behind the title once mounted;
+     the HTML spines stay focusable (keyboard focus lifts the matching 3D book). */
+  .shelf3d { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .in { pointer-events: none; }
+  .in :global(*) { pointer-events: auto; }
+  .case.is-3d .shelf, .case.is-3d .ledge { opacity: 0; pointer-events: none; }
+  /* The (invisible) HTML shelf must not catch clicks meant for the 3D books. */
+  .case.is-3d .shelf-wrap { pointer-events: none; }
+  .ledge { height: 14px; margin-inline: clamp(0px, 3vw, 40px); background: #c9b28c; box-shadow: 0 16px 26px -10px rgba(60, 45, 25, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+  /* A cloth-bound spine: the club's colour, gilt bands in its accent, the
+     name set up the spine, the hobby's mark at the foot. */
+  .spine {
+    position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 16px 0 14px; text-decoration: none; background: var(--bg); color: var(--fg);
+    box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.2), inset 3px 0 0 rgba(255, 255, 255, 0.07), 0 2px 0 rgba(0, 0, 0, 0.25);
+    transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .coin-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; pointer-events: none; }
-  /* The record as three planes: sleeve back, disc, printed sleeve front. */
-  .sleeve3d { --rx: 0deg; --ry: 0deg; position: relative; aspect-ratio: 1; perspective: 1000px; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.3)); }
-  .sleeve3d .plane { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sleeve3d .back { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-26px); }
-  .sleeve3d .disc { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(-8px); }
-  .sleeve3d .front { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(22px); }
-  .slide { transition: transform 0.7s cubic-bezier(.2, .7, .2, 1); }
-  .art:hover .slide, .art:focus-within .slide { transform: translateX(34px); }
-  .where.has-mark { display: flex; align-items: center; gap: 14px; }
-  .where.has-mark { flex-wrap: wrap; }
-  .where :global(.mark) { width: 52px; height: 52px; object-fit: contain; flex: none; border-radius: 50%; box-shadow: 0 0 0 3px #c9a23c, 0 6px 14px rgba(0, 0, 0, 0.3); }
-  .where :global(.mark.wide) { width: auto; height: 46px; padding: 8px 12px; box-sizing: content-box; border-radius: 0; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
-  .icon-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
-  .icon-tile :global(svg) { width: 34%; height: auto; fill: currentColor; }
-  .icon-tile .mono { position: absolute; left: 16px; bottom: 14px; font-size: 12px; opacity: 0.6; }
-  .prints { position: relative; margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: start; }
-  .prints a { position: relative; display: block; text-decoration: none; color: inherit; }
-  .prints :global(img) { display: block; width: 100%; height: auto; transform: perspective(700px) translateY(var(--up, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  .prints a:hover { --up: -4px; }
-  .prints .n { position: absolute; left: 8px; bottom: 6px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); font-size: 11px; }
-  .prints .more { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; border: 1.5px solid currentColor; transition: background 0.25s, color 0.25s; }
-  .prints .more .display { font-size: clamp(16px, 1.5vw, 22px); line-height: 1.05; }
-  .prints .more span:last-child { font-size: 28px; }
-  .prints .more:hover { background: var(--fg); color: var(--bg); }
-  .art-link { display: block; }
-  /* Prints lean toward the pointer like photos on a desk (data-lean, objects.ts):
-     the frame tilts, the photo inside is never moved or trimmed. */
-  .art-link :global(.img) { transform: perspective(900px) translateY(var(--up, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  .art-link, .prints a { transition: --up 0.9s cubic-bezier(.16, 1, .3, 1); }
-  .art-link:hover { --up: -6px; }
-  .cta.solid { background: var(--fg); color: var(--bg); }
-  .cta.solid:hover { background: transparent; color: var(--fg); }
-  .title { font-size: clamp(30px, 5vw, 80px); }
-  .where { font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 18px 0 0; }
-  .sum { margin: 12px 0 18px; max-width: 46ch; opacity: 0.9; }
-  .body { font-size: 17px; }
-  /* A hobby without its own page shows its videos right in the spread. */
-  .vids { display: grid; gap: 14px; margin-block: 20px 8px; }
-  .credits { border-top: 1px solid currentColor; padding-top: 14px; max-width: 420px; margin-top: 10px; }
-  .cta { display: inline-flex; margin-top: 26px; margin-right: 12px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
-  .cta:hover { background: var(--fg); color: var(--bg); }
+  .spine::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.12)); }
+  .spine .st { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(12px, 1.25vw, 16px); letter-spacing: 0.04em; white-space: nowrap; }
+  .bands, .foot { display: grid; justify-items: center; gap: 3px; width: 100%; }
+  .bands i, .foot > i { display: block; width: 58%; height: 3px; background: var(--look); }
+  .foot :global(svg) { width: 22px; height: 22px; fill: var(--look); }
+  /* Pointing lifts a book a little out of the row; that's all the hover does. */
+  @media (hover: hover) { .spine:hover { transform: translateY(-14px); } }
+  .spine:focus-visible { transform: translateY(-14px); outline: 3px solid var(--look); outline-offset: 3px; }
+  .spine:active { transform: translateY(-8px); }
+  .spine.gone { visibility: hidden; }
 
-  /* The record turns slowly; the crew pulls together, a stroke a second. */
-  .vinyl { transform-origin: 250px 200px; animation: spin 6s linear infinite; }
-  .oar { animation: pull 1.1s cubic-bezier(.5, 0, .2, 1) infinite; animation-delay: var(--d); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pull { 0%, 100% { transform: rotate(-28deg); } 45% { transform: rotate(22deg); } }
+  @media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
+</style>
 
-  @media (max-width: 860px) {
-    .spread, .row { grid-template-columns: 1fr; }
-    .flip .art { order: 0; }
-    .art { max-width: 460px; }
-    .shelf { flex-direction: column; height: auto; }
-    .rec { flex: none; flex-direction: column; }
-    .spine { flex: none; flex-direction: row; padding: 0 16px; height: 52px; }
-    .spine .st { writing-mode: horizontal-tb; transform: none; }
-    .sleeve { display: none; flex-direction: column; align-items: flex-start; padding: 0 16px 18px; transform: none; }
-    .sleeve :global(.sp) { max-width: 100%; }
-    .rec.open .sleeve { display: flex; }
-    .sleeve :global(.sp) { max-height: 60vh; }
-    .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .prints a:nth-child(4) { display: none; }
-    .prints .more { padding: 10px; }
-  }
+<style is:global>
+  /* The book that comes off the shelf (built by src/scripts/book.ts). */
+  .bk-stage { position: fixed; inset: 0; z-index: 100; perspective: 1700px; pointer-events: none; }
+  .bk { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+  .bk > * { position: absolute; backface-visibility: hidden; }
+  .bk .sp { left: 0; top: 0; height: 100%; transform-origin: 0 50%; background: var(--bg); overflow: hidden; }
+  .bk .sp > .spine { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: none; }
+  .bk .edge { right: 0; top: 3px; bottom: 3px; transform-origin: 100% 50%; background: repeating-linear-gradient(90deg, #efe8da 0 2px, #d6cebd 2px 3px); }
+  .bk .back { inset: 0; background: var(--bg); filter: brightness(0.8); }
+  .bk .first { left: 2px; top: 4px; right: 5px; bottom: 4px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 9%; background: var(--bg); color: var(--fg); backface-visibility: visible; box-shadow: inset 10px 0 18px -10px rgba(0, 0, 0, 0.45); }
+  .bk .first small { font-weight: 600; color: var(--look); font-size: 13px; }
+  .bk .first b { font-family: var(--display); font-weight: 800; font-size: clamp(18px, 2.4vw, 30px); line-height: 1.02; }
+  .bk .lid { inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; backface-visibility: visible; }
+  .bk .lid > div { position: absolute; inset: 0; backface-visibility: hidden; }
+  .bk .out { display: flex; flex-direction: column; gap: 7%; padding: 9% 9% 10%; background: var(--bg); color: var(--fg); box-shadow: inset 7px 0 0 rgba(0, 0, 0, 0.18); }
+  /* The photo sits whole on the cover, letterboxed in the cloth. Never cropped. */
+  .bk .out .ph { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .bk .out img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+  .bk .out .ph svg { width: 40%; height: auto; fill: var(--look); }
+  .bk .out b { font-family: var(--display); font-weight: 800; font-size: clamp(17px, 2.2vw, 28px); line-height: 1.02; }
+  /* Endpaper: the club's accent with a small printed dot. */
+  .bk .in { transform: rotateY(180deg); background: var(--look) radial-gradient(circle, rgba(0, 0, 0, 0.13) 1.5px, transparent 2.5px) 0 0 / 18px 18px; }
+  .bk-flood { position: fixed; inset: 0; z-index: 101; background: var(--bg); pointer-events: none; }
+  /* While a book is open the page holds still: scrolling reads into the book. */
+  html.bk-reading, html.bk-reading body { overflow: hidden; overscroll-behavior: none; }
+  .bk-hint { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 70; display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 20px; background: rgba(34, 32, 29, 0.82); color: #ece7dd; font: 500 15px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, 12px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
+  .bk-hint.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .bk-hint button { min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .bk-hint button:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
 </style>

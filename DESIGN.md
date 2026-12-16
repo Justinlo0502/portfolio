@@ -12,14 +12,55 @@ still fits, then add it here.
   saturated colour field, a big photo, a huge title, and credits where a
   lookbook would list garments, except they list parts and specs.
 - **Signal.** Thin oscilloscope traces run behind colour fields. The cursor acts
-  like a probe: traces near it ring and flatten. The trace shape tells you the
-  kind of work: smooth sine for hardware, square for software, in between for
-  both. This is the signature motion on the engineering pages. Don't add
-  competing background effects there.
-- **After hours scenes.** Below the After hours intro (which keeps the signal,
-  "changing instrument" as you hover each hobby), every hobby spread swaps the
-  signal for its own scene (`scene:` in frontmatter, `src/scripts/scenes.ts`,
-  canvas 2D). Each is printed linework in the field's ink with the accent spent
+  like a probe: traces near it ring and flatten. Since 2026-12-16 the signal is only
+  the fallback and the home/section backdrop: every engineering page with an entry in
+  `src/data/backgrounds.ts` wears its own scene instead (see Page backgrounds).
+- **Page backgrounds (2026-12-16).** Justin: "an FPGA internship with analog
+  signals in the background doesn't make sense", so each project, job and team
+  page gets a scene of its own subject, at the dragon boat scene's level: an
+  illustrated place or object with depth, flat printed linework in the field's
+  ink, the accent spent on one detail, always moving on its own. HPVDT (team page and
+  every board page): the real Waterford Hills layout, traced from the circuit's
+  facility map, with top-down speedbikes lapping it clockwise (Justin rejected a
+  Battle Mountain road scene and a side-on hill chase as "not the real thing").
+  Altera: an Agilex chiplet package with signals flying (general architecture,
+  never the project). EDL: Wall-E with the VCU inside sending to a cell tower.
+  Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
+  one heart-rate trace. One each for the other projects (MESI caches, the mecanum
+  rover, a VGA squat judge with three lights, the SSB phasing trick, hanging PCB
+  ornaments in snow, the synth keys). Scenes live in
+  `src/scripts/backgrounds/<name>.ts` and load only on their page; the HPVDT
+  speedbike is one shared side-profile drawing (`streamliner` in `h.ts`) taken from
+  the team's photos: tall rounded tail where the rider's head is, long taper to a
+  low nose, wheels barely showing. Pointer effects are optional and small; drop any
+  that fight the animation. On a page header the scene plays on a stage at the top
+  of the field with the title at its foot, and the deck and credits sit below it on
+  the plain field, so the scene never runs under body text. On section pages a
+  spread shows its page's scene faintly behind it. Previews of every option:
+  https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL. Never reference "Go Deeper
+  Please" for the squat analyzer (Justin, 2026-12-16).
+- **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
+  else: a hardcover per hobby, drawn in three.js (`src/scripts/book3d.ts`), on a
+  wooden ledge. Pointing slides a book a little out of the row; clicking takes it
+  off the shelf, turns it to its cover and opens it (no page flipping): a
+  frontispiece on the left (the hobby's photo, whole) and the title page on the
+  right in the club's colour. Then the page holds still and scrolling (wheel,
+  swipe, arrow keys; a tap reads all the way) grows the title page until it
+  fills the screen and becomes the hobby page (`src/scripts/book.ts`). Scrolling
+  back past the start, Escape or "Put it back" returns the book. On a hobby
+  page, scrolling up past the top puts the book back the same way (scroll down
+  to read, up to put it back). Every hobby has a page. The page is light: warm
+  paper (#f3efe6) with ink type and a pale oak ledge, the books lit brightly
+  with a soft shadow on the wall (Justin found the dark version cluttered).
+  Covers follow modern literary fiction (Fitzcarraldo Editions' flat typographic
+  fields, Penguin-style spine marks): one flat field in the club's colour, the
+  title in Instrument Serif, "JUSTIN LO" in small spaced capitals in the accent,
+  a hairline with a "JL" monogram as the imprint. Spines: title in the serif
+  reading down, author in spaced caps, "JL" at the foot. No photos on covers.
+  The CSS shelf in the page is the fallback (no WebGL; reduced motion just
+  navigates) and keeps the keyboard and screen-reader links.
+  Each hobby page keeps its own scene (`scene:` in frontmatter,
+  `src/scripts/scenes.ts`, canvas 2D). Each is printed linework in the field's ink with the accent spent
   on one detail: dragon boat crews pulling across engraved water under a low
   Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
   drifting with a swing-time tune that lights up at a playhead (pointer bends
@@ -37,6 +78,7 @@ still fits, then add it here.
 |---|---|---|
 | Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
+| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | Only on the After hours books (titles, spines, frontispiece captions). |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
 Display titles never break inside a word. When a long word (ENGINEERING,
@@ -73,12 +115,9 @@ with `look:`, never handed out in rotation; `accent2` is a second colour):
 | iron (Iron Dragons) | `#262a58` | `#f2ebd7` | `#e6c13f` | `#cf4b33` |
 | orchestra (Skule Orchestra) | `#2c5240` | `#efe9da` | `#e0b25a` | `#1d1b18` |
 
-Sections own a look on the home page: Design teams moss, Academic clay,
-Personal ochre, After hours graphite. Companies wear their own brand colours
-(`brand:` in experience frontmatter), e.g. EDL maroon `#6e1e2c`. The home
-page's experience chapter is titled "Internships." and has no fixed look: it
-takes on the colourway of whichever company card is on top of its deck,
-cross-fading as the deck shuffles, with the caption naming that role. The footer is film
+Sections own a look: Design teams moss, Academic clay, Personal ochre, After
+hours graphite. Companies wear their own brand colours (`brand:` in experience
+frontmatter), e.g. EDL maroon `#6e1e2c`. The footer is film
 black `#1a1917` with ochre type. A project keeps the same colour everywhere.
 Secondary text on a colour field is the field's ink at reduced opacity, never
 grey. No fully saturated or fluorescent colours.
@@ -88,28 +127,33 @@ grey. No fully saturated or fluorescent colours.
 Tabs: Experience, Design teams (HPVDT only), Academic, Personal, After hours
 (the Journal hangs off After hours), About. About is one spread: a
 headshot on a rose field (crop marks and a trace until the photo lands in
-`src/assets/about/`), a short first-person background and a credits list. The home page is a Wrapped-style scroll:
-a magazine-cover intro, then one full-height
-chapter per section with a line of story, a shuffling deck of that section's
-cards (projects, roles, boards, hobbies) and a link to the tab, then a list of
-tabs. Never quantify (no counts of internships or projects). No slogans about
+`src/assets/about/`), a short first-person background and a credits list. The home page is short (2026-12-16): a big name and the section titles, then a film reel. Never quantify (no counts of internships or projects). No slogans about
 "hardware and software".
 
-**Home cover (2026-12-08, Justin picked it over a scope-screen and a film-strip
-hero).** The intro reads like a magazine cover on paper with the signal behind:
-a mono issue line ("Portfolio · Toronto · <season> <year>"), the name stacked
-on two lines in Panchang, the one line "ECE @ UofT | Systems RTL @ Altera",
-then cover lines: one per home chapter, a mono number, the section in small
-Panchang and a short teaser (no stats), each jumping to its chapter. Behind the words and in
-front of the signal, photos from across the site float like loose prints
-(`src/scripts/float.ts`): each keeps its own shape (never cropped), tilted a
-little, at a depth (near ones bigger, brighter, with deeper shadows). They are
-always gently drifting on their own slow loops, lean away from the pointer by
-depth, rise at different speeds as you scroll off the cover, and straighten and
-come forward on hover with a mono tag; a click opens the page. Phones show six,
-above the name. Justin rejected a pinned scroll slideshow (2026-12-08: having to
-scroll through it felt weird). With reduced motion they rest in place. Photos,
-their spots and the cover lines are set at the top of `src/pages/index.astro`.
+**Home (2026-12-16, simplified).** An audit found the old home too busy (about
+11 things moving above the fold, five shuffling-deck chapters repeating the nav,
+about 8 screens long), so it is now two pieces and about two screens:
+
+- The cover (Justin, 2026-12-16: bigger name, titles only): the name stacked
+  in Panchang as large as its column allows, "ECE @ UofT" under it in spaced
+  Martian Mono capitals and nothing else (no issue line, no Altera line), and
+  the section titles in small Panchang beside it with no teasers, each opening
+  its section. On phones the titles move below the reel so the photos show on
+  the first screen.
+- The film reel (`src/components/FilmReel.astro`, `src/scripts/film.ts`),
+  Justin's pick over a viewfinder and slide-mount take: one row of photos on a
+  strip of 35mm film (`--film` base, sprocket holes, orange `#e0b25a` edge print
+  with frame numbers and the year), rolling slowly left and looping. Fixed
+  height, each frame as wide as its photo: never cropped. Photos are slightly
+  faded and warm, like old prints, and come to full colour on hover with a
+  caption. Hover, focus, off screen or the Pause button stop it; with reduced
+  motion it is a still strip you scroll sideways.
+- A light film grain over the home page (the only page with it).
+
+One moving thing per screen on the home page: don't add decks, floating photos
+or parallax back. Earlier rejected: a pinned scroll slideshow (2026-12-08) and
+floating photos (2026-12-16). Reel photos and cover lines are set at the top of
+`src/pages/index.astro`.
 
 ## Layout
 
@@ -127,19 +171,39 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   at ~86svh); where a fixed frame is unavoidable (the deck cards, the slideshow
   stage, contact-sheet frames) the photo is letterboxed with `object-fit: contain`.
 
+## Phones (760px and under)
+
+Phones get the simplest version of each page, not the desktop squeezed
+(phone audit, 2026-12-16). The rules:
+
+- The masthead is one line: the name and a **Menu** button. The tabs (plus the
+  Journal) open as a full-screen sheet in the page's colours, in big Panchang, the
+  current tab marked with an arrow. A native `popover`, no script; it drops in on
+  the drawer curve and closes when a link is followed. No tab is ever hidden off
+  the edge of a scrolling strip.
+- Section pages (`Spread.astro`): photo, title, meta, the one-line deck and the
+  button. The longer summary and the specs stay on the project's own page.
+  Logo cards go wide (16:10) instead of a 4:5 square that fills the screen.
+- Feature headers drop the summary when there is a deck (the article opens with
+  the same story). The specs stay; they are the lookbook credits.
+- Side columns (role, tools, links) become label | value rows between two rules,
+  above the article. On jobs, the note about the company moves under the article.
+- HPVDT's board grid becomes a list: a small uncropped print of the board beside
+  its number, name, line and links. Specs live on each board page.
+- Touch targets are at least 44px tall (Menu, back links) and link rows get
+  vertical padding. The footer is shorter and its links sit on one line.
+
 ## Motion
 
 - **Lenis** smooth scroll, synced to GSAP ScrollTrigger.
 - **SplitText** line reveals on display titles only (lines slide up out of a mask).
 - **View transitions** between pages (Astro `ClientRouter`); a project's title
   morphs from the home page into its page header.
+- **Page background scenes** in `src/scripts/backgrounds/` (canvas 2D, run by `src/scripts/scenes.ts`, paused off screen).
 - **Shader traces** in `src/scripts/signal.ts` (plain WebGL, no library), with a
   canvas 2D fallback.
 - Photos drift slightly against the scroll inside a look.
-- Home chapters: decks deal in, then shuffle every few seconds (paused on hover
-  or focus; the Shuffle button deals by hand). `src/scripts/deck.ts`.
-- After hours intro: small icons (notes, dragon boat, weight plates, camera,
-  ball) ride the lead trace (`riders` on `Background`). Hobby scenes pause off
+- After hours bookcase: see "After hours is a bookcase" above. Hobby scenes pause off
   screen; with reduced motion they draw one still frame and redraw only on
   pointer move.
 - Team and club marks: any `logo*.png`/`.svg` in a hobby's photo folder
@@ -165,7 +229,7 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
-- Hobby pages (`/outside/<slug>/`, made for any hobby with photos): the club's
+- Hobby pages (`/outside/<slug>/`, one per book on the shelf): the club's
   field with its scene (dimmed so copy reads), the crest as a still medallion beside
   the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
@@ -183,10 +247,9 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
   frame counter in the accent, the caption beside it, the whole roll as a
   numbered contact strip underneath. Arrows, swipe, ← → and full screen.
   `#frame-3` opens it on that frame.
-- After hours spreads for hobbies with a page stay short (title, summary,
-  credits) and link to it; under each, four 4:5 prints that open the roll on
-  that frame plus an "All the photos" tile. A hobby with a wide cover names an
-  upright `spread:` photo for the 4:5 slot.
+- A hobby's book cover uses its upright `spread:` photo, else its cover, else
+  its first photo, set whole on the cloth. (The old After hours spreads, with
+  their prints, coin and record sleeve, were retired for the bookcase.)
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed
   shapes share one row at equal height (flex-grow = aspect ratio), wrapping to a
@@ -226,11 +289,10 @@ their spots and the cover lines are set at the top of `src/pages/index.astro`.
     handle (a real range input). The frame takes the first photo's ratio; both
     are `contain`ed, so a mismatched pair is letterboxed. Used for the HPVDT
     telemetry board, KiCad layout to assembled board.
-  - Record shelf on the After hours intro (`src/scripts/shelf.ts`): one spine
-    per hobby in its colours; pointing at one slides it out with its photo
-    shown whole and its line. Stacks into rows on phones. Replaced the chips.
-  - Leaning prints (`[data-lean]`, `objects.ts`): After hours spread photos and
-    4:5 prints tilt a few degrees toward a mouse pointer. The frame moves, the
+  - Bookcase on After hours (`src/scripts/book.ts`): replaced the record
+    shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
+    390px phone, so phones get the same shelf.
+  - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the
     photo inside is never shifted or trimmed. Nothing on touch.
   - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
     slowly turning helix above the roll, all at one height with their own

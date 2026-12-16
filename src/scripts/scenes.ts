@@ -9,6 +9,21 @@
 // still frame and redraws only when the pointer moves.
 
 type Kind = 'boats' | 'staves' | 'barbells' | 'viewfinder' | 'pitch';
+// Page backgrounds (one per engineering page) live in ./backgrounds/ and load only
+// on the page that uses them.
+const PAGE_SCENES: Record<string, () => Promise<{ default: () => Scene }>> = {
+  'hpv-circuit': () => import('./backgrounds/hpv-circuit'),
+  'agilex-package': () => import('./backgrounds/agilex-package'),
+  'fpga-fabric': () => import('./backgrounds/fpga-fabric'),
+  'edl-rover': () => import('./backgrounds/edl-rover'),
+  'riscv-coherence': () => import('./backgrounds/riscv-coherence'),
+  'healfy-route': () => import('./backgrounds/healfy-route'),
+  'rover-drive': () => import('./backgrounds/rover-drive'),
+  'squat-judges': () => import('./backgrounds/squat-judges'),
+  'ssb-waterfall': () => import('./backgrounds/ssb-waterfall'),
+  'ornament-snow': () => import('./backgrounds/ornament-snow'),
+  'synth-keys': () => import('./backgrounds/synth-keys'),
+};
 type RGB = [number, number, number];
 
 type S = {
@@ -24,7 +39,7 @@ type S = {
   accent2: RGB; // second colour (`--look2`), where a club has one
   still: boolean;
 };
-type Scene = { draw: (s: S) => void; pointer?: (s: S, x: number, y: number) => void };
+type Scene = { draw: (s: S) => void; pointer?: (s: S, x: number, y: number) => void; down?: (s: S, x: number, y: number) => void };
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU = Math.PI * 2;
@@ -764,10 +779,9 @@ const SCENES: Record<Kind, () => Scene> = { boats, staves, barbells, viewfinder,
 type Field = { destroy: () => void };
 let fields: Field[] = [];
 
-function setup(canvas: HTMLCanvasElement): Field | null {
-  const make = SCENES[canvas.dataset.scene as Kind];
+function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
   const g = canvas.getContext('2d');
-  if (!make || !g) return null;
+  if (!g) return null;
   const host = canvas.parentElement as HTMLElement;
   const scene = make();
   const s: S = { g, W: 0, H: 0, t: 6 + Math.random() * 4, dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
@@ -804,6 +818,13 @@ function setup(canvas: HTMLCanvasElement): Field | null {
     scene.pointer?.(s, tx, ty);
     if (s.still) { s.mx = tx; s.my = ty; s.dt = 0; render(); }
   };
+  const onDown = (e: PointerEvent) => {
+    if (!scene.down) return;
+    const b = canvas.getBoundingClientRect();
+    scene.down(s, e.clientX - b.left, e.clientY - b.top);
+    if (s.still) { s.dt = 0; render(); }
+  };
+  host.addEventListener('pointerdown', onDown);
   const onLeave = () => { tx = -999; ty = -999; if (s.still) { s.mx = -999; s.my = -999; render(); } };
   host.addEventListener('pointermove', onMove);
   host.addEventListener('pointerleave', onLeave);
@@ -831,17 +852,30 @@ function setup(canvas: HTMLCanvasElement): Field | null {
   return {
     destroy: () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave);
+      host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave); host.removeEventListener('pointerdown', onDown);
     },
   };
 }
 
+let generation = 0;
 export function initScenes() {
   fields.forEach((f) => f.destroy());
-  fields = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-scene]')].map(setup).filter((f): f is Field => !!f);
+  fields = [];
+  const gen = ++generation;
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-scene]')) {
+    const kind = canvas.dataset.scene || '';
+    const local = SCENES[kind as Kind];
+    if (local) { const f = setup(canvas, local); if (f) fields.push(f); continue; }
+    PAGE_SCENES[kind]?.().then((m) => {
+      // The visitor may have moved on before the scene arrived.
+      if (gen !== generation || !canvas.isConnected) return;
+      const f = setup(canvas, m.default); if (f) fields.push(f);
+    });
+  }
 }
 
 export function destroyScenes() {
+  generation++;
   fields.forEach((f) => f.destroy());
   fields = [];
 }

@@ -4,6 +4,7 @@
 // section page.
 import { Image } from 'astro:assets';
 import Background from './Background.astro';
+import Scene from './Scene.astro';
 import StandIn from './StandIn.astro';
 import { lookStyle, type Look } from '../looks';
 
@@ -24,12 +25,13 @@ interface Props {
   logoUrl?: string;
   flag?: string;
   cta: string;
+  scene?: string; // a page background from src/data/backgrounds.ts, in place of the signal
 }
-const { look, href, title, transitionName, meta, wave, flip, deck, summary, credits = [], cover, coverAlt, logo, logoUrl, flag, cta } = Astro.props;
+const { look, href, title, transitionName, meta, wave, flip, deck, summary, credits = [], cover, coverAlt, logo, logoUrl, flag, cta, scene } = Astro.props;
 const logoBg = look.logoBg ?? '#f4f0e8';
 ---
 <section class:list={['look band', { flip }]} style={lookStyle(look)}>
-  <Background wave={wave as any} lines={3} opacity={0.32} />
+  {scene ? <Scene kind={scene} opacity={0.4} /> : <Background wave={wave as any} lines={3} opacity={0.32} />}
   <div class="wrap spread">
     <a class="photo" href={href} aria-label={title} tabindex="-1">
       <div class="ph" data-parallax>
@@ -79,5 +81,15 @@ const logoBg = look.logoBg ?? '#f4f0e8';
     .flip .photo { order: 0; }
     .photo { max-width: 520px; }
     .look { min-height: auto; }
+  }
+  /* Phones: a look is photo, title, meta, the deck and the button. Summary and specs live on the page itself. */
+  @media (max-width: 760px) {
+    .look { padding-block: 48px 56px; }
+    .spread { gap: 22px; }
+    .copy:has(.deck) .sum, .credits { display: none; }
+    .deck { margin-top: 16px; }
+    .cta { margin-top: 22px; }
+    .logo-card { aspect-ratio: 16 / 10; padding: 10% 22%; }
+    .photo :global(.img) { max-height: 62svh; }
   }
 </style>

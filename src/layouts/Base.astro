@@ -33,6 +33,7 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <meta name="theme-color" content={mastBg} />
     {!offlineFonts && <Font cssVariable="--font-panchang" preload />}
     {!offlineFonts && <Font cssVariable="--font-switzer" preload />}
+    {!offlineFonts && <Font cssVariable="--font-instrument-serif" />}
     <ClientRouter />
   </head>
   <body>
@@ -43,6 +44,19 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
           {SECTIONS.map((s) => (
             <a href={s.href} aria-current={current === s.key || (current === 'journal' && s.key === 'outside') ? 'page' : undefined}>{s.label}</a>
           ))}
+        </nav>
+        <button class="menu-btn" type="button" popovertarget="phone-menu">Menu</button>
+      </div>
+      <div id="phone-menu" class="phone-menu" popover style={`background:${mastBg};color:${mastFg}`}>
+        <div class="pm-top">
+          <a class="name" href="/">Justin Lo</a>
+          <button class="menu-btn" type="button" popovertarget="phone-menu" popovertargetaction="hide">Close</button>
+        </div>
+        <nav aria-label="Sections">
+          {SECTIONS.map((s) => (
+            <a href={s.href} aria-current={current === s.key || (current === 'journal' && s.key === 'outside') ? 'page' : undefined}>{s.label}</a>
+          ))}
+          <a href="/journal/" aria-current={current === 'journal' ? 'page' : undefined}>Journal</a>
         </nav>
       </div>
     </header>
@@ -72,8 +86,8 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
       import { initObjects, destroyObjects } from '../scripts/objects';
       import { initReels, destroyReels } from '../scripts/reel';
       import { initSpirals, destroySpirals } from '../scripts/spiral';
-      import { initShelves } from '../scripts/shelf';
-      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initSpirals(); initShelves(); initFit(); initMotion(); });
+      import { initBooks } from '../scripts/book';
+      document.addEventListener('astro:page-load', () => { initSignals(); initScenes(); initObjects(); initReels(); initSpirals(); initBooks(); initFit(); initMotion(); });
       document.addEventListener('astro:before-swap', () => { destroySignals(); destroyScenes(); destroyObjects(); destroyReels(); destroySpirals(); });
     </script>
   </body>
@@ -86,7 +100,28 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
   nav { display: flex; gap: clamp(16px, 2.4vw, 34px); font-size: 15px; font-weight: 500; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   nav::-webkit-scrollbar { display: none; }
   nav a { white-space: nowrap; flex-shrink: 0; }
-  @media (max-width: 760px) { .row { flex-direction: column; align-items: flex-start; gap: 8px; } nav { width: 100%; font-size: 14px; } }
+  /* Phones: one line (name + Menu); the tabs open as a full-screen sheet, so none hide off the edge. */
+  .menu-btn { display: none; font: inherit; font-size: 14px; font-weight: 500; color: inherit; background: none; border: 1.5px solid currentColor; min-height: 44px; padding: 0 18px; cursor: pointer; touch-action: manipulation; transition: transform 0.12s; }
+  .menu-btn:active { transform: scale(0.97); }
+  .phone-menu { display: none; }
+  @media (max-width: 760px) {
+    .row { flex-wrap: nowrap; }
+    .row > nav { display: none; }
+    .menu-btn { display: inline-block; }
+    .phone-menu:popover-open { display: flex; flex-direction: column; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: max(18px, env(safe-area-inset-top)) var(--gutter) max(32px, env(safe-area-inset-bottom)); overscroll-behavior: contain; overflow-y: auto; }
+    /* Drops in like a sheet (iOS drawer curve), under 400ms; closes faster than it opens. */
+    .phone-menu { transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.36s, overlay 0.36s allow-discrete, display 0.36s allow-discrete; transform: translateY(-3%); opacity: 0; }
+    .phone-menu:popover-open { transform: none; opacity: 1; }
+    @starting-style { .phone-menu:popover-open { transform: translateY(-3%); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .phone-menu { transition: none; } }
+    .pm-top { display: flex; justify-content: space-between; align-items: center; }
+    .pm-top .name { padding-block: 12px; }
+    .phone-menu nav { flex-direction: column; gap: 0; margin-top: 8vh; overflow: visible; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(28px, 9vw, 40px); line-height: 1; letter-spacing: -0.01em; }
+    .phone-menu nav a { padding-block: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: none; }
+    .phone-menu nav a[aria-current] { opacity: 1; }
+    .phone-menu nav a:not([aria-current]) { opacity: 0.82; }
+    .phone-menu nav a[aria-current]::after { content: ' ←'; font-family: var(--text); font-weight: 400; font-size: 0.6em; vertical-align: middle; }
+  }
   nav a { text-decoration: none; padding-block: 6px; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 0.35s cubic-bezier(.16, 1, .3, 1); }
   nav a:hover, nav a[aria-current] { background-size: 100% 2px; }
   .foot { background: var(--film); color: #f1f0ec; padding-block: clamp(64px, 9vw, 140px) max(32px, env(safe-area-inset-bottom)); }
@@ -96,5 +131,10 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
   .links { list-style: none; padding: 0; margin: 0; font-size: 18px; font-weight: 500; }
   .links li { margin-bottom: 6px; }
   .fine { color: #9b9ba1 !important; }
-  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .foot { padding-block: 56px max(28px, env(safe-area-inset-bottom)); }
+    .cols { grid-template-columns: 1fr; gap: 24px; margin-top: 28px; }
+    .links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+    .links a { display: inline-block; padding-block: 8px; }
+  }
 </style>
