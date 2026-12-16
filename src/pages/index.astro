@@ -1,241 +1,97 @@
 ---
-// Home: a Wrapped-style scroll through each section of the site. One chapter
-// per tab, each in its own colours with its own signal and a shuffling deck
-// of that section's projects or roles.
+// Home: a magazine cover (the name, "ECE @ UofT" and the section titles) and
+// a film reel of photos rolling under it. Kept short on purpose (2026-12-16):
+// the cover lines lead to each section; the reel shows the work.
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
-import Deck, { type DeckCard } from '../components/Deck.astro';
-import { getProjects, getTeams, getExperience, getOutside, getLookEntries, categoryOf, SECTIONS, type SectionKey } from '../lib';
-import { LOOKS, lookFor, lookStyle, type Look } from '../looks';
-import { Image } from 'astro:assets';
+import FilmReel, { type ReelPhoto } from '../components/FilmReel.astro';
 import type { ImageMetadata } from 'astro';
 
-// The cover (top of the home page) ---------------------------------------------
-// Edit these to change the cover. COVER_PHOTOS float over the signal behind the
-// name, drifting on their own; a click opens `link`. `photo` is any file in
-// photos/ (shown uncropped). Order matters: the first photo takes the first spot
-// in FLOAT_SPOTS below, and so on (on phones only the first six float).
-// COVER_LINES are the teasers under the name; each jumps to its chapter.
-const COVER_PHOTOS: { photo: string; caption: string; link: string }[] = [
-  { photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'Cellular module, EDL', link: '/experience/edl/' },
+// The cover ------------------------------------------------------------------
+// Edit these to change the home page.
+// REEL is the film reel, in order. `photo` is any file in photos/ (shown
+// uncropped), `link` is where a click goes, `year` (optional) is printed on
+// the film's edge.
+// COVER_LINES are the section titles beside the name; each opens its section.
+const REEL: { photo: string; caption: string; link: string; year?: string }[] = [
+  { photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'Cellular module, EDL', link: '/experience/edl/', year: '2025' },
   { photo: '/photos/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills', link: '/teams/hpvdt/' },
-  { photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'SSB demodulator', link: '/projects/ssb-demodulator/' },
-  { photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons', link: '/outside/dragon-boat/' },
-  { photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'PCB ornaments', link: '/projects/christmas_ornament/' },
+  { photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'SSB demodulator', link: '/projects/ssb-demodulator/', year: '2025' },
+  { photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons', link: '/outside/dragon-boat/', year: '2026' },
+  { photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'PCB ornaments', link: '/projects/christmas_ornament/', year: '2024' },
   { photo: '/photos/projects/ece342-rc-rover/rover.jpg', caption: 'ECE342 rover', link: '/projects/ece342-rc-rover/' },
   { photo: '/photos/teams/hpvdt/inbike_1.jpg', caption: 'Speedbike on track', link: '/teams/hpvdt/' },
   { photo: '/photos/projects/fpga-synthesizer/overview.jpeg', caption: 'FPGA synth', link: '/projects/fpga-synthesizer/' },
   { photo: '/photos/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4', link: '/outside/photography/' },
+  { photo: '/photos/outside/jazz/alto_sax.JPG', caption: 'Alto sax', link: '/outside/', year: '2026' },
+  { photo: '/photos/outside/dragon-boat/cdbc_podium.jpg', caption: 'CDBC 2025 podium', link: '/outside/dragon-boat/', year: '2025' },
 ];
-// Where each photo floats. Desktop: centre x/y in % of the cover, width in vw,
-// depth d (0 far, 1 near: nearer photos are bigger, brighter and move more),
-// tilt r in degrees. Phone: px/py (py in svh from the cover's top) and pw.
-const FLOAT_SPOTS = [
-  { x: 58, y: 25, w: 13, d: 0.85, r: -3, px: 18, py: 35, pw: 30 },
-  { x: 80, y: 17, w: 17, d: 1, r: 2, px: 31, py: 13, pw: 46 },
-  { x: 71, y: 52, w: 19, d: 1, r: -1.5, px: 75, py: 24, pw: 40 },
-  { x: 90, y: 73, w: 17, d: 0.9, r: -2, px: 54, py: 44, pw: 44 },
-  { x: 50, y: 10, w: 6.5, d: 0.45, r: 4, px: 89, py: 47, pw: 14 },
-  { x: 58, y: 80, w: 11.5, d: 0.7, r: 2.5, px: 88, py: 7, pw: 18 },
-  { x: 93, y: 45, w: 11, d: 0.6, r: 3 },
-  { x: 51, y: 55, w: 7, d: 0.35, r: -4 },
-  { x: 75, y: 88, w: 13, d: 0.65, r: 1.5 },
+const COVER_LINES: { href: string; label: string }[] = [
+  { href: '/experience/', label: 'Internships' },
+  { href: '/teams/', label: 'Design team' },
+  { href: '/academic/', label: 'Academic' },
+  { href: '/personal/', label: 'Personal' },
+  { href: '/outside/', label: 'After hours' },
 ];
-const COVER_LINES: { section: SectionKey; label: string; line: string }[] = [
-  { section: 'experience', label: 'Internships', line: 'RTL at Altera, boards at EDL' },
-  { section: 'teams', label: 'Design team', line: 'Nexus, the electronics of a human-powered vehicle' },
-  { section: 'academic', label: 'Academic', line: 'A rover, a synth and a sideband radio' },
-  { section: 'personal', label: 'Personal', line: 'Blinking tree ornaments and a dual-core RISC‑V' },
-  { section: 'outside', label: 'After hours', line: 'Alto sax, flute, a seat in the dragon boat' },
-];
-const coverPhotos = import.meta.glob<ImageMetadata>('/photos/*/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
-const now = new Date();
-const season = ['Winter', 'Winter', 'Spring', 'Spring', 'Spring', 'Summer', 'Summer', 'Summer', 'Fall', 'Fall', 'Fall', 'Winter'][now.getMonth()];
-const issue = `${season} ${now.getFullYear()}`;
 
-const projects = await getProjects();
-const teams = await getTeams();
-const jobs = await getExperience();
-const outside = await getOutside();
-const entries = await getLookEntries();
-const academic = projects.filter((p) => categoryOf(p) === 'academic');
-const personal = projects.filter((p) => categoryOf(p) === 'personal');
-const look = (name: string) => LOOKS.find((l) => l.name === name)!;
-const year = (d: Date) => String(d.getUTCFullYear());
-
-type Chapter = { key: SectionKey; look: Look; wave: 'analog' | 'digital' | 'mixed' | 'swing' | 'stroke'; heading: string; text: string; cards: DeckCard[]; follow?: boolean };
-
-const current = jobs.find((j) => !j.data.end || j.data.end > new Date()) ?? jobs[0];
-const lead = teams.find((t) => /head|lead|director|captain/i.test(t.data.role)) ?? teams[0];
-const projCards = (list: typeof projects): DeckCard[] =>
-  list.map((p) => ({ key: p.id, href: `/projects/${p.id}/`, title: p.data.title, meta: [p.data.context, year(p.data.date)].filter(Boolean).join(' · '), cover: p.data.cover, alt: p.data.coverAlt }));
-
-const all: (Chapter | false)[] = [
-  // Internships: the chapter takes on each company's colourway as its card comes to the top.
-  jobs.length > 0 && (() => {
-    const cards: DeckCard[] = jobs.map((j) => {
-      const l = entries.find((e) => e.kind === 'experience' && e.id === j.id)?.look;
-      const role = j.data.role.split(/[(,]/)[0].trim();
-      const when = j === current ? `since ${year(j.data.start)}` : year(j.data.start);
-      return {
-        key: j.id, href: `/experience/${j.id}/`, title: j.data.company, meta: `${year(j.data.start)} · ${role}`,
-        logo: j.data.logo, logoBg: l?.logoBg, look: l, caption: `${role} at ${j.data.company}, ${when}.`,
-      };
-    });
-    return {
-      key: 'experience', look: (cards[0].look as Look | undefined) ?? look('indigo'), wave: 'digital',
-      heading: 'Internships.', text: cards[0].caption!, cards, follow: true,
-    } satisfies Chapter;
-  })(),
-  !!lead && {
-    key: 'teams', look: look('moss'), wave: 'analog',
-    heading: `${lead.data.role.split(',')[0]}, ${lead.data.name}.`,
-    text: lead.data.summary,
-    cards: lead.data.contributions.map((c) => ({ key: c.name, href: c.links[0]?.url.startsWith('/') ? c.links[0].url : `/teams/${lead.id}/`, title: c.name, meta: c.domain ? `${lead.data.name} · ${c.domain}` : lead.data.name, cover: c.image, alt: c.imageAlt })),
-  },
-  academic.length > 0 && {
-    key: 'academic', look: look('clay'), wave: 'mixed',
-    heading: 'Built for class, taken further.',
-    text: 'Course projects that outgrew the assignment.',
-    cards: projCards(academic),
-  },
-  personal.length > 0 && {
-    key: 'personal', look: look('ochre'), wave: 'digital',
-    heading: 'On my own time.',
-    text: 'Things I build because I want them to exist.',
-    cards: projCards(personal),
-  },
-  outside.length > 0 && {
-    key: 'outside', look: look('graphite'), wave: 'swing',
-    heading: 'After hours: music and dragon boat.',
-    text: 'Alto sax, flute and guitar, a seat in the boat, and a camera most of the time.',
-    // Hobbies without photos yet show as colour tiles, not circuit boards.
-    cards: outside.map((o, k) => ({ key: o.id, href: `/outside/#${o.id}`, title: o.data.title, meta: o.data.where, cover: o.data.cover, alt: o.data.coverAlt, tile: lookFor(k, o.data.look) })),
-  },
-];
-const chapters = all.filter(Boolean) as Chapter[];
-const sectionOf = (k: SectionKey) => SECTIONS.find((s) => s.key === k)!;
-const floats = COVER_PHOTOS.slice(0, FLOAT_SPOTS.length).filter((f) => coverPhotos[f.photo]).map((f, i) => ({ ...f, src: coverPhotos[f.photo], spot: FLOAT_SPOTS[i] }));
-const spotStyle = (s: (typeof FLOAT_SPOTS)[number]) =>
-  `--x:${s.x}%;--y:${s.y}%;--w:${s.w}vw;--d:${s.d};--r:${s.r}deg` + ('px' in s ? `;--px:${s.px}%;--py:${s.py}svh;--pw:${s.pw}vw` : '');
+const files = import.meta.glob<ImageMetadata>('/photos/*/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
+const reel: ReelPhoto[] = REEL.filter((r) => files[r.photo]).map((r) => ({ ...r, src: files[r.photo] }));
 ---
 <Base current="home">
+  <div class="grain" aria-hidden="true"></div>
   <section class="intro band" data-cover>
-    <Background wave="mixed" lines={3} opacity={0.36} />
-    {floats.length > 0 && (
-      <div class="float" data-float>
-        {floats.map((f) => (
-          <a class:list={['print', { 'no-phone': !('px' in f.spot) }]} href={f.link} style={spotStyle(f.spot)} data-depth={f.spot.d}>
-            <span class="lean"><span class="drift">
-              <Image src={f.src} alt={f.caption} width={Math.round(f.spot.w * 28) + 200} loading="eager" />
-              <span class="tag mono">{f.caption}</span>
-            </span></span>
-          </a>
-        ))}
-      </div>
-    )}
+    <Background wave="mixed" lines={3} opacity={0.3} />
     <div class="wrap cover">
       <div class="masthead">
-        <p class="issue mono" data-rise>Portfolio <span>·</span> Toronto <span>·</span> {issue}</p>
         <h1 class="display name" data-split>Justin<br /> Lo</h1>
-        <p class="lede" data-rise>ECE @ UofT <span aria-hidden="true">|</span><span class="sr"> · </span> Systems RTL @ Altera</p>
-        <ol class="lines" aria-label="In this issue">
-          {COVER_LINES.filter((l) => chapters.some((c) => c.key === l.section)).map((l, i) => (
-            <li data-rise><a href={`#${l.section}`}><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span class="k">{l.label}</span><span class="t">{l.line}</span></a></li>
-          ))}
-        </ol>
+        <p class="lede mono" data-rise>ECE @ UofT</p>
       </div>
+      <ol class="lines wide" aria-label="Sections">
+        {COVER_LINES.map((l) => (
+          <li data-rise><a href={l.href}><span class="k">{l.label}</span><span class="arr" aria-hidden="true">→</span></a></li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  {chapters.map((c, i) => {
-    const s = sectionOf(c.key);
-    return (
-      <section id={c.key} class:list={['chapter band', { flip: i % 2 === 1 }]} data-chapter data-deck-follow={c.follow ? '' : undefined} style={lookStyle(c.look)}>
-        <Background wave={c.wave} lines={3} opacity={0.42} />
-        <div class="wrap spread">
-          <div class="copy">
-            <h2 class="display h" data-split>{c.heading}</h2>
-            <p class="text" data-rise>{c.follow ? <span class="caption" data-deck-caption>{c.text}</span> : c.text}</p>
-            <a class="go" href={s.href} data-rise>Open {s.label} →</a>
-          </div>
-          <Deck cards={c.cards} tone={c.look.accent} label={`${s.label}: shuffle through`} />
-        </div>
-      </section>
-    );
-  })}
-
-  <section class="outro band">
-    <div class="wrap">
-      <h2 class="display end" data-split>That's the summary.</h2>
-      <ul class="tabs">
-        {SECTIONS.map((s, i) => <li data-rise><a href={s.href}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}<span aria-hidden="true">→</span></a></li>)}
-      </ul>
-    </div>
+  <FilmReel photos={reel} label="Photos from projects, the design team and after hours" />
+  <section class="band narrow">
+    <ol class="lines" aria-label="Sections">
+      {COVER_LINES.map((l) => (
+        <li data-rise><a href={l.href}><span class="k">{l.label}</span><span class="arr" aria-hidden="true">→</span></a></li>
+      ))}
+    </ol>
   </section>
+  <div class="after"></div>
 </Base>
 
 <style>
-  .intro { position: relative; overflow: hidden; min-height: calc(100svh - 72px); display: grid; align-items: center; padding-block: clamp(32px, 5vw, 72px) clamp(48px, 6vw, 88px); }
+  /* A light film grain over the home page, printed paper rather than a screen. */
+  .grain { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0.13; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @media (prefers-color-scheme: dark) { .grain { mix-blend-mode: screen; opacity: 0.06; } }
+
+  .intro { position: relative; overflow: hidden; padding-block: clamp(32px, 5vw, 72px) clamp(28px, 3vw, 44px); }
   .intro :global(canvas) { color: var(--accent-c, var(--clay)); }
-  .cover { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
-  .masthead { max-width: 640px; }
-  .issue { margin: 0 0 clamp(14px, 1.6vw, 22px); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
-  .issue span { color: var(--accent-c, var(--clay)); }
-  .name { font-size: clamp(64px, 9.6vw, 160px); line-height: 0.86; letter-spacing: -0.02em; margin: 0; }
-  .lede { font-size: clamp(18px, 1.7vw, 24px); line-height: 1.3; font-weight: 500; margin: clamp(16px, 2vw, 26px) 0 0; display: flex; flex-wrap: wrap; gap: 0 0.6em; }
-  .lede span[aria-hidden] { opacity: 0.45; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lines { list-style: none; padding: 0; margin: clamp(26px, 3.2vw, 46px) 0 0; border-top: 3px solid currentColor; max-width: 600px; }
-  .lines a { display: grid; grid-template-columns: 38px 136px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); text-decoration: none; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
-  .lines a:hover, .lines a:focus-visible { padding-left: 10px; }
-  .lines .n { color: var(--accent-c, var(--clay)); font-size: 12px; }
-  .lines .k { font-family: var(--display); text-transform: uppercase; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
-  .lines .t { font-size: 16px; line-height: 1.4; }
-
-  /* Floating photos: a layer between the signal and the words. Each keeps its
-     own shape (never cropped); only its width is set. Three nested boxes so
-     scroll (.print), pointer (.lean) and idle drift (.drift) never fight. */
-  .float { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-  .print { position: absolute; left: var(--x); top: var(--y); width: var(--w); translate: -50% -50%; pointer-events: auto; text-decoration: none; z-index: calc(var(--d) * 10); }
-  .lean, .drift { display: block; }
-  .drift { rotate: var(--r); transition: rotate 0.5s cubic-bezier(.16, 1, .3, 1), scale 0.5s cubic-bezier(.16, 1, .3, 1); }
-  .print :global(img) { display: block; width: 100%; height: auto; opacity: calc(0.5 + var(--d) * 0.5); filter: saturate(calc(0.6 + var(--d) * 0.4)); box-shadow: 0 calc(10px + var(--d) * 30px) calc(20px + var(--d) * 40px) calc(-12px - var(--d) * 14px) rgba(0, 0, 0, 0.45); transition: opacity 0.4s, filter 0.4s; }
-  .tag { position: absolute; left: 0; top: 100%; margin-top: 6px; font-size: 10.5px; white-space: nowrap; opacity: 0; transform: translateY(-4px); transition: opacity 0.3s, transform 0.3s; }
-  .print:hover, .print:focus-visible { z-index: 20; }
-  .print:hover .drift, .print:focus-visible .drift { rotate: 0deg; scale: 1.08; }
-  .print:hover :global(img), .print:focus-visible :global(img) { opacity: 1; filter: none; }
-  .print:hover .tag, .print:focus-visible .tag { opacity: 1; transform: none; }
-  .cover { pointer-events: none; }
-  .cover :global(a), .cover .masthead > * { pointer-events: auto; }
-
-  .chapter { position: relative; overflow: hidden; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(72px, 9vw, 130px); }
-  .spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
-  .flip :global(.deck) { order: -1; }
-  .h { font-size: clamp(32px, 5.2vw, 84px); max-width: 14ch; }
-  .text { max-width: 44ch; margin: 18px 0 0; opacity: 0.9; }
-  .caption { display: inline-block; }
-  .go { display: inline-flex; margin-top: 28px; padding: 14px 20px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, transform 0.16s ease-out; }
-  .go:hover, .go:focus-visible { background: var(--fg); color: var(--bg); }
-
-
-  .outro { padding-block: clamp(72px, 10vw, 150px); }
-  .end { font-size: clamp(36px, 7vw, 110px); }
-  .tabs { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; border-top: 3px solid currentColor; }
-  .tabs a { display: grid; grid-template-columns: 52px 1fr auto; align-items: baseline; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: clamp(22px, 2.6vw, 36px); font-weight: 500; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
-  .tabs a:hover, .tabs a:focus-visible { padding-left: 12px; }
-  .tabs .mono { font-size: 13px; opacity: 0.7; }
+  .cover { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 260px); gap: clamp(24px, 4vw, 64px); align-items: end; }
+  /* The name is the cover: as big as the column allows (fit.ts shrinks it if a word won't fit). */
+  .name { font-size: clamp(76px, 15.5vw, 290px); line-height: 0.84; letter-spacing: -0.025em; margin: 0; }
+  .lede { font-size: clamp(13px, 1.1vw, 16px); letter-spacing: 0.18em; text-transform: uppercase; margin: clamp(18px, 2.2vw, 30px) 0 0; }
+  .lines { list-style: none; padding: 0; margin: 0; border-top: 3px solid currentColor; }
+  .lines a { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); text-decoration: none; transition: padding 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .lines a:focus-visible { padding-left: 10px; }
+  .lines .k { font-family: var(--display); text-transform: uppercase; font-size: clamp(14px, 1.15vw, 17px); font-weight: 800; letter-spacing: 0.02em; }
+  .lines .arr { opacity: 0; transition: opacity 0.3s; }
+  @media (hover: hover) {
+    .lines a:hover { padding-left: 10px; }
+    .lines a:hover .arr { opacity: 1; }
+  }
+  .narrow { display: none; padding-top: 32px; }
+  .after { height: clamp(40px, 6vw, 96px); }
 
   @media (max-width: 860px) {
-    .intro { min-height: 0; }
     .cover { grid-template-columns: 1fr; }
-    .intro { padding-top: 56svh; }
-    .print { left: var(--px); top: var(--py); width: var(--pw); }
-    .print.no-phone { display: none; }
-    .lines a { grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; }
-    .lines .t { grid-column: 2; font-size: 15px; opacity: 0.85; }
-    .chapter { min-height: 0; }
-    .spread { grid-template-columns: 1fr; }
-    .flip :global(.deck) { order: 0; }
+    .lines.wide { display: none; }
+    .narrow { display: block; }
+    .lines .k { font-size: 16px; }
   }
 </style>
