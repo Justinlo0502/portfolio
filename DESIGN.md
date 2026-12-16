@@ -24,8 +24,11 @@ still fits, then add it here.
   right in the club's colour. Then the page holds still and scrolling (wheel,
   swipe, arrow keys; a tap reads all the way) grows the title page until it
   fills the screen and becomes the hobby page (`src/scripts/book.ts`). Scrolling
-  back past the start, Escape or "Put it back" returns the book; coming back
-  from a hobby page plays it in reverse. Every hobby has a page.
+  back past the start, Escape or "Put it back" returns the book. On a hobby
+  page, scrolling up past the top puts the book back the same way (scroll down
+  to read, up to put it back). Every hobby has a page. The page is light: warm
+  paper (#f3efe6) with ink type and a pale oak ledge, the books lit brightly
+  with a soft shadow on the wall (Justin found the dark version cluttered).
   Covers follow modern literary fiction (Fitzcarraldo Editions' flat typographic
   fields, Penguin-style spine marks): one flat field in the club's colour, the
   title in Instrument Serif, "JUSTIN LO" in small spaced capitals in the accent,
