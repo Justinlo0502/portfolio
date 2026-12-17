@@ -365,29 +365,37 @@ function arrive(b: Open) {
 // A flick of the wheel (or a trackpad's momentum) keeps sending scroll events
 // after the page has filled the screen. Eat them until they stop, so the hobby
 // page arrives at its top instead of scrolling away underneath you.
-let swallowUntil = 0, swallowLast = 0;
+let swallowUntil = 0, swallowLast = 0, swallowing = false, landed = false;
+const QUIET = 260;
+function endSwallow() {
+  if (!swallowing) return;
+  swallowing = false;
+  removeEventListener('wheel', onSwallow, { capture: true });
+  removeEventListener('touchmove', onSwallow, { capture: true });
+  holdScroll(false);
+}
 const onSwallow = (e: Event) => {
-  const now = performance.now();
-  if (now - swallowLast > 220 || now > swallowUntil) { removeEventListener('wheel', onSwallow, { capture: true }); removeEventListener('touchmove', onSwallow, { capture: true }); holdScroll(false); return; }
-  swallowLast = now;
+  swallowLast = performance.now();
   e.preventDefault();
-  e.stopPropagation();
+  e.stopImmediatePropagation();
 };
 function swallowWheel() {
+  swallowing = true;
+  landed = false;
   swallowLast = performance.now();
-  swallowUntil = swallowLast + 1500;
+  swallowUntil = swallowLast + 2500;
   holdScroll(true);
   addEventListener('wheel', onSwallow, { passive: false, capture: true });
   addEventListener('touchmove', onSwallow, { passive: false, capture: true });
-  // Let go once things go quiet, even if no further event comes to notice it.
+  document.addEventListener('astro:page-load', () => { landed = true; scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, { once: true });
+  // Let go once the new page is up and the wheel has gone quiet.
   const check = () => {
-    if (performance.now() - swallowLast > 220 || performance.now() > swallowUntil) {
-      removeEventListener('wheel', onSwallow, { capture: true });
-      removeEventListener('touchmove', onSwallow, { capture: true });
-      holdScroll(false);
-    } else setTimeout(check, 100);
+    if (!swallowing) return;
+    const now = performance.now();
+    if ((landed && now - swallowLast > QUIET) || now > swallowUntil) endSwallow();
+    else setTimeout(check, 80);
   };
-  setTimeout(check, 260);
+  setTimeout(check, 120);
 }
 
 const onWheel = (e: WheelEvent) => {
@@ -462,7 +470,7 @@ function closeFrom(id: string, mini: HTMLElement) {
 
 let upAcc = 0, upTimer = 0, upTouchY = 0, upHint: HTMLElement | null = null;
 function pullUp(px: number) {
-  if (performance.now() < swallowUntil && performance.now() - swallowLast < 220) return;
+  if (swallowing) return;
   if (scrollY > 0 || px <= 0) { upAcc = 0; upHint?.classList.remove('pull'); return; }
   upAcc += px;
   upHint?.classList.add('pull');
