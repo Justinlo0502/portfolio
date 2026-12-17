@@ -11,8 +11,6 @@ interface Props {
   // Masthead colours, for pages that open on a colour field.
   mastBg?: string;
   mastFg?: string;
-  /** The masthead floats over the page's opener (After hours hobby pages: a magazine spread). */
-  mastOver?: boolean;
   current?: SectionKey | 'home' | 'journal';
 }
 const {
@@ -20,7 +18,6 @@ const {
   description = 'Engineering portfolio: hardware, firmware and software projects.',
   mastBg = '#ebe6dc',
   mastFg = '#1d1b18',
-  mastOver = false,
   current,
 } = Astro.props;
 const offlineFonts = process.env.OFFLINE_FONTS === '1';
@@ -40,7 +37,7 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
     <ClientRouter />
   </head>
   <body>
-    <header class:list={['mast band', { over: mastOver }]} style={`background:${mastBg};color:${mastFg};--mast-bg:${mastBg}`} transition:animate="none">
+    <header class="mast band" style={`background:${mastBg};color:${mastFg}`} transition:animate="none">
       <div class="wrap row">
         <a class="name" href="/">Justin Lo</a>
         <nav aria-label="Sections">
@@ -97,14 +94,6 @@ const offlineFonts = process.env.OFFLINE_FONTS === '1';
 </html>
 
 <style>
-  /* Over a magazine opener: no bar of its own, the spread runs to the top. On wide
-     screens the name sits on the paper page, so it takes the ink colour there. */
-  .mast.over { position: absolute; top: 0; left: 0; right: 0; background: transparent !important; }
-  @media (min-width: 861px) {
-    .mast.over > .row > .name { color: #2a2622; }
-    /* On narrower laptops the tabs reach over the paper page: they keep the club colour behind them. */
-    .mast.over > .row > nav { background: var(--mast-bg); padding-inline: 16px; margin-right: -16px; }
-  }
   .mast { position: relative; z-index: 10; padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 18px; transition: background 0.4s, color 0.4s; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .name { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: 0.02em; text-decoration: none; }

@@ -74,8 +74,7 @@ type Meta = { mastH: number; natH: number };
 const metas = new WeakMap<HTMLElement, Meta>();
 function measure(root: ParentNode): Meta {
   return {
-    // A masthead floating over the opener (.over) takes no room of its own.
-    mastH: (() => { const m = root.querySelector<HTMLElement>('header.mast'); return m && !m.classList.contains('over') ? m.offsetHeight : 0; })(),
+    mastH: root.querySelector<HTMLElement>('header.mast')?.offsetHeight ?? 0,
     natH: root.querySelector<HTMLElement>('.opener')?.offsetHeight ?? 0,
   };
 }
@@ -166,6 +165,8 @@ let book: Open | null = null;
 const ease = gsap.parseEase('power2.inOut');
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+// How far the masthead has opened up, over the last part of the grow.
+const mastIn = (e: number) => { const t = Math.max(0, Math.min(1, (e - 0.6) / 0.4)); return t * t * (3 - 2 * t); };
 
 function render(b: Open) {
   const { g, s, bk, lid, spine, page } = b;
@@ -183,11 +184,13 @@ function render(b: Open) {
     const hView = lerp(g.H * s.k, vh, e);
     if (s.p > 0) { k = w / (2 * g.W); x = left + g.W * k; y = top; }
     const sc = w / vw;                                   // the miniature's scale on screen
-    const h0 = (g.H * s.k) / ((2 * g.W * s.k) / vw) - meta.mastH;
+    // In the book there's no masthead: it opens up over the last stretch.
+    const mh = meta.mastH * mastIn(e);
+    const h0 = (g.H * s.k) / ((2 * g.W * s.k) / vw);
     const openerH = lerp(h0, meta.natH, e);
     const op = openerOf(b.mini);
     if (op) { op.style.height = `${openerH}px`; op.style.minHeight = '0'; }
-    ph = Math.max(sc * (meta.mastH + openerH), hView) / k;
+    ph = Math.max(sc * (mh + openerH), hView) / k;
     b.wrap.style.height = `${ph}px`;
     b.mini.style.transform = `scale(${(2 * g.W) / vw})`;
     // Until the cover is fully open its inside shows the left half (the mirror);
@@ -211,7 +214,14 @@ function render(b: Open) {
   // over the last stretch, as the page becomes the website.
   if (b.mini) {
     const m = b.mini.querySelector<HTMLElement>('header.mast');
-    if (m) m.style.opacity = String(Math.max(0, Math.min(1, (ease(s.p) - 0.72) / 0.28)));
+    const meta2 = metas.get(b.mini);
+    if (m && meta2) {
+      const f = mastIn(ease(s.p));
+      m.style.opacity = String(f);
+      m.style.height = f >= 1 ? '' : `${meta2.mastH * f}px`;
+      m.style.overflow = f >= 1 ? '' : 'hidden';
+      m.style.paddingBlock = f >= 1 ? '' : '0';
+    }
   }
   // The room dims behind the book while it's out.
   if (b.veil) b.veil.style.opacity = String(Math.min(1, s.face * 1.2));
@@ -292,10 +302,11 @@ function setMini(b: Open, mini: HTMLElement) {
   // The inside of the cover: a copy, cut to the left page.
   const inside = b.bk.querySelector<HTMLElement>('.bk-inside')!;
   const mirror = mini.cloneNode(true) as HTMLElement;
-  mirror.querySelector<HTMLElement>('header.mast')?.style.setProperty('opacity', '0');
   const meta = metas.get(mini)!;
   const op = openerOf(mirror);
-  if (op) { op.style.height = `${b.g.H / ((2 * b.g.W) / vw) - meta.mastH}px`; op.style.minHeight = '0'; }
+  if (op) { op.style.height = `${b.g.H / ((2 * b.g.W) / vw)}px`; op.style.minHeight = '0'; }
+  const mm = mirror.querySelector<HTMLElement>('header.mast');
+  if (mm) mm.style.display = 'none';
   mirror.style.transform = `scale(${(2 * b.g.W) / vw})`;
   inside.replaceChildren(mirror);
   inside.classList.add('mirrored');

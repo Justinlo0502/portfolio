@@ -36,7 +36,7 @@ const plateAlt = data.spread ? data.spreadAlt : data.cover ? data.coverAlt : (it
 const caption = data.where || data.title;
 const folio = String(num).padStart(2, '0');
 ---
-<Base title={`${data.title} · Justin Lo`} description={data.summary} mastBg={look.bg} mastFg={look.ink} mastOver current="outside">
+<Base title={`${data.title} · Justin Lo`} description={data.summary} mastBg="#f2ebdc" mastFg="#2a2622" current="outside">
   <section class="head band opener" style={lookStyle(look)} data-opener>
     <figure class="ppage">
       <div class="plate">
@@ -160,9 +160,8 @@ const folio = String(num).padStart(2, '0');
 
 <style>
   /* ---- the opener: a magazine spread ---- */
-  .opener { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; padding: 0; }
-  /* The masthead floats over the spread: both pages start below it. */
-  .ppage, .tpage { padding-top: calc(76px + clamp(20px, 2.6vw, 44px)) !important; }
+  /* The masthead runs across the top on the same paper, like a magazine's running head. */
+  .opener { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100svh - 76px); padding: 0; }
   .ppage { margin: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 1.6vw, 24px); padding: clamp(36px, 4.5vw, 72px) clamp(28px, 4vw, 64px) clamp(22px, 2.4vw, 36px) clamp(32px, 5vw, 84px); background: #f2ebdc; color: #2a2622; box-shadow: inset -22px 0 30px -24px rgba(0, 0, 0, 0.3); position: relative; min-height: 0; }
   /* The photo, whole, as a plate on the paper: it shrinks to fit, never crops. */
   .plate { flex: 1; min-height: 0; width: 100%; position: relative; }
@@ -237,8 +236,6 @@ const folio = String(num).padStart(2, '0');
     /* Phones: one portrait page, the title first, then the photo plate. */
     .opener { grid-template-columns: 1fr; min-height: 0; }
     .tpage { order: -1; padding: 22px var(--gutter) 28px; }
-    .ppage { padding-top: 28px !important; }
-    .tpage { padding-top: 96px !important; }
     .tcore { padding-block: 28px 32px; }
     .ti { font-size: clamp(52px, 15vw, 84px); }
     .ppage { padding: 28px var(--gutter) 20px; box-shadow: inset 0 22px 30px -24px rgba(0, 0, 0, 0.25); }
