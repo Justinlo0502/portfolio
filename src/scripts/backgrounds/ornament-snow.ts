@@ -98,6 +98,25 @@ export default function scene() {
         for (let i = 0; i < N; i++) { const rb = fr[i] < 1.1 ? 0 : fr[i] < 1.9 ? 1 : 2; if (rb !== b) continue; g.moveTo(fx[i] + fr[i], fy[i]); g.arc(fx[i], fy[i], fr[i], 0, TAU); }
         g.fill();
       }
+      // A garland of fairy lights strung across the top, twinkling red and gold.
+      for (let row = 0; row < 2; row++) {
+        const y0 = Hh * (row ? 0.035 : 0.0), sag = Hh * (row ? 0.07 : 0.1), spans = W < 640 ? 2 : 3;
+        for (let k = 0; k < spans; k++) {
+          const xa = (k / spans) * W - (row ? W / spans / 2 : 0), xb = xa + W / spans;
+          const yAt = (u) => y0 + Math.sin(Math.PI * u) * sag;
+          g.strokeStyle = rgba(s.ink, 0.35); g.lineWidth = 1;
+          g.beginPath(); for (let j = 0; j <= 24; j++) { const u = j / 24; j ? g.lineTo(lerp(xa, xb, u), yAt(u)) : g.moveTo(xa, yAt(0)); } g.stroke();
+          const nb = 7;
+          for (let j = 1; j < nb; j++) {
+            const u = j / nb, x = lerp(xa, xb, u), y = yAt(u), id = row * 50 + k * 10 + j;
+            const on = 0.35 + 0.65 * clamp(Math.sin(s.t * (0.9 + (id % 5) * 0.23) + id * 1.7) * 1.6, 0, 1);
+            const col = id % 2 ? s.accent2 : s.accent, rr = W < 640 ? 2.6 : 3.4;
+            g.fillStyle = rgba(col, on * 0.25); g.beginPath(); g.arc(x, y + rr * 1.6, rr * 3, 0, TAU); g.fill();
+            g.fillStyle = rgba(col, on); g.beginPath(); g.ellipse(x, y + rr * 1.6, rr * 0.8, rr * 1.2, 0, 0, TAU); g.fill();
+            g.fillStyle = rgba(s.ink, 0.5); g.fillRect(x - rr * 0.5, y, rr, rr * 0.7);
+          }
+        }
+      }
       // ornaments
       for (const o of orns) {
         if (dt) {

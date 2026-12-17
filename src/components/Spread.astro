@@ -30,8 +30,8 @@ interface Props {
 const { look, href, title, transitionName, meta, wave, flip, deck, summary, credits = [], cover, coverAlt, logo, logoUrl, flag, cta, scene } = Astro.props;
 const logoBg = look.logoBg ?? '#f4f0e8';
 ---
-<section class:list={['look band', { flip }]} style={lookStyle(look)}>
-  {scene ? <Scene kind={scene} opacity={0.4} /> : <Background wave={wave as any} lines={3} opacity={0.32} />}
+<section class:list={['look band', { flip, staged: scene }]} style={lookStyle(look)}>
+  {!scene && <Background wave={wave as any} lines={3} opacity={0.32} />}
   <div class="wrap spread">
     <a class="photo" href={href} aria-label={title} tabindex="-1">
       <div class="ph" data-parallax>
@@ -45,6 +45,7 @@ const logoBg = look.logoBg ?? '#f4f0e8';
       </div>
     </a>
     <div class="copy">
+      {scene && <div class="scene-box" aria-hidden="true"><Scene kind={scene} opacity={0.5} /></div>}
       <h2 class="display title" data-split transition:name={transitionName}>{title}</h2>
       <p class="mono meta-row">{meta.map((m) => <span>{m}</span>)}{flag && <span class="flag">{flag}</span>}</p>
       {deck && <p class="deck">{deck}</p>}
@@ -76,6 +77,14 @@ const logoBg = look.logoBg ?? '#f4f0e8';
   .cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; padding: 15px 22px; border: 1.5px solid currentColor; text-decoration: none; font-weight: 500; transition: background 0.25s, color 0.25s, gap 0.35s cubic-bezier(.16, 1, .3, 1); }
   .cta svg { width: 26px; height: 13px; }
   .cta:hover { background: var(--fg); color: var(--bg); gap: 22px; }
+  /* A spread with its own scene plays it behind the words, never behind the photo:
+     the scene's box is the copy column (a little wider and taller), and the scene
+     is drawn on a fixed artboard that fits that box (src/scripts/scenes.ts). */
+  .copy { position: relative; }
+  .copy > :not(.scene-box) { position: relative; z-index: 1; }
+  .scene-box { position: absolute; z-index: 0; inset: calc(clamp(24px, 4vw, 64px) * -1) calc(clamp(16px, 3vw, 48px) * -1); pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 55%, transparent 100%); }
   @media (max-width: 860px) {
     .spread { grid-template-columns: 1fr; }
     .flip .photo { order: 0; }
