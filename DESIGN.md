@@ -36,7 +36,11 @@ still fits, then add it here.
   that fight the animation. On a page header the scene plays on a stage at the top
   of the field with the title at its foot, and the deck and credits sit below it on
   the plain field, so the scene never runs under body text. On section pages a
-  spread shows its page's scene faintly behind it. Previews of every option:
+  spread plays its page's scene behind the words (the copy
+  column), never behind the photo, and the spread stays one screen tall (Justin,
+  2026-12-17: a separate scene band made each project take three scrolls). Page
+  scenes draw on a fixed artboard (1440x600, or 390x470 for upright boxes) scaled
+  to fit their box, so they look the same on every screen size. Previews of every option:
   https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL. Never reference "Go Deeper
   Please" for the squat analyzer (Justin, 2026-12-16).
 - **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
