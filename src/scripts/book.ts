@@ -217,7 +217,8 @@ function render(b: Open) {
     const meta2 = metas.get(b.mini);
     if (m && meta2) {
       const f = mastIn(ease(s.p));
-      m.style.opacity = String(f);
+      // The bar itself stays solid paper (a half-transparent bar would tint); only its words fade.
+      m.style.setProperty('--mast-in', String(f));
       m.style.height = f >= 1 ? '' : `${meta2.mastH * f}px`;
       m.style.overflow = f >= 1 ? '' : 'hidden';
       m.style.paddingBlock = f >= 1 ? '' : '0';
