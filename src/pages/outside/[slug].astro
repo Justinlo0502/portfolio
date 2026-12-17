@@ -39,6 +39,7 @@ const folio = String(num).padStart(2, '0');
 <Base title={`${data.title} · Justin Lo`} description={data.summary} mastBg="#f2ebdc" mastFg="#2a2622" current="outside">
   <section class="head band opener" style={lookStyle(look)} data-opener>
     <figure class="ppage">
+      {data.scene && <div class="sc sc-l" aria-hidden="true"><Scene kind={data.scene} opacity={0.2} seed={2} pointer="[data-opener]" /></div>}
       <div class="plate">
         {plate ? <Image src={plate} alt={plateAlt ?? ''} width={1400} widths={[700, 1100, 1400]} sizes="(max-width: 860px) 86vw, 40vw" loading="eager" />
           : <span class="icon" aria-hidden="true">{data.rider && <RiderIcon kind={data.rider} />}</span>}
@@ -47,7 +48,7 @@ const folio = String(num).padStart(2, '0');
       <span class="folio" aria-hidden="true">{folio}</span>
     </figure>
     <div class="tpage">
-      {data.scene && <Scene kind={data.scene} opacity={0.14} />}
+      {data.scene && <div class="sc sc-r" aria-hidden="true"><Scene kind={data.scene} opacity={0.14} seed={2} pointer="[data-opener]" /></div>}
       <a class="back" href="/outside/"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>After hours</a>
       <div class="tcore">
         {data.headline && data.where ? (
@@ -173,7 +174,14 @@ const folio = String(num).padStart(2, '0');
   .ppage .folio { align-self: flex-start; }
 
   .tpage { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: clamp(28px, 3.4vw, 56px) clamp(32px, 5vw, 84px) clamp(22px, 2.4vw, 36px) clamp(28px, 4vw, 64px); min-height: 0; }
-  .tpage > :not(canvas) { position: relative; z-index: 1; }
+  .tpage > :not(.sc), .ppage > :not(.sc) { position: relative; z-index: 1; }
+  /* One scene across the whole spread: each page holds a window onto a canvas
+     twice its width, so the lines run from the paper page into the colour page.
+     On the paper the linework is ink. */
+  .ppage { overflow: hidden; }
+  .sc { position: absolute; top: 0; bottom: 0; width: 200%; pointer-events: none; }
+  .sc-l { left: 0; color: #2a2622; }
+  .sc-r { right: 0; }
   .back { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; padding-block: 8px; }
   .back svg { width: 22px; height: 11px; transition: transform 0.35s cubic-bezier(.16, 1, .3, 1); }
   .back:hover svg { transform: translateX(-5px); }
@@ -236,6 +244,7 @@ const folio = String(num).padStart(2, '0');
     /* Phones: one portrait page, the title first, then the photo plate. */
     .opener { grid-template-columns: 1fr; min-height: 0; }
     .tpage { order: -1; padding: 22px var(--gutter) 28px; }
+    .sc { width: 100%; }
     .tcore { padding-block: 28px 32px; }
     .ti { font-size: clamp(52px, 15vw, 84px); }
     .ppage { padding: 28px var(--gutter) 20px; box-shadow: inset 0 22px 30px -24px rgba(0, 0, 0, 0.25); }

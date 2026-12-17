@@ -783,8 +783,14 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
   const g = canvas.getContext('2d');
   if (!g) return null;
   const host = canvas.parentElement as HTMLElement;
+  // Two canvases can draw one scene across a spread: each sets the same
+  // data-scene-seed (same clock) and data-scene-pointer (the shared element
+  // whose pointer both follow).
+  const sel = canvas.dataset.scenePointer;
+  const ptr = (sel && (canvas.closest(sel) as HTMLElement | null)) || host;
+  const seed = canvas.dataset.sceneSeed;
   const scene = make();
-  const s: S = { g, W: 0, H: 0, t: 6 + Math.random() * 4, dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
+  const s: S = { g, W: 0, H: 0, t: 6 + (seed ? Number(seed) : Math.random() * 4), dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
   let dpr = 1, tx = -999, ty = -999, visible = false, raf = 0, last = 0, frames = 0;
 
   const colours = () => {
@@ -824,10 +830,10 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
     scene.down(s, e.clientX - b.left, e.clientY - b.top);
     if (s.still) { s.dt = 0; render(); }
   };
-  host.addEventListener('pointerdown', onDown);
+  ptr.addEventListener('pointerdown', onDown);
   const onLeave = () => { tx = -999; ty = -999; if (s.still) { s.mx = -999; s.my = -999; render(); } };
-  host.addEventListener('pointermove', onMove);
-  host.addEventListener('pointerleave', onLeave);
+  ptr.addEventListener('pointermove', onMove);
+  ptr.addEventListener('pointerleave', onLeave);
 
   const tick = (now: number) => {
     // Real time, so 60, 90 and 120 Hz screens all run at the same speed.
@@ -852,7 +858,7 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
   return {
     destroy: () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave); host.removeEventListener('pointerdown', onDown);
+      ptr.removeEventListener('pointermove', onMove); ptr.removeEventListener('pointerleave', onLeave); ptr.removeEventListener('pointerdown', onDown);
     },
   };
 }

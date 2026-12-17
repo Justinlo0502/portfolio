@@ -131,13 +131,14 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Hobby pages: a quiet note that scrolling up past the top puts the book back
    on the After hours shelf (src/scripts/book.ts). */
-.bk-up { position: fixed; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px)); z-index: 70; padding: 8px 14px; background: rgba(34, 32, 29, 0.72); color: #ece7dd; font: 500 13px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, -6px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
+.bk-up { position: fixed; left: 50%; top: 92px; z-index: 70; padding: 8px 14px; background: rgba(34, 32, 29, 0.72); color: #ece7dd; font: 500 13px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, -6px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
 .bk-up::before { content: '\2191\00a0'; }
 .bk-up.on { opacity: 0.9; transform: translate(-50%, 0); }
 .bk-up.pull { opacity: 1; transform: translate(-50%, 4px); }
 @media (prefers-reduced-motion: reduce) { .bk-up { transition: none; } }
 /* Phones: clear of the sound switch in the corner. */
-@media (max-width: 760px) { .bk-up { bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); } }
+/* Under the masthead on the spread's seam (the byline sits at the foot); on phones at the foot. */
+@media (max-width: 760px) { .bk-up { top: auto; bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); } }
 
 /* After hours: when a book's page has grown to fill the screen it already looks
    like the hobby page, so the page swap is a straight cut, no fade (book.ts). */
