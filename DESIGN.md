@@ -28,7 +28,8 @@ still fits, then add it here.
   Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
   one heart-rate trace. One each for the other projects (MESI caches, the mecanum
   rover, a VGA squat judge with three lights, the SSB phasing trick, hanging PCB
-  ornaments in snow, the synth keys). Scenes live in
+  ornaments in snow under a garland of red and gold lights on a pine-green
+  field (look `evergreen`, so it no longer clashes with Healfy's orange), the synth keys). Scenes live in
   `src/scripts/backgrounds/<name>.ts` and load only on their page; the HPVDT
   speedbike is one shared side-profile drawing (`streamliner` in `h.ts`) taken from
   the team's photos: tall rounded tail where the rider's head is, long taper to a
