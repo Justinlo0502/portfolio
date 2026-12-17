@@ -98,52 +98,38 @@ function flick(t: number) {
   n.start(t); n.stop(t + 0.22);
 }
 
-// A hardcover: a low board thump (a falling sine and a muffled noise puff), a
-// short creak of the spine, then a few paper rustles as the pages settle.
-function thump(t: number, level = 1) {
-  const a = ac!, out = master!;
-  const o = a.createOscillator(), g = a.createGain();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(140, t);
-  o.frequency.exponentialRampToValueAtTime(55, t + 0.12);
-  env(g, t, 0.45 * level, 0.003, 0.18);
-  o.connect(g).connect(out);
-  o.start(t); o.stop(t + 0.22);
-  const n = a.createBufferSource(), lp = a.createBiquadFilter(), ng = a.createGain();
-  n.buffer = noise;
-  lp.type = 'lowpass'; lp.frequency.value = 320;
-  env(ng, t, 0.35 * level, 0.002, 0.07);
-  n.connect(lp).connect(ng).connect(out);
-  n.start(t); n.stop(t + 0.1);
-}
-function rustle(t: number, count: number, level = 1) {
-  const a = ac!, out = master!;
-  let at = t;
-  for (let i = 0; i < count; i++) {
-    const n = a.createBufferSource(), bp = a.createBiquadFilter(), hp = a.createBiquadFilter(), g = a.createGain();
-    n.buffer = noise;
-    bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.value = 3000 + Math.random() * 3000;
-    hp.type = 'highpass'; hp.frequency.value = 1500;
-    const decay = 0.04 + Math.random() * 0.05;
-    env(g, at, (0.12 - i * 0.015) * level, 0.005, decay);
-    n.connect(bp).connect(hp).connect(g).connect(out);
-    n.start(at, Math.random() * 0.3); n.stop(at + decay + 0.02);
-    at += 0.04 + Math.random() * 0.05;
+// Real book recordings for the After hours shelf (Kenney "RPG Audio", CC0,
+// kenney.nl; files in public/sounds). Fetched and decoded once, the first time
+// a book is used. Each has its own level, since the recordings differ.
+const SAMPLES = { open: ['/sounds/book-open.mp3', 2.2], flip: ['/sounds/book-flip1.mp3', 0.9], close: ['/sounds/book-close.mp3', 0.55], place: ['/sounds/book-place1.mp3', 0.45] } as const;
+type Sample = keyof typeof SAMPLES;
+const buffers = new Map<Sample, Promise<AudioBuffer | null>>();
+function load(name: Sample) {
+  let p = buffers.get(name);
+  if (!p && ac) {
+    const a = ac;
+    p = fetch(SAMPLES[name][0]).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).catch(() => null);
+    buffers.set(name, p);
   }
+  return p;
 }
-function creak(t: number) {
-  const a = ac!, out = master!;
-  const n = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
-  n.buffer = noise;
-  bp.type = 'bandpass'; bp.Q.value = 1.2;
-  bp.frequency.setValueAtTime(700, t);
-  bp.frequency.exponentialRampToValueAtTime(1400, t + 0.22);
-  env(g, t, 0.1, 0.03, 0.25);
-  n.connect(bp).connect(g).connect(out);
-  n.start(t); n.stop(t + 0.3);
+/** Warm the book sounds (call when the shelf is on screen). */
+export function preloadBookSounds() {
+  if (!ac) return;
+  (Object.keys(SAMPLES) as Sample[]).forEach(load);
+}
+function sample(name: Sample, delay = 0) {
+  void load(name)?.then((buf) => {
+    if (!buf || !ac || !master) return;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf;
+    g.gain.value = SAMPLES[name][1];
+    src.connect(g).connect(master);
+    src.start(ac.currentTime + delay);
+  });
 }
 
-export type Cue = 'tap' | 'shuffle' | 'turn' | 'on' | 'off' | 'book-open' | 'book-close';
+export type Cue = 'tap' | 'shuffle' | 'turn' | 'on' | 'off' | 'book-open' | 'book-close' | 'book-shelve';
 
 export function play(cue: Cue, force = false) {
   if ((!enabled && !force) || !ac || !master || ac.state !== 'running') return;
@@ -151,8 +137,9 @@ export function play(cue: Cue, force = false) {
   if (cue === 'tap') click(t);
   else if (cue === 'shuffle') { flick(t); click(t + 0.5, 0.8, 0.6); } // slide-off, then tuck-in
   else if (cue === 'turn') { click(t, 0.85); click(t + 0.07, 0.7, 0.55); } // press and release of a switch
-  else if (cue === 'book-open') { creak(t); rustle(t + 0.18, 5); thump(t + 0.78, 0.7); }   // spine gives, pages fan, cover lands
-  else if (cue === 'book-close') { rustle(t, 3, 0.7); thump(t + 0.6); }
+  else if (cue === 'book-open') { sample('open'); sample('flip', 0.42); }   // the cover lifts, the pages settle
+  else if (cue === 'book-close') sample('close', 0.55);                    // timed to the cover shutting
+  else if (cue === 'book-shelve') sample('place');
   else if (cue === 'on') { click(t, 1.15); click(t + 0.06, 1.3, 0.6); }
   else click(t, 0.75, 0.8);
 }

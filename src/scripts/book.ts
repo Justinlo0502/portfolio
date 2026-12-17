@@ -14,7 +14,7 @@
 import { gsap } from 'gsap';
 import { navigate } from 'astro:transitions/client';
 import { holdScroll } from './motion';
-import { play } from './sound';
+import { play, preloadBookSounds } from './sound';
 
 const KEY = 'after-hours-book';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -303,6 +303,7 @@ async function take(id: string) {
   if (!b) { navigate(href); return; }
   busy = true;
   book = b;
+  preloadBookSounds();
   const spine = spineFor(id)!;
   spine.classList.add('gone');
   try { sessionStorage.setItem(KEY, id); } catch {}
@@ -341,7 +342,8 @@ async function putBack(b: Open): Promise<void> {
     .to(s, { lid: 0, x: g.cx - g.W / 2, duration: 0.7, ease: 'power3.inOut' })
     .to(s, { face: 0, duration: 0.6, ease: 'power3.inOut' })
     .to(s, { x: to.x, y: to.y - Math.min(60, g.H * to.k * 0.18), k: to.k, duration: 0.8, ease: 'expo.inOut' }, '<')
-    .to(s, { y: to.y, duration: 0.3, ease: 'power2.inOut' });
+    .to(s, { y: to.y, duration: 0.3, ease: 'power2.inOut' })
+    .add(() => play('book-shelve'), '-=0.12');
   await tl.then();
   spine?.classList.remove('gone');
   drop(b);
@@ -639,7 +641,7 @@ export function initBooks() {
     // Start fetching a hobby page as soon as its book is pointed at or focused.
     const warm = (e: Event) => {
       const spine = (e.target as HTMLElement).closest?.<HTMLElement>('[data-bookcase] [data-book]');
-      if (spine) void fetchPage(spine.dataset.book!);
+      if (spine) { void fetchPage(spine.dataset.book!); preloadBookSounds(); }
     };
     document.addEventListener('pointerover', warm, { passive: true });
     document.addEventListener('focusin', warm);

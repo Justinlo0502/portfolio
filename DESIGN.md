@@ -53,7 +53,8 @@ still fits, then add it here.
   where it looks exactly like the hobby page, and the swap is a straight cut. On
   wide screens the miniature spans both pages (the opener's photo page sits inside
   the cover) and the opener reflows from the book's proportions to the screen's
-  as it grows. Opening and closing make a synthesized hardcover sound (sound.ts)
+  as it grows. Opening and closing play real book recordings (Kenney RPG Audio, CC0,
+  public/sounds; sound.ts)
   (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
   Scrolling back past the start, Escape or "Put it back" returns the book. On a
   hobby page, scrolling up past the top (or the "After hours" link) shrinks the
