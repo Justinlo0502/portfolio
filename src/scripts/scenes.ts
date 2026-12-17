@@ -779,13 +779,21 @@ const SCENES: Record<Kind, () => Scene> = { boats, staves, barbells, viewfinder,
 type Field = { destroy: () => void };
 let fields: Field[] = [];
 
-function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
+// Page scenes draw on a fixed artboard, scaled to fit their box and centred, so
+// a scene is the same picture on a phone, a laptop and a 4K screen instead of
+// being re-laid out (and stretched) by every resolution. A wide box gets the
+// landscape board, a narrow one (phones, upright tablets) the portrait board.
+const BOARD_WIDE = { w: 1440, h: 600 };
+const BOARD_TALL = { w: 390, h: 470 };
+
+function setup(canvas: HTMLCanvasElement, make: () => Scene, board = false): Field | null {
   const g = canvas.getContext('2d');
   if (!g) return null;
   const host = canvas.parentElement as HTMLElement;
   const scene = make();
   const s: S = { g, W: 0, H: 0, t: 6 + Math.random() * 4, dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
   let dpr = 1, tx = -999, ty = -999, visible = false, raf = 0, last = 0, frames = 0;
+  let k = 1, ox = 0, oy = 0, bw = 0, bh = 0; // artboard scale and offset, in CSS px
 
   const colours = () => {
     s.ink = parse(getComputedStyle(canvas).color, s.ink);
@@ -794,7 +802,8 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
   };
   const render = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, s.W, s.H);
+    g.clearRect(0, 0, bw, bh);
+    if (board) g.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
     g.lineCap = 'round'; g.lineJoin = 'round';
     scene.draw(s);
     canvas.dataset.frames = String(++frames);
@@ -803,8 +812,14 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
     dpr = Math.min(devicePixelRatio || 1, 1.75);
     colours();
     const nw = host.clientWidth, nh = host.clientHeight;
-    if (nw === s.W && nh === s.H && canvas.width) return;
-    s.W = nw; s.H = nh;
+    if (nw === bw && nh === bh && canvas.width) return;
+    bw = nw; bh = nh;
+    if (board && nw > 0 && nh > 0) {
+      const b = nw / nh < 1.25 ? BOARD_TALL : BOARD_WIDE;
+      k = Math.min(nw / b.w, nh / b.h);
+      ox = (nw - b.w * k) / 2; oy = (nh - b.h * k) / 2;
+      s.W = b.w; s.H = b.h;
+    } else { k = 1; ox = 0; oy = 0; s.W = nw; s.H = nh; }
     canvas.width = Math.round(nw * dpr); canvas.height = Math.round(nh * dpr);
     s.dt = 0;
     render();
@@ -814,14 +829,14 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene): Field | null {
 
   const onMove = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect();
-    tx = e.clientX - b.left; ty = e.clientY - b.top;
+    tx = (e.clientX - b.left - ox) / k; ty = (e.clientY - b.top - oy) / k;
     scene.pointer?.(s, tx, ty);
     if (s.still) { s.mx = tx; s.my = ty; s.dt = 0; render(); }
   };
   const onDown = (e: PointerEvent) => {
     if (!scene.down) return;
     const b = canvas.getBoundingClientRect();
-    scene.down(s, e.clientX - b.left, e.clientY - b.top);
+    scene.down(s, (e.clientX - b.left - ox) / k, (e.clientY - b.top - oy) / k);
     if (s.still) { s.dt = 0; render(); }
   };
   host.addEventListener('pointerdown', onDown);
@@ -869,7 +884,7 @@ export function initScenes() {
     PAGE_SCENES[kind]?.().then((m) => {
       // The visitor may have moved on before the scene arrived.
       if (gen !== generation || !canvas.isConnected) return;
-      const f = setup(canvas, m.default); if (f) fields.push(f);
+      const f = setup(canvas, m.default, true); if (f) fields.push(f);
     });
   }
 }
