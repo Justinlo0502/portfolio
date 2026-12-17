@@ -74,7 +74,8 @@ type Meta = { mastH: number; natH: number };
 const metas = new WeakMap<HTMLElement, Meta>();
 function measure(root: ParentNode): Meta {
   return {
-    mastH: root.querySelector<HTMLElement>('header.mast')?.offsetHeight ?? 0,
+    // A masthead floating over the opener (.over) takes no room of its own.
+    mastH: (() => { const m = root.querySelector<HTMLElement>('header.mast'); return m && !m.classList.contains('over') ? m.offsetHeight : 0; })(),
     natH: root.querySelector<HTMLElement>('.opener')?.offsetHeight ?? 0,
   };
 }
@@ -158,6 +159,7 @@ interface Open {
   spread: boolean;
   wrap: HTMLElement | null;     // holds the miniature across the spread
   mirror: HTMLElement | null;   // the same miniature on the inside of the cover
+  veil: HTMLElement | null;
 }
 let book: Open | null = null;
 
@@ -205,6 +207,14 @@ function render(b: Open) {
   }
   bk.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${k})`;
   page.style.setProperty('--ph', `${ph}px`);
+  // In the book the page is a magazine page: the site's masthead only comes in
+  // over the last stretch, as the page becomes the website.
+  if (b.mini) {
+    const m = b.mini.querySelector<HTMLElement>('header.mast');
+    if (m) m.style.opacity = String(Math.max(0, Math.min(1, (ease(s.p) - 0.72) / 0.28)));
+  }
+  // The room dims behind the book while it's out.
+  if (b.veil) b.veil.style.opacity = String(Math.min(1, s.face * 1.2));
   page.style.setProperty('--gutter', String(1 - Math.min(1, s.p * 3)));
   // The cover swings open about its left edge; turning to face you, it comes in from edge-on.
   const turn = (1 - s.face) * 78;
@@ -233,6 +243,9 @@ function build(id: string): Open | null {
   // The cloth texture lives on the section; carry it over.
   const cloth = spine.closest<HTMLElement>('section')?.style.getPropertyValue('--cloth');
   if (cloth) stage.style.setProperty('--cloth', cloth);
+  const veil = document.createElement('div');
+  veil.className = 'bk-veil';
+  stage.appendChild(veil);
   stage.appendChild(tpl.content.cloneNode(true));
   document.body.appendChild(stage);
   const bk = stage.querySelector<HTMLElement>('.bk')!;
@@ -254,6 +267,7 @@ function build(id: string): Open | null {
     spine: bs,
     mini: null,
     spread: false, wrap: null, mirror: null,
+    veil: stage.querySelector<HTMLElement>('.bk-veil'),
     s: { ...onShelf(r, g), lid: 0, face: 0, p: 0 },
   };
   return b;
@@ -278,6 +292,7 @@ function setMini(b: Open, mini: HTMLElement) {
   // The inside of the cover: a copy, cut to the left page.
   const inside = b.bk.querySelector<HTMLElement>('.bk-inside')!;
   const mirror = mini.cloneNode(true) as HTMLElement;
+  mirror.querySelector<HTMLElement>('header.mast')?.style.setProperty('opacity', '0');
   const meta = metas.get(mini)!;
   const op = openerOf(mirror);
   if (op) { op.style.height = `${b.g.H / ((2 * b.g.W) / vw) - meta.mastH}px`; op.style.minHeight = '0'; }
@@ -532,8 +547,20 @@ function closeFrom(id: string, mini: HTMLElement) {
   // the main thread for a moment, and the shrink shouldn't skip ahead through it.
   const go = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (book !== b) return;
-    gsap.to(b.s, { p: 0, duration: 0.95, ease: 'power2.inOut', delay: 0.08, onUpdate: () => render(b) })
-      .then(() => putBack(b));
+    // Stepped by frames with a capped time step, so a busy first moment on the
+    // new page slows the shrink down instead of skipping part of it.
+    let t = 0, last = 0;
+    const D = 0.95;
+    const step = (now: number) => {
+      if (book !== b) return;
+      t += last ? Math.min(1 / 50, (now - last) / 1000) : 0;
+      last = now;
+      b.s.p = 1 - Math.min(1, t / D);
+      render(b);
+      if (t < D) requestAnimationFrame(step);
+      else void putBack(b);
+    };
+    requestAnimationFrame(step);
   }));
   document.addEventListener('astro:page-load', go, { once: true });
 }

@@ -110,10 +110,10 @@ const grain = `url("data:image/svg+xml,${encodeURIComponent(
             <div class="bk-page"><div class="bk-mini"></div></div>
             <div class="bk-lid">
               <div class="bk-front">
-                <span class="au">Justin Lo</span>
-                <b class="ti">{it.data.title}</b>
-                {it.data.where && <i class="wh">{it.data.where}</i>}
-                <span class="imp"><span>JL</span></span>
+                <span class="bf-au">Justin Lo</span>
+                <b class="bf-ti">{it.data.title}</b>
+                {it.data.where && <i class="bf-wh">{it.data.where}</i>}
+                <span class="bf-imp"><span>JL</span></span>
               </div>
               <div class="bk-inside">
                 <div class="ph">{photo ? <img src={photo} alt="" /> : <span class="icon">{it.data.rider && <RiderIcon kind={it.data.rider} />}</span>}</div>
@@ -219,6 +219,8 @@ const grain = `url("data:image/svg+xml,${encodeURIComponent(
   /* The book that comes off the shelf (src/scripts/book.ts). Sizes come from
      --bw/--bh, set by the script; everything inside scales with them. */
   .bk-stage { position: fixed; inset: 0; z-index: 90; pointer-events: none; perspective: 2200px; }
+  /* The room dims to paper while a book is out, so the book is all you see. */
+  .bk-veil { position: absolute; inset: 0; background: rgba(243, 239, 230, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; }
   .bk { position: absolute; left: 0; top: 0; width: var(--bw); height: var(--bh); transform-origin: 0 0; transform-style: preserve-3d; color: var(--fg); }
   .bk-page { position: absolute; left: 0; top: 0; width: 100%; height: var(--ph, 100%); overflow: hidden; background: #f2ebdc; box-shadow: 0 30px 60px -30px rgba(30, 20, 10, 0.55); border-radius: 0 2px 2px 0; }
   /* The hobby page itself, laid out at full screen width and scaled down to the page. */
@@ -234,11 +236,11 @@ const grain = `url("data:image/svg+xml,${encodeURIComponent(
     background: var(--cloth, none) 0 0 / 120px, linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.06) 4%, transparent 9%), var(--bg);
     border-radius: 2px 4px 4px 2px; box-shadow: 0 30px 60px -28px rgba(30, 20, 10, 0.6);
   }
-  .bk-front .au { font: 600 calc(var(--bw) * 0.036)/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ac); }
-  .bk-front .ti { margin-top: auto; font: 400 calc(var(--bw) * 0.19)/0.95 var(--serif); text-wrap: balance; }
-  .bk-front .wh { margin: 7% 0 auto; font: italic 400 calc(var(--bw) * 0.052)/1.2 var(--serif); opacity: 0.9; }
-  .bk-front .imp { display: flex; align-items: center; gap: 0.6em; width: 40%; font: 400 calc(var(--bw) * 0.05)/1 var(--serif); color: var(--ac); }
-  .bk-front .imp::before, .bk-front .imp::after { content: ''; flex: 1; height: 1.5px; background: currentColor; }
+  .bk-front .bf-au { font: 600 calc(var(--bw) * 0.036)/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ac); }
+  .bk-front .bf-ti { margin-top: auto; font: 400 calc(var(--bw) * 0.19)/0.95 var(--serif); text-wrap: balance; }
+  .bk-front .bf-wh { margin: 7% 0 auto; font: italic 400 calc(var(--bw) * 0.052)/1.2 var(--serif); opacity: 0.9; }
+  .bk-front .bf-imp { display: flex; align-items: center; gap: 0.6em; width: 40%; font: 400 calc(var(--bw) * 0.05)/1 var(--serif); color: var(--ac); }
+  .bk-front .bf-imp::before, .bk-front .bf-imp::after { content: ''; flex: 1; height: 1.5px; background: currentColor; }
   /* Inside the cover: the hobby's photo, whole, on paper (never cropped). */
   .bk-inside { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; gap: 6%; padding: 12% 12% 10%; background: #f2ebdc; color: #2a2622; border-radius: 4px 0 0 4px; box-shadow: inset -16px 0 24px -16px rgba(0, 0, 0, 0.35); }
   .bk-inside .ph { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
