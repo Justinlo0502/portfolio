@@ -50,7 +50,10 @@ still fits, then add it here.
   first page is the hobby page itself in miniature (fetched, laid out at full
   width, scaled down). Then the page holds still and scrolling (wheel, swipe,
   arrow keys; a tap reads all the way) grows that page until it fills the screen,
-  where it looks exactly like the hobby page, and the swap is a straight cut
+  where it looks exactly like the hobby page, and the swap is a straight cut. On
+  wide screens the miniature spans both pages (the opener's photo page sits inside
+  the cover) and the opener reflows from the book's proportions to the screen's
+  as it grows. Opening and closing make a synthesized hardcover sound (sound.ts)
   (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
   Scrolling back past the start, Escape or "Put it back" returns the book. On a
   hobby page, scrolling up past the top (or the "After hours" link) shrinks the
@@ -82,7 +85,7 @@ still fits, then add it here.
 |---|---|---|
 | Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
-| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | Only on the After hours books (titles, spines, frontispiece captions). |
+| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | The After hours books and the hobby pages' magazine openers (titles, decks, captions). |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
 Display titles never break inside a word. When a long word (ENGINEERING,
@@ -233,9 +236,15 @@ Phones get the simplest version of each page, not the desktop squeezed
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
-- Hobby pages (`/outside/<slug>/`, one per book on the shelf): the club's
-  field with its scene (dimmed so copy reads), the crest as a still medallion beside
-  the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
+- Hobby pages (`/outside/<slug>/`, one per book on the shelf) open like a
+  magazine feature (2026-12-17): a two-page spread filling the first screen. Left,
+  the photo page on paper (#f2ebdc): the upright photo whole as a plate, an italic
+  serif caption, a folio. Right, the title page in the club's colour with its scene
+  dimmed: back link, spaced-caps kicker over a rule, the title huge in Instrument
+  Serif, the summary as an italic deck, "By Justin Lo", the crest as a small
+  medallion and an "After hours · 0N" folio. Phones stack it: title page, then the
+  photo. This is the spread the open book shows, so the book grows into it. Then
+  the wide cover (when there's a separate spread photo), the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
   we won; never a stat wall), muted looping clips, then **The roll**.
 - `headline: true` on a hobby turns its `where` into the page's magazine

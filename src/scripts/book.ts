@@ -14,6 +14,7 @@
 import { gsap } from 'gsap';
 import { navigate } from 'astro:transitions/client';
 import { holdScroll } from './motion';
+import { play } from './sound';
 
 const KEY = 'after-hours-book';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,6 +68,18 @@ function tidy(root: HTMLElement) {
   root.setAttribute('aria-hidden', 'true');
 }
 
+// Measurements of a miniature, taken while it is laid out at full width: the
+// masthead's height and the opener's natural height (what it is on the real page).
+type Meta = { mastH: number; natH: number };
+const metas = new WeakMap<HTMLElement, Meta>();
+function measure(root: ParentNode): Meta {
+  return {
+    mastH: root.querySelector<HTMLElement>('header.mast')?.offsetHeight ?? 0,
+    natH: root.querySelector<HTMLElement>('.opener')?.offsetHeight ?? 0,
+  };
+}
+const openerOf = (mini: HTMLElement) => mini.querySelector<HTMLElement>('.opener');
+
 // From a fetched page: its stylesheets come along as <link>s, ready before we show it.
 async function miniFromFetched(doc: Document): Promise<HTMLElement> {
   const mini = document.createElement('div');
@@ -87,6 +100,7 @@ async function miniFromFetched(doc: Document): Promise<HTMLElement> {
     Promise.all([...mini.querySelectorAll('img')].map((im) => im.decode().catch(() => {}))),
     new Promise((r) => setTimeout(r, 1200)),
   ]);
+  metas.set(mini, measure(mini));
   mini.remove();
   mini.style.cssText = '';
   return mini;
@@ -106,6 +120,7 @@ function miniFromLive(): HTMLElement {
   const style = document.createElement('style');
   style.textContent = css;
   mini.appendChild(style);
+  metas.set(mini, measure(document));
   for (const n of topOf(document)) mini.appendChild(n);
   tidy(mini);
   return mini;
@@ -139,23 +154,52 @@ interface Open {
   g: Geo;
   s: State;
   spineW: number;
+  /** Wide screens: the miniature spans both pages of the open book (photo page + title page). */
+  spread: boolean;
+  wrap: HTMLElement | null;     // holds the miniature across the spread
+  mirror: HTMLElement | null;   // the same miniature on the inside of the cover
 }
 let book: Open | null = null;
 
 const ease = gsap.parseEase('power2.inOut');
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function render(b: Open) {
   const { g, s, bk, lid, spine, page } = b;
   const vw = pageW(), vh = innerHeight;
   let { x, y, k } = s;
   let ph = g.H;
-  if (s.p > 0) {
+  const meta = b.mini ? metas.get(b.mini) : undefined;
+  if (b.spread && b.mini && b.wrap && meta) {
+    // The whole spread (inside cover + first page) grows to the screen, and the
+    // opener inside it reflows from the book's proportions to the page's own.
+    const e = s.p > 0 ? ease(s.p) : 0;
+    const left0 = s.x - g.W, top0 = s.y;
+    const left = lerp(left0, 0, e), top = lerp(top0, 0, e);
+    const w = lerp(2 * g.W * s.k, vw, e);
+    const hView = lerp(g.H * s.k, vh, e);
+    if (s.p > 0) { k = w / (2 * g.W); x = left + g.W * k; y = top; }
+    const sc = w / vw;                                   // the miniature's scale on screen
+    const h0 = (g.H * s.k) / ((2 * g.W * s.k) / vw) - meta.mastH;
+    const openerH = lerp(h0, meta.natH, e);
+    const op = openerOf(b.mini);
+    if (op) { op.style.height = `${openerH}px`; op.style.minHeight = '0'; }
+    ph = Math.max(sc * (meta.mastH + openerH), hView) / k;
+    b.wrap.style.height = `${ph}px`;
+    b.mini.style.transform = `scale(${(2 * g.W) / vw})`;
+    // Until the cover is fully open its inside shows the left half (the mirror);
+    // once it's open the miniature takes the whole spread and the cover steps aside.
+    const open = s.lid >= 0.999;
+    b.wrap.style.clipPath = open ? 'none' : 'inset(0 0 0 50%)';
+    lid.style.visibility = open ? 'hidden' : 'visible';
+  } else if (s.p > 0) {
     // The page (right half of the spread) grows from its place to the whole screen.
     const e = ease(s.p);
-    const left = g.cx + (0 - g.cx) * e;
-    const top = g.cy - g.H / 2 + (0 - (g.cy - g.H / 2)) * e;
-    const w = g.W + (vw - g.W) * e;
-    const h = g.H + (vh - g.H) * e;
+    const left = lerp(g.cx, 0, e);
+    const top = lerp(g.cy - g.H / 2, 0, e);
+    const w = lerp(g.W, vw, e);
+    const h = lerp(g.H, vh, e);
     x = left; y = top; k = w / g.W;
     ph = Math.max(g.H, h / k);
   }
@@ -164,13 +208,15 @@ function render(b: Open) {
   page.style.setProperty('--gutter', String(1 - Math.min(1, s.p * 3)));
   // The cover swings open about its left edge; turning to face you, it comes in from edge-on.
   const turn = (1 - s.face) * 78;
-  lid.style.transform = `rotateY(${-178 * s.lid + turn}deg)`;
+  lid.style.transform = `rotateY(${-180 * s.lid + turn}deg)`;
   lid.style.opacity = String(Math.min(1, s.face * 2.2));
   spine.style.opacity = String(Math.max(0, 1 - s.face * 2.5));
   spine.style.width = `${b.spineW}px`;
   // The first page only shows once the cover starts to open.
-  page.style.opacity = s.lid > 0.001 ? '1' : '0';
-  if (b.mini) {
+  const show = s.lid > 0.001 ? '1' : '0';
+  page.style.opacity = show;
+  if (b.wrap) b.wrap.style.opacity = show;
+  if (b.mini && !b.spread) {
     const mw = parseFloat(b.mini.style.width) || vw;
     b.mini.style.transform = `scale(${g.W / mw})`;
   }
@@ -207,6 +253,7 @@ function build(id: string): Open | null {
     lid: bk.querySelector<HTMLElement>('.bk-lid')!,
     spine: bs,
     mini: null,
+    spread: false, wrap: null, mirror: null,
     s: { ...onShelf(r, g), lid: 0, face: 0, p: 0 },
   };
   return b;
@@ -216,8 +263,28 @@ const onShelf = (r: DOMRect, g: Geo) => ({ x: r.left, y: r.top, k: r.height / g.
 
 function setMini(b: Open, mini: HTMLElement) {
   b.mini = mini;
-  mini.style.width = `${pageW()}px`;
-  b.page.querySelector('.bk-mini')?.replaceWith(mini);
+  const vw = pageW();
+  mini.style.width = `${vw}px`;
+  // Wide screens get the magazine spread: the opener's photo page on the inside
+  // of the cover, its title page on the first page.
+  b.spread = matchMedia('(min-width: 861px)').matches && !!openerOf(mini) && !!metas.get(mini);
+  if (!b.spread) { b.page.querySelector('.bk-mini')?.replaceWith(mini); return; }
+  b.page.querySelector('.bk-mini')?.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'bk-spread';
+  wrap.appendChild(mini);
+  b.bk.insertBefore(wrap, b.lid);
+  b.wrap = wrap;
+  // The inside of the cover: a copy, cut to the left page.
+  const inside = b.bk.querySelector<HTMLElement>('.bk-inside')!;
+  const mirror = mini.cloneNode(true) as HTMLElement;
+  const meta = metas.get(mini)!;
+  const op = openerOf(mirror);
+  if (op) { op.style.height = `${b.g.H / ((2 * b.g.W) / vw) - meta.mastH}px`; op.style.minHeight = '0'; }
+  mirror.style.transform = `scale(${(2 * b.g.W) / vw})`;
+  inside.replaceChildren(mirror);
+  inside.classList.add('mirrored');
+  b.mirror = mirror;
 }
 
 function drop(b: Open | null) {
@@ -254,8 +321,8 @@ async function take(id: string) {
   if (!mini) { navigate(href); return; }
   setMini(b, mini);
   // A beat on the cover, then it opens on the first page.
-  await gsap.timeline({ onUpdate: () => render(b) })
-    .to(s, { lid: 1, x: g.cx, duration: 0.95, ease: 'power3.inOut', delay: 0.12 })
+  await gsap.timeline({ onUpdate: () => render(b), delay: 0.12, onStart: () => play('book-open') })
+    .to(s, { lid: 1, x: g.cx, duration: 0.95, ease: 'power3.inOut' })
     .then();
   if (book !== b) return;
   busy = false;
@@ -270,7 +337,8 @@ async function putBack(b: Open): Promise<void> {
   if (s.p > 0) tl.to(s, { p: 0, duration: 0.5, ease: 'power3.inOut' });
   const r = spine?.getBoundingClientRect();
   const to = r ? onShelf(r, g) : { x: g.cx, y: innerHeight, k: 0.3 };
-  tl.to(s, { lid: 0, x: g.cx - g.W / 2, duration: 0.7, ease: 'power3.inOut' })
+  tl.add(() => play('book-close'))
+    .to(s, { lid: 0, x: g.cx - g.W / 2, duration: 0.7, ease: 'power3.inOut' })
     .to(s, { face: 0, duration: 0.6, ease: 'power3.inOut' })
     .to(s, { x: to.x, y: to.y - Math.min(60, g.H * to.k * 0.18), k: to.k, duration: 0.8, ease: 'expo.inOut' }, '<')
     .to(s, { y: to.y, duration: 0.3, ease: 'power2.inOut' });

@@ -9,6 +9,7 @@ import Scene from '../../components/Scene.astro';
 import Reel from '../../components/Reel.astro';
 import Spiral from '../../components/Spiral.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
+import RiderIcon from '../../components/RiderIcon.astro';
 import { getOutside } from '../../lib';
 import { lookFor, lookStyle } from '../../looks';
 
@@ -19,49 +20,66 @@ export async function getStaticPaths() {
   const withPages = items;
   return withPages.map((it, i) => ({
     params: { slug: it.id },
-    props: { it, look: looks.get(it.id)!, next: withPages[(i + 1) % withPages.length], nextLook: looks.get(withPages[(i + 1) % withPages.length].id)! },
+    props: { it, num: i + 1, look: looks.get(it.id)!, next: withPages[(i + 1) % withPages.length], nextLook: looks.get(withPages[(i + 1) % withPages.length].id)! },
   }));
 }
 
-const { it, look, next, nextLook } = Astro.props;
+const { it, num, look, next, nextLook } = Astro.props;
 const { data } = it;
 const { Content } = await render(it);
 const crest = it.logos.find((l) => l.width / l.height < 1.4);
 const marks = it.logos.filter((l) => l !== crest);
+// The opener is a magazine spread: the photo page on paper (the same page you
+// see inside the book's cover on the shelf), the title page in the club's colour.
+const plate = data.spread ?? data.cover ?? it.roll[0]?.src;
+const plateAlt = data.spread ? data.spreadAlt : data.cover ? data.coverAlt : (it.roll[0] as any)?.alt;
+const caption = data.where || data.title;
+const folio = String(num).padStart(2, '0');
 ---
 <Base title={`${data.title} · Justin Lo`} description={data.summary} mastBg={look.bg} mastFg={look.ink} current="outside">
-  <section class="head band" style={lookStyle(look)}>
-    {data.scene && <Scene kind={data.scene} opacity={0.3} />}
-    <div class="wrap top">
+  <section class="head band opener" style={lookStyle(look)} data-opener>
+    <figure class="ppage">
+      <div class="plate">
+        {plate ? <Image src={plate} alt={plateAlt ?? ''} width={1400} widths={[700, 1100, 1400]} sizes="(max-width: 860px) 86vw, 40vw" loading="eager" />
+          : <span class="icon" aria-hidden="true">{data.rider && <RiderIcon kind={data.rider} />}</span>}
+      </div>
+      <figcaption>{caption}</figcaption>
+      <span class="folio" aria-hidden="true">{folio}</span>
+    </figure>
+    <div class="tpage">
+      {data.scene && <Scene kind={data.scene} opacity={0.26} />}
       <a class="back" href="/outside/"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>After hours</a>
-      <div class="lede">
-        <div>
-          {data.headline && data.where ? (
-            <>
-              <p class="kicker">{data.title}</p>
-              <h1 class="display t headline" data-split>{data.where}</h1>
-            </>
-          ) : <h1 class="display t" data-split>{data.title}</h1>}
-          {data.where && !data.headline && (
-            <p class="where">
-              {marks.map((l) => <Image src={l} alt="" width={360} class="mark" style={`background:${look.ink}`} />)}
-              {data.where}
-            </p>
-          )}
-          <p class="sum">{data.summary}</p>
-        </div>
-        {crest && (
-          <div class="crest">
-            <Image src={crest} alt={`${data.where ?? data.title} crest`} width={600} />
-          </div>
+      <div class="tcore">
+        {data.headline && data.where ? (
+          <>
+            <p class="kicker">{data.title}</p>
+            <h1 class="ti hl" data-split>{data.where}</h1>
+          </>
+        ) : (
+          <>
+            <p class="kicker">After hours</p>
+            <h1 class="ti" data-split>{data.title}</h1>
+          </>
         )}
+        <p class="deck">{data.summary}</p>
+        {data.where && !data.headline && (
+          <p class="where">
+            {marks.map((l) => <Image src={l} alt="" width={360} class="mark" style={`background:${look.ink}`} />)}
+            <span>{data.where}</span>
+          </p>
+        )}
+      </div>
+      <div class="foot-row">
+        <p class="by">By Justin Lo</p>
+        {crest && <Image src={crest} alt={`${data.where ?? data.title} crest`} width={300} class="crest" />}
+        <span class="folio" aria-hidden="true">After hours · {folio}</span>
       </div>
     </div>
   </section>
 
-  {data.cover && (
+  {data.spread && data.cover && (
     <div class="band hero" style={`--bg:${look.bg}`}>
-      <div class="wrap"><Image src={data.cover} alt={data.coverAlt ?? ''} width={2400} widths={[900, 1600, 2400]} sizes="(max-width: 1440px) 92vw, 1320px" class="cov" loading="eager" /></div>
+      <div class="wrap"><Image src={data.cover} alt={data.coverAlt ?? ''} width={2400} widths={[900, 1600, 2400]} sizes="(max-width: 1440px) 92vw, 1320px" class="cov" /></div>
     </div>
   )}
 
@@ -142,27 +160,38 @@ const marks = it.logos.filter((l) => l !== crest);
 </Base>
 
 <style>
-  .head { position: relative; overflow: hidden; padding-block: clamp(28px, 4vw, 56px) clamp(130px, 15vw, 230px); }
-  .top { position: relative; z-index: 1; }
-  .back { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; margin-bottom: clamp(32px, 5vw, 72px); }
+  /* ---- the opener: a magazine spread ---- */
+  .opener { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100svh - 76px); padding: 0; }
+  .ppage { margin: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 1.6vw, 24px); padding: clamp(36px, 4.5vw, 72px) clamp(28px, 4vw, 64px) clamp(22px, 2.4vw, 36px) clamp(32px, 5vw, 84px); background: #f2ebdc; color: #2a2622; box-shadow: inset -22px 0 30px -24px rgba(0, 0, 0, 0.3); position: relative; min-height: 0; }
+  /* The photo, whole, as a plate on the paper: it shrinks to fit, never crops. */
+  .plate { flex: 1; min-height: 0; width: 100%; position: relative; }
+  .plate :global(img) { position: absolute; inset: 0; margin: auto; display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 10px 26px -10px rgba(40, 28, 14, 0.45); }
+  .plate .icon { position: absolute; inset: 0; display: grid; place-items: center; }
+  .plate .icon :global(svg) { width: clamp(120px, 16vw, 240px); fill: var(--bg); }
+  .ppage figcaption { font: italic 400 clamp(16px, 1.45vw, 23px)/1.25 var(--serif); text-align: center; text-wrap: balance; }
+  .folio { font: 600 11px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; }
+  .ppage .folio { align-self: flex-start; }
+
+  .tpage { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: clamp(28px, 3.4vw, 56px) clamp(32px, 5vw, 84px) clamp(22px, 2.4vw, 36px) clamp(28px, 4vw, 64px); min-height: 0; }
+  .tpage > :not(canvas) { position: relative; z-index: 1; }
+  .back { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: none; padding-block: 8px; }
   .back svg { width: 22px; height: 11px; transition: transform 0.35s cubic-bezier(.16, 1, .3, 1); }
   .back:hover svg { transform: translateX(-5px); }
-  .lede { display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 22vw, 300px); gap: clamp(24px, 5vw, 80px); align-items: center; }
-  .t { font-size: clamp(36px, 7vw, 112px); max-width: 14ch; }
-  /* Magazine headline: the club's name set huge in its accent, the hobby as a kicker over a rule. */
-  .kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-weight: 600; font-size: clamp(14px, 1.2vw, 17px); letter-spacing: 0.16em; text-transform: uppercase; }
-  .kicker::after { content: ''; flex: 0 0 clamp(48px, 8vw, 120px); height: 2px; background: currentColor; }
-  .headline { font-size: clamp(54px, 10.5vw, 172px); line-height: 0.86; letter-spacing: -0.02em; color: var(--look); max-width: none; }
-  .headline + .sum { margin-top: clamp(20px, 2.4vw, 32px); }
-  .where { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; margin: 20px 0 0; }
-  .where :global(.mark) { width: auto; height: 40px; padding: 6px 10px; box-sizing: content-box; }
-  .sum { margin: 14px 0 0; max-width: 48ch; font-size: clamp(18px, 1.5vw, 20px); line-height: 1.5; opacity: 0.9; }
-  /* The crest as a still medallion (it has its own gold ring), no coin animation. */
-  .crest { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35); overflow: hidden; }
-  .crest :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .tcore { margin-block: auto; padding-block: clamp(24px, 4vw, 64px); }
+  .kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 clamp(14px, 1.6vw, 24px); font: 600 clamp(12px, 0.95vw, 14px)/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--look); }
+  .kicker::after { content: ''; flex: 0 0 clamp(40px, 5vw, 80px); height: 1.5px; background: currentColor; }
+  .ti { margin: 0; font: 400 clamp(60px, 7.6vw, 148px)/0.9 var(--serif); letter-spacing: -0.015em; text-wrap: balance; max-width: 9ch; }
+  .ti.hl { color: var(--look); }
+  .deck { margin: clamp(18px, 2vw, 30px) 0 0; max-width: 32ch; font: italic 400 clamp(19px, 1.55vw, 25px)/1.35 var(--serif); opacity: 0.92; }
+  .where { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: clamp(16px, 1.6vw, 24px) 0 0; font: 600 clamp(12px, 0.95vw, 14px)/1.3 var(--text); letter-spacing: 0.14em; text-transform: uppercase; }
+  .where :global(.mark) { width: auto; height: 30px; padding: 5px 8px; box-sizing: content-box; }
+  .foot-row { display: flex; align-items: center; gap: 16px; }
+  .by { margin: 0; font: 600 clamp(11px, 0.85vw, 13px)/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; }
+  .foot-row :global(.crest) { width: clamp(56px, 5.4vw, 88px); height: auto; border-radius: 50%; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3); }
+  .foot-row .folio { margin-left: auto; }
 
-  .hero { margin-top: clamp(-190px, -12vw, -96px); position: relative; z-index: 2; }
-  .hero :global(.cov) { display: block; width: auto; height: auto; max-width: 100%; max-height: 86svh; }
+  .hero { padding-block: clamp(40px, 6vw, 96px) 0; }
+  .hero :global(.cov) { display: block; width: auto; height: auto; max-width: 100%; max-height: 86svh; margin-inline: auto; }
 
   .story { padding-block: clamp(48px, 7vw, 110px); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -204,8 +233,15 @@ const marks = it.logos.filter((l) => l !== crest);
   .nt { font-size: clamp(30px, 5vw, 80px); margin-top: 8px !important; }
 
   @media (max-width: 860px) {
-    .lede { grid-template-columns: 1fr; }
-    .crest { width: min(170px, 45vw); }
+    /* Phones: one portrait page, the title first, then the photo plate. */
+    .opener { grid-template-columns: 1fr; min-height: 0; }
+    .tpage { order: -1; padding: 22px var(--gutter) 28px; }
+    .tcore { padding-block: 28px 32px; }
+    .ti { font-size: clamp(52px, 15vw, 84px); }
+    .ppage { padding: 28px var(--gutter) 20px; box-shadow: inset 0 22px 30px -24px rgba(0, 0, 0, 0.25); }
+    .plate { flex: none; display: grid; place-items: center; }
+    .plate :global(img) { position: static; max-height: 70svh; }
+    .plate .icon { position: static; }
     .cols { grid-template-columns: 1fr; }
     .side { position: static; }
     .clips { flex-wrap: wrap; }
