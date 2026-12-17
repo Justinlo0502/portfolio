@@ -31,7 +31,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--paper);
@@ -136,3 +136,9 @@ html.lenis, html.lenis body { height: auto; }
 .bk-up.on { opacity: 0.9; transform: translate(-50%, 0); }
 .bk-up.pull { opacity: 1; transform: translate(-50%, 4px); }
 @media (prefers-reduced-motion: reduce) { .bk-up { transition: none; } }
+/* Phones: under the masthead it would sit on the back link, so it waits at the bottom. */
+@media (max-width: 760px) { .bk-up { top: auto; bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); } }
+
+/* After hours: when a book's page has grown to fill the screen it already looks
+   like the hobby page, so the page swap is a straight cut, no fade (book.ts). */
+html.bk-cut::view-transition-group(*), html.bk-cut::view-transition-old(*), html.bk-cut::view-transition-new(*) { animation: none !important; }
