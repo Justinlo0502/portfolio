@@ -118,6 +118,8 @@ export function initMotion() {
 
     // Build in document order, top to bottom, as ScrollTrigger expects.
     document.querySelectorAll<HTMLElement>(HOOKS).forEach((el) => {
+      // Arriving from an After hours book, what's already on screen stays as it is (src/scripts/book.ts).
+      if (el.closest('[data-still]') && el.getBoundingClientRect().top < innerHeight) return;
       for (const k in BUILDERS) if (k in el.dataset) BUILDERS[k](el);
     });
     return () => cleanups.forEach((f) => f());

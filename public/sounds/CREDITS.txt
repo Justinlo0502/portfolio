@@ -1,0 +1,2 @@
+Book sounds (book-open, book-flip1, book-close, book-place1): Kenney "RPG Audio", CC0 1.0 (public domain), https://kenney.nl/assets/rpg-audio
+Converted from OGG to mono MP3.

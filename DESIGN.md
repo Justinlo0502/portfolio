@@ -28,7 +28,8 @@ still fits, then add it here.
   Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
   one heart-rate trace. One each for the other projects (MESI caches, the mecanum
   rover, a VGA squat judge with three lights, the SSB phasing trick, hanging PCB
-  ornaments in snow, the synth keys). Scenes live in
+  ornaments in snow under a garland of red and gold lights on a pine-green
+  field (look `evergreen`, so it no longer clashes with Healfy's orange), the synth keys). Scenes live in
   `src/scripts/backgrounds/<name>.ts` and load only on their page; the HPVDT
   speedbike is one shared side-profile drawing (`streamliner` in `h.ts`) taken from
   the team's photos: tall rounded tail where the rider's head is, long taper to a
@@ -36,22 +37,34 @@ still fits, then add it here.
   that fight the animation. On a page header the scene plays on a stage at the top
   of the field with the title at its foot, and the deck and credits sit below it on
   the plain field, so the scene never runs under body text. On section pages a
-  spread shows its page's scene faintly behind it. Previews of every option:
+  spread plays its page's scene behind the words (the copy
+  column), never behind the photo, and the spread stays one screen tall (Justin,
+  2026-12-17: a separate scene band made each project take three scrolls). Page
+  scenes draw on a fixed artboard (1440x600, or 390x470 for upright boxes) scaled
+  to fit their box, so they look the same on every screen size. Previews of every option:
   https://claude.ai/artifact/Sn98yTJLo8B5hvow394vAL. Never reference "Go Deeper
   Please" for the squat analyzer (Justin, 2026-12-16).
-- **After hours is a bookcase (2026-12-16).** The page is one shelf and nothing
-  else: a hardcover per hobby, drawn in three.js (`src/scripts/book3d.ts`), on a
-  wooden ledge. Pointing slides a book a little out of the row; clicking takes it
-  off the shelf, turns it to its cover and opens it (no page flipping): a
-  frontispiece on the left (the hobby's photo, whole) and the title page on the
-  right in the club's colour. Then the page holds still and scrolling (wheel,
-  swipe, arrow keys; a tap reads all the way) grows the title page until it
-  fills the screen and becomes the hobby page (`src/scripts/book.ts`). Scrolling
-  back past the start, Escape or "Put it back" returns the book. On a hobby
-  page, scrolling up past the top puts the book back the same way (scroll down
-  to read, up to put it back). Every hobby has a page. The page is light: warm
-  paper (#f3efe6) with ink type and a pale oak ledge, the books lit brightly
-  with a soft shadow on the wall (Justin found the dark version cluttered).
+- **After hours is a bookcase (2026-12-16, redrawn flat 2026-12-17).** The page
+  is one shelf and nothing else: a book per hobby on an oak plank with iron
+  brackets, a trailing plant, a brass bookend and two books lying flat under a
+  ticking metronome. All HTML, CSS and SVG (cloth and grain are SVG noise), so it
+  is there with the page; the three.js shelf was dropped (it took about 2s to
+  appear and popped in). Stylized, not realistic. Pointing slides a book up out
+  of the row; clicking takes it off the shelf, turns it to its cover and opens it
+  (no page flipping): the inside cover holds the hobby's photo, whole, and the
+  first page is the hobby page itself in miniature (fetched, laid out at full
+  width, scaled down). Then the page holds still and scrolling (wheel, swipe,
+  arrow keys; a tap reads all the way) grows that page until it fills the screen,
+  where it looks exactly like the hobby page, and the swap is a straight cut. On
+  wide screens the miniature spans both pages (the opener's photo page sits inside
+  the cover) and the opener reflows from the book's proportions to the screen's
+  as it grows. Opening and closing play real book recordings (Kenney RPG Audio, CC0,
+  public/sounds; sound.ts)
+  (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
+  Scrolling back past the start, Escape or "Put it back" returns the book. On a
+  hobby page, scrolling up past the top (or the "After hours" link) shrinks the
+  page back into the book and shelves it. `html` keeps a stable scrollbar gutter
+  so the miniature and the real page are the same width. Warm paper (#f3efe6).
   Covers follow modern literary fiction (Fitzcarraldo Editions' flat typographic
   fields, Penguin-style spine marks): one flat field in the club's colour, the
   title in Instrument Serif, "JUSTIN LO" in small spaced capitals in the accent,
@@ -78,7 +91,7 @@ still fits, then add it here.
 |---|---|---|
 | Display | **Panchang** 700/800 (Fontshare) | Extended geometric. Always uppercase. Titles, big statements. Never for body text. |
 | Text | **Switzer** 400/500/600 (Fontshare) | Body, decks, nav. 17–18px body, 1.6 line height, 60–70ch measure. |
-| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | Only on the After hours books (titles, spines, frontispiece captions). |
+| Book covers | **Instrument Serif** 400 + italic (Google Fonts) | The After hours books and the hobby pages' magazine openers (titles, decks, captions). |
 | Data | **Martian Mono** (Fontsource) | Only for specs, dates, readouts, counters, captions with measurements. Never as decoration. |
 
 Display titles never break inside a word. When a long word (ENGINEERING,
@@ -229,9 +242,15 @@ Phones get the simplest version of each page, not the desktop squeezed
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
   full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
-- Hobby pages (`/outside/<slug>/`, one per book on the shelf): the club's
-  field with its scene (dimmed so copy reads), the crest as a still medallion beside
-  the title (no coin here: its back face can't fit the name), the wide cover overlapping the field's edge, the story with a sticky
+- Hobby pages (`/outside/<slug>/`, one per book on the shelf) open like a
+  magazine feature (2026-12-17): a two-page spread filling the first screen. Left,
+  the photo page on paper (#f2ebdc): the upright photo whole as a plate, an italic
+  serif caption, a folio. Right, the title page in the club's colour with its scene
+  dimmed: back link, spaced-caps kicker over a rule, the title huge in Instrument
+  Serif, the summary as an italic deck, "By Justin Lo", the crest as a small
+  medallion and an "After hours · 0N" folio. Phones stack it: title page, then the
+  photo. This is the spread the open book shows, so the book grows into it. Then
+  the wide cover (when there's a separate spread photo), the story with a sticky
   side column (results as a small card in the club's colours: year, event, what
   we won; never a stat wall), muted looping clips, then **The roll**.
 - `headline: true` on a hobby turns its `where` into the page's magazine
@@ -247,8 +266,8 @@ Phones get the simplest version of each page, not the desktop squeezed
   frame counter in the accent, the caption beside it, the whole roll as a
   numbered contact strip underneath. Arrows, swipe, ← → and full screen.
   `#frame-3` opens it on that frame.
-- A hobby's book cover uses its upright `spread:` photo, else its cover, else
-  its first photo, set whole on the cloth. (The old After hours spreads, with
+- A hobby's book uses its upright `spread:` photo, else its cover, else its
+  first photo, set whole inside the cover. (The old After hours spreads, with
   their prints, coin and record sleeve, were retired for the bookcase.)
 - Videos (`VideoEmbed.astro`): YouTube Shorts embed 9:16. `quiet: true` clips
   autoplay muted on a loop with no controls, like moving photos. Clips of mixed

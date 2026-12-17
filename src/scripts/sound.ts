@@ -98,7 +98,38 @@ function flick(t: number) {
   n.start(t); n.stop(t + 0.22);
 }
 
-export type Cue = 'tap' | 'shuffle' | 'turn' | 'on' | 'off';
+// Real book recordings for the After hours shelf (Kenney "RPG Audio", CC0,
+// kenney.nl; files in public/sounds). Fetched and decoded once, the first time
+// a book is used. Each has its own level, since the recordings differ.
+const SAMPLES = { open: ['/sounds/book-open.mp3', 2.2], flip: ['/sounds/book-flip1.mp3', 0.9], close: ['/sounds/book-close.mp3', 0.55], place: ['/sounds/book-place1.mp3', 0.45] } as const;
+type Sample = keyof typeof SAMPLES;
+const buffers = new Map<Sample, Promise<AudioBuffer | null>>();
+function load(name: Sample) {
+  let p = buffers.get(name);
+  if (!p && ac) {
+    const a = ac;
+    p = fetch(SAMPLES[name][0]).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).catch(() => null);
+    buffers.set(name, p);
+  }
+  return p;
+}
+/** Warm the book sounds (call when the shelf is on screen). */
+export function preloadBookSounds() {
+  if (!ac) return;
+  (Object.keys(SAMPLES) as Sample[]).forEach(load);
+}
+function sample(name: Sample, delay = 0) {
+  void load(name)?.then((buf) => {
+    if (!buf || !ac || !master) return;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf;
+    g.gain.value = SAMPLES[name][1];
+    src.connect(g).connect(master);
+    src.start(ac.currentTime + delay);
+  });
+}
+
+export type Cue = 'tap' | 'shuffle' | 'turn' | 'on' | 'off' | 'book-open' | 'book-close' | 'book-shelve';
 
 export function play(cue: Cue, force = false) {
   if ((!enabled && !force) || !ac || !master || ac.state !== 'running') return;
@@ -106,6 +137,9 @@ export function play(cue: Cue, force = false) {
   if (cue === 'tap') click(t);
   else if (cue === 'shuffle') { flick(t); click(t + 0.5, 0.8, 0.6); } // slide-off, then tuck-in
   else if (cue === 'turn') { click(t, 0.85); click(t + 0.07, 0.7, 0.55); } // press and release of a switch
+  else if (cue === 'book-open') { sample('open'); sample('flip', 0.42); }   // the cover lifts, the pages settle
+  else if (cue === 'book-close') sample('close', 0.55);                    // timed to the cover shutting
+  else if (cue === 'book-shelve') sample('place');
   else if (cue === 'on') { click(t, 1.15); click(t + 0.06, 1.3, 0.6); }
   else click(t, 0.75, 0.8);
 }
@@ -133,6 +167,7 @@ export function initSound() {
   // Page changes inside the site: one vibraphone note for where you're going.
   document.addEventListener('astro:before-preparation', (e: any) => {
     const to: URL | undefined = e.to;
-    if (to && to.pathname !== location.pathname) play('turn');
+    // A book growing into its page (After hours) has its own sound.
+    if (to && to.pathname !== location.pathname && !document.documentElement.classList.contains('bk-cut')) play('turn');
   });
 }
