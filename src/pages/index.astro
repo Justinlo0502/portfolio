@@ -9,22 +9,22 @@ import type { ImageMetadata } from 'astro';
 
 // The cover ------------------------------------------------------------------
 // Edit these to change the home page.
-// REEL is the film reel, in order. `photo` is any file in photos/ (shown
+// REEL is the film reel, in order. `photo` is any file in assets/ (shown
 // uncropped), `link` is where a click goes, `year` (optional) is printed on
 // the film's edge.
 // COVER_LINES are the section titles beside the name; each opens its section.
 const REEL: { photo: string; caption: string; link: string; year?: string }[] = [
-  { photo: '/photos/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'Cellular module, EDL', link: '/experience/edl/', year: '2025' },
-  { photo: '/photos/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills', link: '/teams/hpvdt/' },
-  { photo: '/photos/projects/ssb-demodulator/cover.JPEG', caption: 'SSB demodulator', link: '/projects/ssb-demodulator/', year: '2025' },
-  { photo: '/photos/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons', link: '/outside/dragon-boat/', year: '2026' },
-  { photo: '/photos/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'PCB ornaments', link: '/projects/christmas_ornament/', year: '2024' },
-  { photo: '/photos/projects/ece342-rc-rover/rover.jpg', caption: 'ECE342 rover', link: '/projects/ece342-rc-rover/' },
-  { photo: '/photos/teams/hpvdt/inbike_1.jpg', caption: 'Speedbike on track', link: '/teams/hpvdt/' },
-  { photo: '/photos/projects/fpga-synthesizer/overview.jpeg', caption: 'FPGA synth', link: '/projects/fpga-synthesizer/' },
-  { photo: '/photos/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4', link: '/outside/photography/' },
-  { photo: '/photos/outside/jazz/alto_sax.JPG', caption: 'Alto sax', link: '/outside/', year: '2026' },
-  { photo: '/photos/outside/dragon-boat/cdbc_podium.jpg', caption: 'CDBC 2025 podium', link: '/outside/dragon-boat/', year: '2025' },
+  { photo: '/assets/work/edl/vcu_ccm_assembled_1.JPEG', caption: 'Cellular module, EDL', link: '/experience/edl/', year: '2025' },
+  { photo: '/assets/teams/hpvdt/cover.jpg', caption: 'HPVDT at Waterford Hills', link: '/teams/hpvdt/' },
+  { photo: '/assets/projects/ssb-demodulator/cover.JPEG', caption: 'SSB demodulator', link: '/projects/ssb-demodulator/', year: '2025' },
+  { photo: '/assets/outside/dragon-boat/IMG_6529.JPG', caption: 'Iron Dragons', link: '/outside/dragon-boat/', year: '2026' },
+  { photo: '/assets/projects/christmas_ornament/howdoesitlook.JPEG', caption: 'PCB ornaments', link: '/projects/christmas_ornament/', year: '2024' },
+  { photo: '/assets/projects/ece342-rc-rover/rover.jpg', caption: 'ECE342 rover', link: '/projects/ece342-rc-rover/' },
+  { photo: '/assets/teams/hpvdt/inbike_1.jpg', caption: 'Speedbike on track', link: '/teams/hpvdt/' },
+  { photo: '/assets/projects/fpga-synthesizer/overview.jpeg', caption: 'FPGA synth', link: '/projects/fpga-synthesizer/' },
+  { photo: '/assets/outside/photography/Frosh2T4_01.jpg', caption: 'F!rosh Week 2T4', link: '/outside/photography/' },
+  { photo: '/assets/outside/jazz/alto_sax.JPG', caption: 'Alto sax', link: '/outside/', year: '2026' },
+  { photo: '/assets/outside/dragon-boat/cdbc_podium.jpg', caption: 'CDBC 2025 podium', link: '/outside/dragon-boat/', year: '2025' },
 ];
 const COVER_LINES: { href: string; label: string }[] = [
   { href: '/experience/', label: 'Internships' },
@@ -34,7 +34,7 @@ const COVER_LINES: { href: string; label: string }[] = [
   { href: '/outside/', label: 'After hours' },
 ];
 
-const files = import.meta.glob<ImageMetadata>('/photos/*/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
+const files = import.meta.glob<ImageMetadata>('/assets/*/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
 const reel: ReelPhoto[] = REEL.filter((r) => files[r.photo]).map((r) => ({ ...r, src: files[r.photo] }));
 ---
 <Base current="home">

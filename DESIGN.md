@@ -241,7 +241,7 @@ Phones get the simplest version of each page, not the desktop squeezed
   ratio). Side notes fold into `<details>`. Inline photos are dropped from the
   gallery below.
 - Galleries (`src/components/Gallery.astro`): two columns with every third photo
-  full width on project and team pages. Photos come from `photos/<section>/<slug>/`.
+  full width on project and team pages. Photos come from `assets/<section>/<slug>/`.
 - Hobby pages (`/outside/<slug>/`, one per book on the shelf) open like a
   magazine feature (2026-12-17): a two-page spread filling the first screen. Left,
   the photo page on paper (#f2ebdc): the upright photo whole as a plate, an italic
@@ -301,7 +301,7 @@ Phones get the simplest version of each page, not the desktop squeezed
     bodies are named as such. Latest revision only. The locked EDL board's model is encrypted too (`public/locked/edl-ccm-model.bin`, `scripts/kicad/lock_model.mjs`) and opens with the same passcode, 3D first. Phones: 78vw tall, max 420px.
   - Board pages (`src/content/boards/<slug>.mdx` -> `/teams/<team>/<slug>/`):
     one per HPVDT board. The cover is always a photo of the real board
-    (`photos/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
+    (`assets/teams/hpvdt/nexus/<slug>/cover.jpg`); until there is one, the card
     shows a "Photo to come" stand-in, never a KiCad render. The exploded view
     opens the page, then the write-up. Home and the HPVDT page link straight here.
   - Before and after (`Compare.astro`): two photos in one frame with a drag
