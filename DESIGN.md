@@ -53,15 +53,15 @@ still fits, then add it here.
   of the row; clicking takes it off the shelf, turns it to its cover and opens it
   (no page flipping): the inside cover holds the hobby's photo, whole, and the
   first page is the hobby page itself in miniature (fetched, laid out at full
-  width, scaled down). Then the page holds still and scrolling (wheel, swipe,
-  arrow keys; a tap reads all the way) grows that page until it fills the screen,
+  width, scaled down). After a short beat the page grows by itself (an
+  animation, no scrolling asked: Justin, 2026-12-18) until it fills the screen,
   where it looks exactly like the hobby page, and the swap is a straight cut. On
   wide screens the miniature spans both pages (the opener's photo page sits inside
   the cover) and the opener reflows from the book's proportions to the screen's
   as it grows. Opening and closing play real book recordings (Kenney RPG Audio, CC0,
   public/sounds; sound.ts)
   (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
-  Scrolling back past the start, Escape or "Put it back" returns the book. On a
+  (The old scroll-to-read stage, with Escape and "Put it back", was dropped.) On a
   hobby page, scrolling up past the top (or the "After hours" link) shrinks the
   page back into the book and shelves it. `html` keeps a stable scrollbar gutter
   so the miniature and the real page are the same width. Warm paper (#f3efe6).
@@ -312,8 +312,8 @@ Phones get the simplest version of each page, not the desktop squeezed
     shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
     390px phone, so phones get the same shelf. Under 861px the book opens on one big page
     (nearly the screen's width) instead of a two-page spread at half width each:
-    the cover swings toward you and is gone by the time it's edge-on; a swipe
-    of about 60% of the screen grows the page into the hobby page. On touch
+    the cover swings toward you and is gone by the time it's edge-on, then the
+    page grows into the hobby page by itself. On touch
     screens the "pull down to put the book back" note only shows while pulling
     (it used to sit on the opener's photo); the back link still plays the close.
   - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the

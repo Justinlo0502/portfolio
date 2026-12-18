@@ -363,8 +363,15 @@ async function take(id: string) {
     .to(s, { lid: 1, x: openX(g), duration: g.narrow ? 0.8 : 0.95, ease: 'power3.inOut' })
     .then();
   if (book !== b) return;
-  busy = false;
-  startReading(b);
+  // Then it reads itself in: a short beat on the open page, and the page grows
+  // until it fills the screen and is the hobby page. No scrolling asked of you.
+  document.documentElement.classList.add('bk-reading');
+  holdScroll(true);
+  await gsap.to(s, { p: 1, duration: 1.35, delay: 0.45, ease: 'none', onUpdate: () => render(b) }).then();
+  if (book !== b) return;
+  document.documentElement.classList.remove('bk-reading');
+  holdScroll(false);
+  arrive(b);
 }
 
 async function putBack(b: Open): Promise<void> {
