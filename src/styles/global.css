@@ -134,6 +134,8 @@ html.lenis, html.lenis body { height: auto; }
 .bk-up { position: fixed; left: 50%; top: 92px; z-index: 70; padding: 8px 14px; background: rgba(34, 32, 29, 0.72); color: #ece7dd; font: 500 13px/1.2 var(--text); backdrop-filter: blur(6px); transform: translate(-50%, -6px); opacity: 0; transition: opacity 0.3s, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
 .bk-up::before { content: '\2191\00a0'; }
 .bk-up.on { opacity: 0.9; transform: translate(-50%, 0); }
+/* Touch: no standing note over the opener (it sat on the photo); it shows only while you pull. */
+@media (pointer: coarse) { .bk-up.on:not(.pull) { opacity: 0; } }
 .bk-up.pull { opacity: 1; transform: translate(-50%, 4px); }
 @media (prefers-reduced-motion: reduce) { .bk-up { transition: none; } }
 /* Phones: clear of the sound switch in the corner. */

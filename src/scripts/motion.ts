@@ -117,9 +117,11 @@ export function initMotion() {
     if (!motion) return () => cleanups.forEach((f) => f());
 
     // Build in document order, top to bottom, as ScrollTrigger expects.
+    // Arriving from an After hours book, what's already on screen stays as it is (src/scripts/book.ts).
+    // The opener counts as on screen even if the page's styles haven't landed yet and it measures low.
+    const opener = document.body.hasAttribute('data-still') ? document.querySelector('main')?.firstElementChild : null;
     document.querySelectorAll<HTMLElement>(HOOKS).forEach((el) => {
-      // Arriving from an After hours book, what's already on screen stays as it is (src/scripts/book.ts).
-      if (el.closest('[data-still]') && el.getBoundingClientRect().top < innerHeight) return;
+      if (el.closest('[data-still]') && (opener?.contains(el) || el.getBoundingClientRect().top < innerHeight)) return;
       for (const k in BUILDERS) if (k in el.dataset) BUILDERS[k](el);
     });
     return () => cleanups.forEach((f) => f());

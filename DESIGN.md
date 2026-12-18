@@ -53,15 +53,19 @@ still fits, then add it here.
   of the row; clicking takes it off the shelf, turns it to its cover and opens it
   (no page flipping): the inside cover holds the hobby's photo, whole, and the
   first page is the hobby page itself in miniature (fetched, laid out at full
-  width, scaled down). Then the page holds still and scrolling (wheel, swipe,
-  arrow keys; a tap reads all the way) grows that page until it fills the screen,
+  width, scaled down). The whole opening is one unbroken motion
+  (Justin, 2026-12-18: no stops, no scrolling, no hiccups): every stage starts
+  before the last ends, and the page then grows by itself until it fills the screen,
   where it looks exactly like the hobby page, and the swap is a straight cut. On
   wide screens the miniature spans both pages (the opener's photo page sits inside
   the cover) and the opener reflows from the book's proportions to the screen's
   as it grows. Opening and closing play real book recordings (Kenney RPG Audio, CC0,
   public/sounds; sound.ts)
   (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
-  Scrolling back past the start, Escape or "Put it back" returns the book. On a
+  (The old scroll-to-read stage, with Escape and "Put it back", was dropped.) To keep it
+  smooth: each book's miniature is built while the shelf is idle, the timeline is
+  stepped with a capped time step (a busy frame slows it, never skips it), and the
+  room's veil has no backdrop blur. On a
   hobby page, scrolling up past the top (or the "After hours" link) shrinks the
   page back into the book and shelves it. `html` keeps a stable scrollbar gutter
   so the miniature and the real page are the same width. Warm paper (#f3efe6).
@@ -310,7 +314,12 @@ Phones get the simplest version of each page, not the desktop squeezed
     telemetry board, KiCad layout to assembled board.
   - Bookcase on After hours (`src/scripts/book.ts`): replaced the record
     shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
-    390px phone, so phones get the same shelf.
+    390px phone, so phones get the same shelf. Under 861px the book opens on one big page
+    (nearly the screen's width) instead of a two-page spread at half width each:
+    the cover swings toward you and is gone by the time it's edge-on, then the
+    page grows into the hobby page by itself. On touch
+    screens the "pull down to put the book back" note only shows while pulling
+    (it used to sit on the opener's photo); the back link still plays the close.
   - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the
     photo inside is never shifted or trimmed. Nothing on touch.
   - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a
