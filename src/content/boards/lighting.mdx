@@ -16,6 +16,15 @@ boards:
 boardCaption: The lighting board, version 3 and version 4. The roll-over LEDs sit in a straight row on v4.
 ---
 
+This was inspired at Waterford, where I saw other velomobiles driving around the
+circuit just after sunset. I wanted to pilot a lighting system on one of our bikes
+as a proof of concept, something the mechanical team could potentially integrate
+into the bike. The lighting is not aerodynamically friendly, so it was never
+tested on the bike.
+
+This board was mostly Cheryl's. I helped out quite a bit on the early
+revisions, and the latest revisions are Cheryl and Georgia's work.
+
 Version 4 runs the bike's road lights from a 12.8 V LiFePO4 pack. An ESP32-S3
 switches four fused low-side MOSFET channels for the headlights, driving lights
 and left and right turn signals, plus a high-side switch for the brake lights,
@@ -24,9 +33,3 @@ signals, a separate regulator feeds the driving lights, TLV761 LDOs make 5 V and
 3.3 V, and a TPS2116 power mux picks between USB and battery for
 the logic. An SN65HVD230 connects it to the CAN bus, and the roll-over circuit
 (BMI323 and TLC5917) rides along on the same board.
-
-This board was mostly Cheryl's. I helped out quite a bit on the early
-revisions, and the latest revisions are Cheryl and Georgia's work.
-
-It was meant as a more creative way to put lights on the bike so we could ride
-at night, but we never found a "beater bike" to actually put the system on.

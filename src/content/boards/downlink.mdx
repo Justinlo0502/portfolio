@@ -16,8 +16,14 @@ boards:
 boardCaption: The downlink HAT, both revisions, shaped to sit on a Raspberry Pi's 40-pin header.
 ---
 
-The chase crew's end of the link, built as a Raspberry Pi HAT. Another
-STM32F103C8 and nRF24L01 receive the data and pass it to the Pi over UART. A
+This board was done by Savo. Both rev 1.0 and rev 2.0 seem to work fine, but the
+USB-C line doesn't work, even with all nets checked in KiCad and a few boards
+resoldered.
+
+It is still a work in progress and we have parked it for now; it wasn't a big
+priority.
+
+The chase crew's end of the link, built as a Raspberry Pi HAT. An STM32F103C8 and nRF24L01 receive the data and pass it to the Pi over UART. A
 TPS563208 buck converter powers the Pi from a battery. The Pi's own 3.3 V runs
 the STM32 normally; an AZ1117 only takes over when the board is on USB without a
 Pi. A divider lets the STM32 measure the battery voltage. Two buttons handle a
