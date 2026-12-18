@@ -128,15 +128,21 @@ function miniFromLive(): HTMLElement {
 
 /* ---------- the book ---------- */
 
-type Geo = { W: number; H: number; cx: number; cy: number };
+// narrow: phones and small tablets. The book opens on one big page (the cover
+// swings away) instead of a two-page spread squeezed to half the screen each.
+type Geo = { W: number; H: number; cx: number; cy: number; narrow: boolean };
 // The page's own width, without a scrollbar (html keeps a stable gutter).
 const pageW = () => document.documentElement.clientWidth || innerWidth;
 
 function geo(): Geo {
   const vw = pageW(), vh = innerHeight;
+  const narrow = !matchMedia('(min-width: 861px)').matches;
   // The open spread is two pages wide: keep it inside the screen with a margin.
-  const W = Math.round(Math.min(330, (vw - 36) / 2, (vh * 0.66) / 1.45));
-  return { W, H: Math.round(W * 1.45), cx: vw / 2, cy: vh / 2 };
+  // Narrow screens show one page, as wide as the screen allows.
+  const W = Math.round(narrow
+    ? Math.min(440, vw - 40, (vh * 0.72) / 1.45)
+    : Math.min(330, (vw - 36) / 2, (vh * 0.66) / 1.45));
+  return { W, H: Math.round(W * 1.45), cx: vw / 2, cy: vh / 2, narrow };
 }
 
 // x, y: the book's top-left on screen; k: its scale; lid: cover angle (0 shut,
@@ -201,7 +207,7 @@ function render(b: Open) {
   } else if (s.p > 0) {
     // The page (right half of the spread) grows from its place to the whole screen.
     const e = ease(s.p);
-    const left = lerp(g.cx, 0, e);
+    const left = lerp(openX(g), 0, e);
     const top = lerp(g.cy - g.H / 2, 0, e);
     const w = lerp(g.W, vw, e);
     const h = lerp(g.H, vh, e);
@@ -230,7 +236,9 @@ function render(b: Open) {
   // The cover swings open about its left edge; turning to face you, it comes in from edge-on.
   const turn = (1 - s.face) * 78;
   lid.style.transform = `rotateY(${-180 * s.lid + turn}deg)`;
-  lid.style.opacity = String(Math.min(1, s.face * 2.2));
+  // One-page books (phones): the cover swings toward you and is gone by the time it's edge-on.
+  const away = g.narrow ? Math.max(0, Math.min(1, (s.lid - 0.3) / 0.25)) : 0;
+  lid.style.opacity = String(Math.min(1, s.face * 2.2) * (1 - away));
   spine.style.opacity = String(Math.max(0, 1 - s.face * 2.5));
   spine.style.width = `${b.spineW}px`;
   // The first page only shows once the cover starts to open.
@@ -284,6 +292,8 @@ function build(id: string): Open | null {
   return b;
 }
 
+// Where the open book's first page sits: right of centre beside the open cover, or centred alone.
+const openX = (g: Geo) => (g.narrow ? g.cx - g.W / 2 : g.cx);
 const onShelf = (r: DOMRect, g: Geo) => ({ x: r.left, y: r.top, k: r.height / g.H });
 
 function setMini(b: Open, mini: HTMLElement) {
@@ -350,7 +360,7 @@ async function take(id: string) {
   setMini(b, mini);
   // A beat on the cover, then it opens on the first page.
   await gsap.timeline({ onUpdate: () => render(b), delay: 0.12, onStart: () => play('book-open') })
-    .to(s, { lid: 1, x: g.cx, duration: 0.95, ease: 'power3.inOut' })
+    .to(s, { lid: 1, x: openX(g), duration: g.narrow ? 0.8 : 0.95, ease: 'power3.inOut' })
     .then();
   if (book !== b) return;
   busy = false;
@@ -505,7 +515,7 @@ const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? 0; }
 const onTouchMove = (e: TouchEvent) => {
   const y = e.touches[0]?.clientY ?? touchY;
   e.preventDefault();
-  nudge((touchY - y) / (innerHeight * 0.8));
+  nudge((touchY - y) / (innerHeight * 0.6));
   touchY = y;
 };
 const onKey = (e: KeyboardEvent) => {
@@ -552,7 +562,7 @@ function closeFrom(id: string, mini: HTMLElement) {
   book = b;
   spineFor(id)?.classList.add('gone');
   setMini(b, mini);
-  Object.assign(b.s, { x: b.g.cx, y: b.g.cy - b.g.H / 2, k: 1, lid: 1, face: 1, p: 1 });
+  Object.assign(b.s, { x: openX(b.g), y: b.g.cy - b.g.H / 2, k: 1, lid: 1, face: 1, p: 1 });
   render(b);
   busy = true;
   // Start once the new page has loaded and painted twice: page start-up can hold
@@ -694,7 +704,7 @@ export function initBooks() {
       b.bk.style.setProperty('--bw', `${b.g.W}px`);
       b.bk.style.setProperty('--bh', `${b.g.H}px`);
       b.mini.style.width = `${pageW()}px`;
-      if (!busy) { b.s.x = b.g.cx; b.s.y = b.g.cy - b.g.H / 2; b.s.k = 1; }
+      if (!busy) { b.s.x = openX(b.g); b.s.y = b.g.cy - b.g.H / 2; b.s.k = 1; }
       render(b);
     });
   }

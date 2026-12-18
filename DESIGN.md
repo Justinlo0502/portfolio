@@ -310,7 +310,12 @@ Phones get the simplest version of each page, not the desktop squeezed
     telemetry board, KiCad layout to assembled board.
   - Bookcase on After hours (`src/scripts/book.ts`): replaced the record
     shelf (`shelf.ts`, retired 2026-12-16). Five spines fit one row on a
-    390px phone, so phones get the same shelf.
+    390px phone, so phones get the same shelf. Under 861px the book opens on one big page
+    (nearly the screen's width) instead of a two-page spread at half width each:
+    the cover swings toward you and is gone by the time it's edge-on; a swipe
+    of about 60% of the screen grows the page into the hobby page. On touch
+    screens the "pull down to put the book back" note only shows while pulling
+    (it used to sit on the opener's photo); the back link still plays the close.
   - Leaning prints (`[data-lean]`, `objects.ts`): photos tilt a few degrees toward a mouse pointer. The frame moves, the
     photo inside is never shifted or trimmed. Nothing on touch.
   - Spiral (`Spiral.astro`, `spiral: true` on a hobby): every photo hung on a

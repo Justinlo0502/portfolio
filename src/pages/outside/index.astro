@@ -203,6 +203,8 @@ const grain = `url("data:image/svg+xml,${encodeURIComponent(
   @keyframes tick { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 
   @media (max-width: 760px) {
+    /* Room under the plank for the sound button, so it never sits on the shelf. */
+    .case { padding-bottom: max(92px, calc(env(safe-area-inset-bottom) + 80px)); }
     .row { height: clamp(260px, 50svh, 430px); gap: 8px; padding-inline: 0; }
     .shelf li { width: calc(52px * var(--w)); }
     .end { display: none; }
