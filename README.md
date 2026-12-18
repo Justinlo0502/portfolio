@@ -16,7 +16,7 @@ The site updates in about two minutes. Each photo folder's README also links to 
 | One HPVDT board | `src/content/boards/<board>.mdx` |
 | Altera, EDL | `src/content/experience/altera.mdx`, `edl.mdx` |
 | A hobby (After hours) | `src/content/outside/<hobby>/index.mdx` |
-| About | `src/pages/about.astro` (the paragraphs), `photos/aboutme/content.md` (the photo's story) |
+| About | `src/pages/about.astro` (the paragraphs), `assets/aboutme/content.md` (the photo's story) |
 | Photo captions | `captions.txt` in that photo folder |
 
 At the top of each `index.mdx`, between the `---` lines, are the title, the one-line
@@ -36,15 +36,15 @@ npm run build    # makes the production site in dist/ (what Vercel runs)
 
 ## Add photos
 
-Upload them on github.com into `photos/<section>/<slug>/` (Add file → Upload files →
-Commit). The page updates on its own in about two minutes. Details: `photos/README.md`.
+Upload them on github.com into `assets/<section>/<slug>/` (Add file → Upload files →
+Commit). The page updates on its own in about two minutes. Details: `assets/README.md`.
 
 ## Add a project
 
 1. Copy `src/content/projects/example-project/` to a new folder, e.g.
    `src/content/projects/led-matrix-clock/`. The folder name becomes the URL:
    `/projects/led-matrix-clock/`.
-2. Make `photos/projects/led-matrix-clock/` and drop photos in it. Astro resizes
+2. Make `assets/projects/led-matrix-clock/` and drop photos in it. Astro resizes
    and compresses them automatically, so full-size camera photos are fine.
 3. Edit `index.mdx`: fill in the fields at the top (title, summary, date, cover,
    gallery, videos, links) and write the build log below the `---` line.

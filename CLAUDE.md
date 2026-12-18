@@ -20,17 +20,20 @@ Justin is an engineer, not a web dev: keep his steps to "edit this file on GitHu
 
 ## Where the words live (tell Justin these when he asks)
 
-Every page's text is in one file. Photos stay in `photos/`; each photo folder's
-`README.md` links to the file that holds that page's words.
+Everything Justin touches lives in `assets/<section>/<slug>/` (a "block"): the
+photos, `captions.txt`, his `content.md` (the page's words in plain Markdown) and
+`CLAUDE.md` (his notes and standing instructions). The old `photos/` folder is
+retired. The site builds from the files in the "Words" column below; `content.md`
+mirrors them (format: `.claude/block-sync/content-format.md`).
 
 | Page | Words | Photos, captions, notes |
 |---|---|---|
-| A project | `src/content/projects/<slug>/index.mdx` | `photos/projects/<slug>/` |
-| HPVDT team page | `src/content/teams/hpvdt/index.mdx` | `photos/teams/hpvdt/` |
-| One HPVDT board | `src/content/boards/<board>.mdx` | `photos/teams/hpvdt/nexus/<board>/` |
-| A job | `src/content/experience/<slug>.mdx` (logo beside it) | `photos/work/<slug>/` |
-| A hobby (After hours) | `src/content/outside/<slug>/index.mdx` | `photos/outside/<slug>/` |
-| About | paragraphs and credits in `src/pages/about.astro`; the photo's story in `photos/aboutme/content.md` | `photos/aboutme/` |
+| A project | `src/content/projects/<slug>/index.mdx` | `assets/projects/<slug>/` |
+| HPVDT team page | `src/content/teams/hpvdt/index.mdx` | `assets/teams/hpvdt/` |
+| One HPVDT board | `src/content/boards/<board>.mdx` | `assets/teams/hpvdt/nexus/<board>/` |
+| A job | `src/content/experience/<slug>.mdx` (logo beside it) | `assets/work/<slug>/` |
+| A hobby (After hours) | `src/content/outside/<slug>/index.mdx` | `assets/outside/<slug>/` |
+| About | paragraphs and credits in `src/pages/about.astro`; the photo's story in `assets/aboutme/content.md` | `assets/aboutme/` |
 | Home | the film reel's photos (`REEL`) and the cover lines (`COVER_LINES`) at the top of `src/pages/index.astro` | |
 
 In an `index.mdx`, the block between the `---` lines holds the title, the one-line
@@ -40,26 +43,30 @@ In an `index.mdx`, the block between the `---` lines holds the title, the one-li
 
 - `captions.txt`: `file.jpg: caption`, one per line; the line order is the
   slideshow order; `#` lines are notes. The first photo (or `cover.jpg`) is the cover.
-- `CLAUDE.md`: his rough notes and asks for that page. Read them, fold them into
-  the page's words file (polish his phrasing, keep his voice and jokes, link the
-  people he names), then put this at the top of the note and keep his draft below:
-  `> Folded into the live page on <date>: edit <words file> from now on ...`.
-  A note that's only instructions (e.g. "make X the cover") is done via captions.txt.
-- `content.md`: words he wants shown as written. Today only
-  `photos/aboutme/content.md` (the About photo's caption, read by `about.astro`).
-  If he adds one elsewhere, treat it like a `CLAUDE.md` note unless he says otherwise.
+- `content.md`: the page's words as he wants them shown; he edits it in place.
+  `/update-asset-content-all` puts edited ones on the site and rewrites each as a
+  mirror of the live page. `assets/aboutme/content.md` is the exception: the About
+  photo's caption, read directly by `about.astro`, never rewritten.
+- `CLAUDE.md`: his rough notes, drafts and standing instructions (sources, cover,
+  voice). `/update-claude-content <slug>` turns them into `content.md`, syncs the
+  page, and trims `CLAUDE.md` to the standing instructions
+  (`.claude/block-sync/block-CLAUDE.template.md`).
+- Other `.md` drafts in a block (`leadership.md`, `homepage_summary.md`): treat
+  like `CLAUDE.md` drafts.
 - Slide decks, PDFs and other sources: mine them for technical content (use
   Sonnet/Haiku subagents for audits). Anything only on his computer, ask him to
   commit it.
 - `README.md`: written by Claude, the "upload here / edit words here" pointer.
+- The skills and their Sonnet subagents are committed: `.claude/skills/update-*`,
+  `.claude/agents/`, `.claude/block-sync/`.
 
 ## Photos, figures and videos
 
-- Uploads in `photos/<projects|teams|work|outside>/<slug>/` render automatically
+- Uploads in `assets/<projects|teams|work|outside>/<slug>/` render automatically
   (`src/photos.ts`, merged in the `get*` helpers in `src/lib.ts`). Don't move them
   into `src/content/`. HEIC converts to JPG via `.github/workflows/convert-heic.yml`.
 - Write-ups are articles with photos placed inline (no imports needed; see
-  `photos/README.md`): `<Figure src="<file in the photo folder>" caption="...">`
+  `assets/README.md`): `<Figure src="<file in the photo folder>" caption="...">`
   (`size="inset"` or `"tall"`), `<Figures>` for a row, `<Clip file=... url=...>`,
   `<Board slugs={[...]}>` for exploded PCB views. A photo used inline is left out
   of the gallery at the bottom.
@@ -76,7 +83,7 @@ In an `index.mdx`, the block between the `---` lines holds the title, the one-li
 - Build logs: a Journal post `src/content/journal/<yyyy-mm-dd-slug>/index.mdx`
   with `project: <slug>` shows as a dated Build log on that project page.
 - Raw material for a new story can also arrive in `inbox/<slug>/` (see its README):
-  write it up, move photos to `photos/`, empty the inbox folder.
+  write it up, move photos to `assets/`, empty the inbox folder.
 
 ## Stack and checks
 

@@ -11,11 +11,11 @@ export async function getProjects() {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-// Board covers: photos/teams/<team>/nexus/<board>/cover.* (a photo of the real board).
-const boardCovers = import.meta.glob<ImageMetadata>('/photos/teams/*/nexus/*/cover.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true, import: 'default' });
+// Board covers: assets/teams/<team>/nexus/<board>/cover.* (a photo of the real board).
+const boardCovers = import.meta.glob<ImageMetadata>('/assets/teams/*/nexus/*/cover.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager: true, import: 'default' });
 export async function getBoards(team?: string) {
   const all = (await getCollection('boards', visible)).filter((b) => !team || b.data.team === team).map((b) => {
-    const key = Object.keys(boardCovers).find((k) => k.startsWith(`/photos/teams/${b.data.team}/nexus/${b.id}/cover.`));
+    const key = Object.keys(boardCovers).find((k) => k.startsWith(`/assets/teams/${b.data.team}/nexus/${b.id}/cover.`));
     return { ...b, cover: key ? boardCovers[key] : b.data.cover, href: `/teams/${b.data.team}/${b.id}/` };
   });
   return all.sort((a, b) => a.data.order - b.data.order);
