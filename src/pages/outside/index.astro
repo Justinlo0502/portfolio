@@ -222,7 +222,8 @@ const grain = `url("data:image/svg+xml,${encodeURIComponent(
      --bw/--bh, set by the script; everything inside scales with them. */
   .bk-stage { position: fixed; inset: 0; z-index: 90; pointer-events: none; perspective: 2200px; }
   /* The room dims to paper while a book is out, so the book is all you see. */
-  .bk-veil { position: absolute; inset: 0; background: rgba(243, 239, 230, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; }
+  /* No backdrop blur: it costs a full-screen repaint every frame of the opening. */
+  .bk-veil { position: absolute; inset: 0; background: rgba(243, 239, 230, 0.9); opacity: 0; }
   .bk { position: absolute; left: 0; top: 0; width: var(--bw); height: var(--bh); transform-origin: 0 0; transform-style: preserve-3d; color: var(--fg); }
   .bk-page { position: absolute; left: 0; top: 0; width: 100%; height: var(--ph, 100%); overflow: hidden; background: #f2ebdc; box-shadow: 0 30px 60px -30px rgba(30, 20, 10, 0.55); border-radius: 0 2px 2px 0; }
   /* The hobby page itself, laid out at full screen width and scaled down to the page. */

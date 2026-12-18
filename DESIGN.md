@@ -53,15 +53,19 @@ still fits, then add it here.
   of the row; clicking takes it off the shelf, turns it to its cover and opens it
   (no page flipping): the inside cover holds the hobby's photo, whole, and the
   first page is the hobby page itself in miniature (fetched, laid out at full
-  width, scaled down). After a short beat the page grows by itself (an
-  animation, no scrolling asked: Justin, 2026-12-18) until it fills the screen,
+  width, scaled down). The whole opening is one unbroken motion
+  (Justin, 2026-12-18: no stops, no scrolling, no hiccups): every stage starts
+  before the last ends, and the page then grows by itself until it fills the screen,
   where it looks exactly like the hobby page, and the swap is a straight cut. On
   wide screens the miniature spans both pages (the opener's photo page sits inside
   the cover) and the opener reflows from the book's proportions to the screen's
   as it grows. Opening and closing play real book recordings (Kenney RPG Audio, CC0,
   public/sounds; sound.ts)
   (`html.bk-cut`, no fade): the morph is the transition (`src/scripts/book.ts`).
-  (The old scroll-to-read stage, with Escape and "Put it back", was dropped.) On a
+  (The old scroll-to-read stage, with Escape and "Put it back", was dropped.) To keep it
+  smooth: each book's miniature is built while the shelf is idle, the timeline is
+  stepped with a capped time step (a busy frame slows it, never skips it), and the
+  room's veil has no backdrop blur. On a
   hobby page, scrolling up past the top (or the "After hours" link) shrinks the
   page back into the book and shelves it. `html` keeps a stable scrollbar gutter
   so the miniature and the real page are the same width. Warm paper (#f3efe6).
