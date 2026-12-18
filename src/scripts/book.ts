@@ -232,7 +232,7 @@ function render(b: Open) {
   }
   // The room dims behind the book while it's out.
   if (b.veil) b.veil.style.opacity = String(Math.min(1, s.face * 1.2));
-  page.style.setProperty('--gutter', String(1 - Math.min(1, s.p * 3)));
+  page.style.setProperty('--bk-fold', String(1 - Math.min(1, s.p * 3)));
   // The cover swings open about its left edge; turning to face you, it comes in from edge-on.
   const turn = (1 - s.face) * 78;
   lid.style.transform = `rotateY(${-180 * s.lid + turn}deg)`;
