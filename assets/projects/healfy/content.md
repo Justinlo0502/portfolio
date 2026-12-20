@@ -11,6 +11,7 @@
 - Status: in progress
 - Context: Personal
 - Tools: Next.js, TypeScript, Prisma, Postgres, Vercel, MCP, Claude Code
+- Cover: healfy-icon-dark-512.png
 - Facts:
   - Data: Hevy, Strava (OAuth + webhooks), Garmin Connect, Renpho
   - Metrics: HR zones, training load (ACWR), aerobic efficiency, HR drift, estimated 1RM

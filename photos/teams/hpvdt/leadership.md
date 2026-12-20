@@ -1,0 +1,5 @@
+Despite of all these technical experience, the skill that I've learnt and most proud of is actually being able to lead and mentor. 
+
+As I became the head of electronics, I was one of the few members left in the team due to turn overs, the one year was me and a few very hardworking first year members who didn't even know what a resistor was when they first came in (I am NOT joking). I knew this was going be hell of a job to teach and mentor everyone here as a second year student myself with limited knowledge. 
+
+The struggles were real at first, "How do I make them stay?", "How do I show myself as super knowledgable so they would respect me if I'm only a year above them?", "How do I deal with 50 questions coming at me whilst I'm working?"... Questions like these were constantlly lingering around. One day it just clicked to me, what kind of leader I want to be. 

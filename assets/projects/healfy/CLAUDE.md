@@ -18,8 +18,10 @@ every `/update-claude-content <slug>` run. Write anything here in plain sentence
 
 ## Photos and videos
 
-- None yet. Screenshots (Today, a program week, an e1RM chart) are wanted; crop
-  out anything private.
+- Cover for now: `healfy-icon-dark-512.png` (C:\workdir\portfolio\assets\projects\healfy\healfy-icon-dark-512.png).
+  Replace it once there are real screenshots.
+- Screenshots (Today, a program week, an e1RM chart) are wanted; crop out
+  anything private.
 
 ## Voice and facts
 
@@ -34,7 +36,7 @@ every `/update-claude-content <slug>` run. Write anything here in plain sentence
 
 ## Notes
 
-- Justin's draft (Introduction, Technical Skills, Fitness Programming, MCP
-  Connections) is now in content.md; the unfinished parts are TODOs there.
+- Justin's draft (Introduction, Fitness Programming, MCP server) is in
+  content.md; the unfinished parts are TODOs there.
 - Unfinished line Justin was writing here (kept verbatim): "I have a broken
   draft in content.md; you are to"
