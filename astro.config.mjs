@@ -8,7 +8,7 @@ import mdx from '@astrojs/mdx';
 const offline = process.env.OFFLINE_FONTS === '1';
 
 export default defineConfig({
-  // site: 'https://example.com',
+  site: 'https://www.justinchlo.ca',
   integrations: [mdx()],
   fonts: offline
     ? []

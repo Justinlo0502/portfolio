@@ -21,14 +21,14 @@ npm-debug.log*
 # Vercel
 .vercel/
 
-# Raw video stays out of the repo, except in photos/: the Process videos Action
-# turns uploads there into small web clips (see photos/README.md).
+# Raw video stays out of the repo, except in assets/: the Process videos Action
+# turns uploads there into small web clips (see assets/README.md).
 *.mp4
 *.mov
 *.mkv
-!photos/**/*.mp4
-!photos/**/*.mov
-!photos/**/*.mkv
+!assets/**/*.mp4
+!assets/**/*.mov
+!assets/**/*.mkv
 
 # Scratch frames Claude grabs while titling videos
 .claude-frames/

@@ -1,12 +1,12 @@
 # iPhone photos uploaded as HEIC can't be read by the site's image pipeline.
-# This turns any HEIC in photos/ into a JPG and commits it back; Vercel then
+# This turns any HEIC in assets/ into a JPG and commits it back; Vercel then
 # redeploys with the JPG. The original HEIC is removed.
 name: Convert HEIC photos
 
 on:
   push:
     branches: [main]
-    paths: ['photos/**/*.heic', 'photos/**/*.HEIC', 'photos/**/*.heif', 'photos/**/*.HEIF']
+    paths: ['assets/**/*.heic', 'assets/**/*.HEIC', 'assets/**/*.heif', 'assets/**/*.HEIF']
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob globstar nocaseglob
           n=0
-          for f in photos/**/*.heic photos/**/*.heif; do
+          for f in assets/**/*.heic assets/**/*.heif; do
             out="${f%.*}.jpg"
             # Convert in a scratch folder: heif-convert can also write depth maps
             # and burst frames, and only the main picture should land in the repo.

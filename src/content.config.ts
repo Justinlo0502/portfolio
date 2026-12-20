@@ -114,7 +114,7 @@ const teams = defineCollection({
 // Boards -----------------------------------------------------------------------
 // One page per circuit board of a team: src/content/boards/<slug>.mdx -> /teams/<team>/<slug>/.
 // `boards` are the exploded views (src/data/boards/<slug>.json), oldest revision first.
-// The cover is a photo of the real board: photos/teams/<team>/nexus/<slug>/cover.jpg
+// The cover is a photo of the real board: assets/teams/<team>/nexus/<slug>/cover.jpg
 // wins, else `cover:`. The team page and home list these as its boards.
 const boards = defineCollection({
   loader: glob({ pattern: '*.{md,mdx}', base: './src/content/boards' }),

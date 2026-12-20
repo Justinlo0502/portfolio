@@ -14,7 +14,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 const files = import.meta.glob<ImageMetadata>(
-  '/photos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  '/assets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
 
@@ -30,7 +30,7 @@ const { before, after, beforeLabel = 'Before', afterLabel = 'After', caption, st
 
 const FOLDER: Record<string, string> = { projects: 'projects', teams: 'teams', experience: 'work', outside: 'outside' };
 const [, section, slug] = Astro.url.pathname.split('/');
-const dir = `/photos/${FOLDER[section] ?? section}/${slug}/`;
+const dir = `/assets/${FOLDER[section] ?? section}/${slug}/`;
 const a = files[dir + before];
 const b = files[dir + after];
 if (!a || !b) console.warn(`[Compare] missing ${!a ? dir + before : dir + after}`);

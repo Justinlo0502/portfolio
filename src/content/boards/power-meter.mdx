@@ -11,7 +11,7 @@ specs:
   value: ADS131M03 / HX711, ICM-42670-P
 - label: Link
   value: BLE cycling power
-cover: ../../../photos/teams/hpvdt/nexus/power/frankenstein.JPEG
+cover: ../../../assets/teams/hpvdt/nexus/power/frankenstein.JPEG
 coverAlt: The power meter prototype, bodge wires and all
 repo: https://github.com/hpvdt/typhoon_power_monitor
 boards:
@@ -22,7 +22,11 @@ boards:
 boardCaption: The power meter from the first battery-powered board to Rev 5, the long strip the team built after the HX711 moved off the board.
 ---
 
-It lives on the crank. A strain gauge in a Wheatstone bridge measures how hard
+I wasn't part of the technical research on this board. I helped a lot in Rev 3–4,
+reviewing and helping Noah learn and develop the board, but the newest, Rev 5, is
+Noah's own development.
+
+The board lives on the crank. A strain gauge in a Wheatstone bridge measures how hard
 the rider pushes. An ICM-42670-P gyro measures how fast the crank turns. Torque
 times angular velocity is power. The first boards read the bridge with an
 ADS131M03, a 24-bit simultaneous-sampling ADC, sharing an SPI bus with the gyro

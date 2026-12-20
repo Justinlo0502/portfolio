@@ -1,12 +1,12 @@
 import type { ImageMetadata } from 'astro';
 
 // Photo folders ------------------------------------------------------------------
-// Drop pictures into photos/<section>/<slug>/ and they show up on that page at
-// the next deploy. No frontmatter to edit. See photos/README.md.
+// Drop pictures into assets/<section>/<slug>/ and they show up on that page at
+// the next deploy. No frontmatter to edit. See assets/README.md.
 //
-//   photos/projects/fpga-synthesizer/IMG_2041.jpg   -> gallery on /projects/fpga-synthesizer/
-//   photos/teams/hpvdt/cover.jpg                     -> the big photo at the top
-//   photos/outside/jazz/captions.txt                 -> optional captions, one per line
+//   assets/projects/fpga-synthesizer/IMG_2041.jpg   -> gallery on /projects/fpga-synthesizer/
+//   assets/teams/hpvdt/cover.jpg                     -> the big photo at the top
+//   assets/outside/jazz/captions.txt                 -> optional captions, one per line
 //
 // Order is by file name (phone photos are already in shooting order; prefix
 // 01-, 02- to force an order). A file called cover.* becomes the cover; otherwise
@@ -18,24 +18,24 @@ export type Section = 'projects' | 'teams' | 'outside';
 export type Photo = { src: ImageMetadata; alt: string; caption?: string; file?: string };
 
 const files = import.meta.glob<ImageMetadata>(
-  '/photos/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  '/assets/*/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
 // Team and club marks: any file whose name starts with "logo" in the folder,
-// e.g. photos/outside/dragon-boat/logo.png or photos/outside/jazz/logo-skule-nite.png.
+// e.g. assets/outside/dragon-boat/logo.png or assets/outside/jazz/logo-skule-nite.png.
 // They're shown as objects on the page (a coin, a record sleeve or label)
 // instead of joining the gallery.
 const logoFiles = import.meta.glob<ImageMetadata>(
-  '/photos/*/*/logo*.{svg,png,webp,jpg,jpeg,SVG,PNG,WEBP,JPG,JPEG}',
+  '/assets/*/*/logo*.{svg,png,webp,jpg,jpeg,SVG,PNG,WEBP,JPG,JPEG}',
   { eager: true, import: 'default' },
 );
 const isLogo = (name: string) => /^logo/i.test(name);
 export function folderLogos(section: Section, slug: string): ImageMetadata[] {
-  const dir = `/photos/${section}/${slug}/`;
+  const dir = `/assets/${section}/${slug}/`;
   return Object.keys(logoFiles).filter((p) => p.startsWith(dir) && isLogo(p.slice(dir.length))).sort().map((p) => logoFiles[p]);
 }
 
-const captionFiles = import.meta.glob<string>('/photos/*/*/captions.txt', {
+const captionFiles = import.meta.glob<string>('/assets/*/*/captions.txt', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -73,7 +73,7 @@ function captionFromName(name: string) {
 }
 
 export function folderPhotos(section: Section, slug: string, title: string) {
-  const dir = `/photos/${section}/${slug}/`;
+  const dir = `/assets/${section}/${slug}/`;
   const captions = readCaptions(captionFiles[`${dir}captions.txt`]);
   const listed = [...captions.keys()];
   const rank = (name: string) => {

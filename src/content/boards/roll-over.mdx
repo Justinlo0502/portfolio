@@ -21,15 +21,16 @@ You know when people say "when I was 5 years old I was playing lego and that
 made me fall in love with engineering"? Well, this was my lego. My first real
 embedded development.
 
-My first circuit, grown up. The PCB version swapped the Arduino and MPU6050 for
-an ATtiny1616 and a Bosch BMI323 IMU on SPI. A TLC5917 constant-current driver
-runs eight LEDs that show which way and how far the rider is leaning. A
-TPSM861253 buck module brings the 2S LiFePO4 pack (6.4 V nominal) down to 3.3 V,
-and the ATtiny is programmed over UPDI.
+I had a rev 0 that never went into production. I delegated it to Oliver as his
+first project and helped review the schematic and layout along the way.
 
-{/* REVIEW: the Rev 2 silkscreen credits Daniel D and Oliver C as designers. If the PCB was theirs and the breadboard prototype was yours, I'll reword "My first circuit, grown up". Also, the 2S LiFePO4 pack isn't stated in the files; confirm it. */}
+I recommended that the PCB version swap the Arduino and MPU6050 for an ATtiny1616
+and a Bosch BMI323 IMU on SPI. It is a low-power circuit that doesn't need a fast
+MCU, so a small AT-series MCU is the best fit.
 
-In the latest lighting board this circuit became a sheet of its own on the
-ESP32. The firmware fuses the gyro and accelerometer with a complementary filter
-(the integrated gyro rate, nudged towards the accelerometer's angle) and lights
-the LEDs in 5° steps, from ±10° out to past ±25°.
+Oliver chose a TLC5917 constant-current driver, which runs eight LEDs that show
+which way and how far the rider is leaning. A TPSM861253 buck module brings the
+2S LiFePO4 pack (6.4 V nominal) down to 3.3 V, and the ATtiny is programmed over
+UPDI.
+
+{/* REVIEW: the Rev 2 silkscreen credits Daniel D and Oliver C as designers. Is Daniel D the one who did the layout, and should he be named here? Also, the 2S LiFePO4 pack isn't stated in the files; confirm it. */}

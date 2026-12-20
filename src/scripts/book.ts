@@ -42,6 +42,15 @@ function fetchPage(id: string): Promise<Document | null> {
   return p;
 }
 
+// Each book's miniature, built ahead of time while the shelf sits idle, so taking a
+// book down never has to stop for it (laying a page out takes a moment).
+const minis = new Map<string, Promise<HTMLElement | null>>();
+function prepMini(id: string): Promise<HTMLElement | null> {
+  let m = minis.get(id);
+  if (!m) { m = fetchPage(id).then((doc) => (doc ? miniFromFetched(doc) : null)); minis.set(id, m); }
+  return m;
+}
+
 // What a hobby page shows at the top: the masthead and the first three bands
 // (title, cover photo, story). Enough to fill any screen.
 function topOf(doc: Document): HTMLElement[] {
@@ -128,20 +137,28 @@ function miniFromLive(): HTMLElement {
 
 /* ---------- the book ---------- */
 
-type Geo = { W: number; H: number; cx: number; cy: number };
+// narrow: phones and small tablets. The book opens on one big page (the cover
+// swings away) instead of a two-page spread squeezed to half the screen each.
+type Geo = { W: number; H: number; cx: number; cy: number; narrow: boolean };
 // The page's own width, without a scrollbar (html keeps a stable gutter).
 const pageW = () => document.documentElement.clientWidth || innerWidth;
 
 function geo(): Geo {
   const vw = pageW(), vh = innerHeight;
+  const narrow = !matchMedia('(min-width: 861px)').matches;
   // The open spread is two pages wide: keep it inside the screen with a margin.
-  const W = Math.round(Math.min(330, (vw - 36) / 2, (vh * 0.66) / 1.45));
-  return { W, H: Math.round(W * 1.45), cx: vw / 2, cy: vh / 2 };
+  // Narrow screens show one page, as wide as the screen allows.
+  const W = Math.round(narrow
+    ? Math.min(440, vw - 40, (vh * 0.72) / 1.45)
+    : Math.min(330, (vw - 36) / 2, (vh * 0.66) / 1.45));
+  return { W, H: Math.round(W * 1.45), cx: vw / 2, cy: vh / 2, narrow };
 }
 
 // x, y: the book's top-left on screen; k: its scale; lid: cover angle (0 shut,
 // 1 open); face: 0 shows the spine, 1 the cover; p: how far the page has grown.
-type State = { x: number; y: number; k: number; lid: number; face: number; p: number };
+// ly: an extra lift while it leaves the row; pe: p is already eased (the opening sets its own curve).
+type State = { x: number; y: number; k: number; lid: number; face: number; p: number; ly?: number; pe?: boolean };
+const growOf = (s: State) => (s.pe ? s.p : ease(s.p));
 
 interface Open {
   id: string;
@@ -172,12 +189,13 @@ function render(b: Open) {
   const { g, s, bk, lid, spine, page } = b;
   const vw = pageW(), vh = innerHeight;
   let { x, y, k } = s;
+  y += s.ly ?? 0;
   let ph = g.H;
   const meta = b.mini ? metas.get(b.mini) : undefined;
   if (b.spread && b.mini && b.wrap && meta) {
     // The whole spread (inside cover + first page) grows to the screen, and the
     // opener inside it reflows from the book's proportions to the page's own.
-    const e = s.p > 0 ? ease(s.p) : 0;
+    const e = s.p > 0 ? growOf(s) : 0;
     const left0 = s.x - g.W, top0 = s.y;
     const left = lerp(left0, 0, e), top = lerp(top0, 0, e);
     const w = lerp(2 * g.W * s.k, vw, e);
@@ -200,8 +218,8 @@ function render(b: Open) {
     lid.style.visibility = open ? 'hidden' : 'visible';
   } else if (s.p > 0) {
     // The page (right half of the spread) grows from its place to the whole screen.
-    const e = ease(s.p);
-    const left = lerp(g.cx, 0, e);
+    const e = growOf(s);
+    const left = lerp(openX(g), 0, e);
     const top = lerp(g.cy - g.H / 2, 0, e);
     const w = lerp(g.W, vw, e);
     const h = lerp(g.H, vh, e);
@@ -216,7 +234,7 @@ function render(b: Open) {
     const m = b.mini.querySelector<HTMLElement>('header.mast');
     const meta2 = metas.get(b.mini);
     if (m && meta2) {
-      const f = mastIn(ease(s.p));
+      const f = mastIn(growOf(s));
       // The bar itself stays solid paper (a half-transparent bar would tint); only its words fade.
       m.style.setProperty('--mast-in', String(f));
       m.style.height = f >= 1 ? '' : `${meta2.mastH * f}px`;
@@ -226,11 +244,13 @@ function render(b: Open) {
   }
   // The room dims behind the book while it's out.
   if (b.veil) b.veil.style.opacity = String(Math.min(1, s.face * 1.2));
-  page.style.setProperty('--gutter', String(1 - Math.min(1, s.p * 3)));
+  page.style.setProperty('--bk-fold', String(1 - Math.min(1, s.p * 3)));
   // The cover swings open about its left edge; turning to face you, it comes in from edge-on.
   const turn = (1 - s.face) * 78;
   lid.style.transform = `rotateY(${-180 * s.lid + turn}deg)`;
-  lid.style.opacity = String(Math.min(1, s.face * 2.2));
+  // One-page books (phones): the cover swings toward you and is gone by the time it's edge-on.
+  const away = g.narrow ? Math.max(0, Math.min(1, (s.lid - 0.4) / 0.12)) : 0;
+  lid.style.opacity = String(Math.min(1, s.face * 2.2) * (1 - away));
   spine.style.opacity = String(Math.max(0, 1 - s.face * 2.5));
   spine.style.width = `${b.spineW}px`;
   // The first page only shows once the cover starts to open.
@@ -284,6 +304,8 @@ function build(id: string): Open | null {
   return b;
 }
 
+// Where the open book's first page sits: right of centre beside the open cover, or centred alone.
+const openX = (g: Geo) => (g.narrow ? g.cx - g.W / 2 : g.cx);
 const onShelf = (r: DOMRect, g: Geo) => ({ x: r.left, y: r.top, k: r.height / g.H });
 
 function setMini(b: Open, mini: HTMLElement) {
@@ -335,26 +357,65 @@ async function take(id: string) {
   spine.classList.add('gone');
   try { sessionStorage.setItem(KEY, id); } catch {}
   render(b);
-  const pageReady = fetchPage(id).then((doc) => (doc ? miniFromFetched(doc) : null));
+  const pageReady = prepMini(id);
+  minis.delete(id);   // this copy goes into the book; the next opening builds a fresh one
 
   const { g, s } = b;
-  const tl = gsap.timeline({ onUpdate: () => render(b) });
-  // Lift it clear of the row, then turn it to face you in the middle of the screen.
-  tl.to(s, { y: s.y - Math.min(60, g.H * s.k * 0.18), duration: 0.28, ease: 'power3.out' })
-    .to(s, { x: g.cx - g.W / 2, y: g.cy - g.H / 2, k: 1, duration: 0.85, ease: 'expo.inOut' })
-    .to(s, { face: 1, duration: 0.7, ease: 'power3.inOut' }, '<0.1');
-  await tl.then();
-  const mini = await pageReady;
+  s.ly = 0;
+  s.pe = true;
+  // One unbroken motion, no stops: it lifts out of the row, flies to the middle
+  // turning to face you, the cover swings open as it arrives, and the page is
+  // already growing as the cover settles, until it fills the screen and is the
+  // hobby page. Every stage starts before the last one ends, so the book never
+  // comes to rest. (No scrolling asked of you: Justin, 2026-12-18.)
+  document.documentElement.classList.add('bk-reading');
+  holdScroll(true);
+  const tl = gsap.timeline({ onUpdate: () => render(b), paused: true });
+  const lift = Math.min(60, g.H * s.k * 0.18);
+  // The cover opens once it has nearly finished turning to face you.
+  const OPEN = 0.74;
+  tl.to(s, { ly: -lift, duration: 0.3, ease: 'power2.out' }, 0)
+    .to(s, { ly: 0, duration: 0.6, ease: 'power2.inOut' }, 0.3)
+    .to(s, { x: g.cx - g.W / 2, y: g.cy - g.H / 2, k: 1, duration: 0.85, ease: 'power2.inOut' }, 0.1)
+    .to(s, { face: 1, duration: 0.6, ease: 'power2.inOut' }, 0.25)
+    // The page must be in the book before the cover lifts; it nearly always is
+    // (it's fetched from the moment the book is pointed at or touched).
+    .add(() => {
+      if (b.mini) return;
+      waiting = true;
+      void pageReady.then((m) => {
+        if (book !== b) return;
+        if (!m) { navigate(href); return; }
+        if (!b.mini) setMini(b, m);
+        waiting = false;
+      });
+    }, OPEN - 0.02)
+    .add(() => play('book-open'), OPEN)
+    .to(s, { lid: 1, x: openX(g), duration: g.narrow ? 0.7 : 0.85, ease: 'power1.inOut' }, OPEN)
+    // The grow takes over while the cover is still settling, so there's no rest between them.
+    .to(s, { p: 1, duration: 1.4, ease: 'sine.inOut' }, OPEN + (g.narrow ? 0.2 : 0.5));
+  // Put the page in the book as soon as it's here (hidden until the cover lifts), so the
+  // work of laying it out happens mid-flight, not at the moment the cover opens.
+  void pageReady.then((m) => { if (m && book === b && !b.mini) setMini(b, m); });
+  // Stepped by frames with a capped time step: if the browser is busy for a moment,
+  // the motion slows for that moment instead of jumping ahead.
+  let waiting = false;
+  await new Promise<void>((done) => {
+    let last = 0;
+    const step = (now: number) => {
+      if (book !== b) return done();
+      const dt = last ? Math.min(1 / 40, (now - last) / 1000) : 0;
+      last = now;
+      if (!waiting) tl.time(tl.time() + dt);
+      if (tl.progress() >= 1) return done();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
   if (book !== b) return;
-  if (!mini) { navigate(href); return; }
-  setMini(b, mini);
-  // A beat on the cover, then it opens on the first page.
-  await gsap.timeline({ onUpdate: () => render(b), delay: 0.12, onStart: () => play('book-open') })
-    .to(s, { lid: 1, x: g.cx, duration: 0.95, ease: 'power3.inOut' })
-    .then();
-  if (book !== b) return;
-  busy = false;
-  startReading(b);
+  document.documentElement.classList.remove('bk-reading');
+  holdScroll(false);
+  arrive(b);
 }
 
 async function putBack(b: Open): Promise<void> {
@@ -505,7 +566,7 @@ const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? 0; }
 const onTouchMove = (e: TouchEvent) => {
   const y = e.touches[0]?.clientY ?? touchY;
   e.preventDefault();
-  nudge((touchY - y) / (innerHeight * 0.8));
+  nudge((touchY - y) / (innerHeight * 0.6));
   touchY = y;
 };
 const onKey = (e: KeyboardEvent) => {
@@ -552,7 +613,7 @@ function closeFrom(id: string, mini: HTMLElement) {
   book = b;
   spineFor(id)?.classList.add('gone');
   setMini(b, mini);
-  Object.assign(b.s, { x: b.g.cx, y: b.g.cy - b.g.H / 2, k: 1, lid: 1, face: 1, p: 1 });
+  Object.assign(b.s, { x: openX(b.g), y: b.g.cy - b.g.H / 2, k: 1, lid: 1, face: 1, p: 1 });
   render(b);
   busy = true;
   // Start once the new page has loaded and painted twice: page start-up can hold
@@ -688,15 +749,24 @@ export function initBooks() {
     document.addEventListener('astro:before-swap', onBeforeSwap);
     document.addEventListener('astro:after-swap', onAfterSwap);
     addEventListener('resize', () => {
+      minis.clear();   // built for the old width
       const b = book;
       if (!b || !b.mini) return;
       b.g = geo();
       b.bk.style.setProperty('--bw', `${b.g.W}px`);
       b.bk.style.setProperty('--bh', `${b.g.H}px`);
       b.mini.style.width = `${pageW()}px`;
-      if (!busy) { b.s.x = b.g.cx; b.s.y = b.g.cy - b.g.H / 2; b.s.k = 1; }
+      if (!busy) { b.s.x = openX(b.g); b.s.y = b.g.cy - b.g.H / 2; b.s.k = 1; }
       render(b);
     });
   }
   bindPageUp();
+  // On the shelf, fetch every book's page while idle, so an opening never waits on the network.
+  if (document.querySelector('[data-bookcase]')) {
+    const idle = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 600));
+    // One at a time, each in an idle moment, so the shelf itself never stutters.
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-bookcase] [data-book]')].map((el) => el.dataset.book!);
+    const next = () => { const id = ids.shift(); if (id && location.pathname === '/outside/') void prepMini(id).then(() => idle(next)); };
+    idle(next);
+  }
 }

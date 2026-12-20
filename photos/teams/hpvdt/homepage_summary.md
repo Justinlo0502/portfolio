@@ -1,1 +1,0 @@
-I joined HPVDT (Human Powered Vehicle Design Team) back in first year, first in the structural team then became a member of the electronics team and eventually the Head of Electronics in my Second Year of education. 
