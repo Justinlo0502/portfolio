@@ -35,7 +35,13 @@ export function lookStyle(l: Look) {
   return `--look:${l.accent};--look2:${l.accent2 ?? l.accent};--bg:${l.bg};--fg:${l.ink};background:${l.bg};color:${l.ink}`;
 }
 
-// Background signal shape per kind of work.
-export function waveFor(domain: 'hardware' | 'software' | 'both') {
-  return domain === 'hardware' ? 'analog' : domain === 'software' ? 'digital' : 'mixed';
+// Background signal shape per kind of work. `domain` is free text, so look for
+// the words in it: hardware/electrical alone -> analog, software alone -> digital,
+// both (or neither) -> mixed.
+export function waveFor(domain: string = '') {
+  const d = domain.toLowerCase();
+  const hw = /hardware|electrical|pcb|analog/.test(d);
+  const sw = /software|firmware|full-stack|web|ai\b/.test(d);
+  if (d === 'both' || (hw && sw)) return 'mixed';
+  return hw ? 'analog' : sw ? 'digital' : 'mixed';
 }
