@@ -17,6 +17,9 @@ Justin is an engineer, not a web dev: keep his steps to "edit this file on GitHu
 - Bundle a batch of site changes into one PR and explain merging in plain words.
 - Before touching HPVDT board content, pull the latest from the hpvdt repos
   (teammates keep committing).
+- `docs/` explains the site top-down. When the pipeline, stack or skills change,
+  update `docs/` and the matching diagram in `src/data/diagrams/`, then run
+  `npm run diagrams`.
 
 ## Where the words live (tell Justin these when he asks)
 
