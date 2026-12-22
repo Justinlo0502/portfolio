@@ -4,6 +4,8 @@ Justin Lo's engineering portfolio. Built with [Astro](https://astro.build) and
 [GSAP](https://gsap.com), deployed on [Vercel](https://vercel.com). Every push to
 `main` goes live automatically.
 
+**How it works:** [docs/](docs/README.md) explains the whole site, biggest picture first.
+
 ## Edit the words on a page
 
 Open the file on github.com, click the pencil icon, change the text, **Commit changes**.
@@ -75,14 +77,22 @@ notes for Justin to check; they never show on the site.
 ## Where things live
 
 ```
+assets/                      photos, captions and notes, one folder per page
+docs/                        how the site works, top-down (docs/phone-audit/: old phone screenshots)
 src/
-  content/projects/<slug>/   one folder per project: index.mdx + photos
-  content.config.ts          the list of fields each project has
+  content/projects/<slug>/   one folder per project: index.mdx
+  content/teams/, boards/    the design team page and its circuit board pages
+  content/experience/        jobs
+  content/outside/           hobbies (After hours)
+  content/journal/           casual posts
+  content.config.ts          the list of fields each kind of page has
   pages/                     URLs: index.astro is "/", projects/[slug].astro is each project
   layouts/Base.astro         shared <head> and page shell
-  components/                VideoEmbed, Background (interactive canvas placeholder)
-  scripts/motion.ts          GSAP scroll animations (add data-reveal to fade elements in)
-  scripts/background.ts      the interactive background (stub for now)
+  components/                page pieces (figures, clips, galleries, circuit boards, ...)
+  scripts/                   what runs in the browser; motion.ts has the scroll animations
+  data/                      circuit board details and which page gets which background
   styles/global.css          colors, fonts, spacing
-public/                      files served as-is (favicon, resume PDF, etc.)
+public/                      files served as-is (icon, board drawings, sounds)
+scripts/                     helper programs run by hand (scripts/kicad/ for boards)
+inbox/                       raw material for Claude to write up
 ```
