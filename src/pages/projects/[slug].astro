@@ -50,7 +50,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     back={categoryOf(project) === 'personal' ? { href: '/personal/', label: 'Personal projects' } : { href: '/academic/', label: 'Academic projects' }}
   />
 
-  <div class="band body" style={`--look:${me.look.bg}`}>
+  <div class="band body" style={`--look:${me.look.mark ?? me.look.bg}`}>
     <div class="wrap grid">
       <aside class="side mono">
         {data.role && <div class="g"><p class="lbl">Role</p><p>{data.role}</p></div>}

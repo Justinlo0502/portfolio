@@ -2,7 +2,8 @@
 // Looks are assigned in order down the home page; a project can pin one
 // with `look: <name>` in its frontmatter.
 
-export type Look = { name: string; bg: string; ink: string; accent: string; accent2?: string; logoBg?: string };
+export type Look = { name: string; bg: string; ink: string; accent: string; accent2?: string; logoBg?: string; mark?: string };
+// mark: colour for drop caps and figure numbers on the paper-coloured article, when `bg` is too pale to read there.
 
 export const LOOKS: Look[] = [
   // Muted, print-like colours: think two-colour record sleeves and old lab gear.
@@ -24,7 +25,7 @@ export const CLUB_LOOKS: Look[] = [
   // Christmas (the PCB ornaments): deep pine, holly-berry red lights, gold.
   { name: 'evergreen', bg: '#1d3a2c', ink: '#f3ecdc', accent: '#d2453a', accent2: '#e6bf5a' },
   // This website: the pale green of an engineering pad, pencil lines, red-pencil corrections.
-  { name: 'engpad', bg: '#cdd6bb', ink: '#22301f', accent: '#a8442c', accent2: '#2c3a63' },
+  { name: 'engpad', bg: '#cdd6bb', ink: '#22301f', accent: '#a8442c', accent2: '#2c3a63', mark: '#a8442c' },
 ];
 
 export const LOOK_NAMES = [...LOOKS, ...CLUB_LOOKS].map((l) => l.name) as [string, ...string[]];
