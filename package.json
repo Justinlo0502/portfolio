@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "diagrams": "node scripts/diagrams/build.mjs",
     "astro": "astro"
   },
   "dependencies": {
