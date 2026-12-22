@@ -23,6 +23,8 @@ export const CLUB_LOOKS: Look[] = [
   { name: 'orchestra', bg: '#2c5240', ink: '#efe9da', accent: '#e0b25a', accent2: '#1d1b18' },
   // Christmas (the PCB ornaments): deep pine, holly-berry red lights, gold.
   { name: 'evergreen', bg: '#1d3a2c', ink: '#f3ecdc', accent: '#d2453a', accent2: '#e6bf5a' },
+  // This website: the pale green of an engineering pad, pencil lines, red-pencil corrections.
+  { name: 'engpad', bg: '#cdd6bb', ink: '#22301f', accent: '#a8442c', accent2: '#2c3a63' },
 ];
 
 export const LOOK_NAMES = [...LOOKS, ...CLUB_LOOKS].map((l) => l.name) as [string, ...string[]];
