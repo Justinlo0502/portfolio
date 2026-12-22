@@ -17,6 +17,7 @@ export const PAGE_BACKGROUNDS: Record<string, string> = {
   'projects/ssb-demodulator': 'ssb-waterfall',
   'projects/christmas_ornament': 'ornament-snow',
   'projects/fpga-synthesizer': 'synth-keys',
+  'projects/this-website': 'site-press',
 };
 
 export function sceneFor(section: 'teams' | 'boards' | 'experience' | 'projects', id: string): string | undefined {

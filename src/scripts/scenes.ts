@@ -23,6 +23,7 @@ const PAGE_SCENES: Record<string, () => Promise<{ default: () => Scene }>> = {
   'ssb-waterfall': () => import('./backgrounds/ssb-waterfall'),
   'ornament-snow': () => import('./backgrounds/ornament-snow'),
   'synth-keys': () => import('./backgrounds/synth-keys'),
+  'site-press': () => import('./backgrounds/site-press'),
 };
 type RGB = [number, number, number];
 
