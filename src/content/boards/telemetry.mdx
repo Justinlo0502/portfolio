@@ -17,12 +17,42 @@ boards:
 boardCaption: The telemetry transmitter, layer by layer. The nRF24 module plugs into the header that hangs off the right-hand edge.
 ---
 
-The bike's end of the radio link. An STM32F103C8 takes data from the motherboard
-over UART (a 4-pin JST-EH) and passes it to a plug-in nRF24L01+ radio module on
-2.4 GHz. There's an STDC14 header for the ST-Link debugger, an 8 MHz resonator,
-three status LEDs on PWM pins and a solder jumper where you might expect a reset
-button. The Rev 1 schematic adds a 3.3 V power LED and a second jumper, but the
-Rev 1 board itself never changed.
+Telemetry board was my first PCB design right before being 
+handed the helm of Head of Electronics. The idea is that 
+this board would allow for live data transmission from bike to 
+ground station (ground station would operate with downlink). 
+
+# Prototype 
+As always we tested a PoC on a RPi Pico (during this project)
+RPi pico was starting to be the new selection of choice over 
+the tradition arduino nano. So we starting using this, we still
+basically programmed it using the arduino IDE though so... did we 
+really improve out workflow... (probably not) 
+
+The prototype is simple, one System acts as the makeshift downlink
+so the slave of RF data. Another system will act as the board data, 
+issuing aggregated data to the downlink. This worked fine, so we moved forward 
+with the board design
+
+# Board
+The board very much overpowered for what it needs to be. This should have 
+just been a standalone "daughterboard" without the uC. 
+
+## Testing
+This board worked in one go (THANK GOD), probably set me up for unrealistic
+expectations for future boards tbh... 
+
+We ran the same firmware (now in STM32CubeIDE) pretty straightforward, and 
+it works. 
+
+<details>
+<summary>P.S. This firmware structure looks familiar</summary>
+
+If you have noticed, this firmware structure is very similar to my
+[ECE342 Rover project](/projects/ece342-rc-rover/) 2 years later. I basically
+did everything I wanted to improve in this design there!
+
+</details>
 
 {/* REVIEW: the KiCad footprint is the generic 2x4 nRF24L01 header, so the files can't confirm the PA/LNA version or the SMA connector. The photo seems to show an SMA. Was it the PA/LNA module? */}
 
