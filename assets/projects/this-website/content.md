@@ -38,14 +38,6 @@ A change starts with an edit or a request, and ends on a stranger's phone. Point
 
 > **Diagram** · `system`: The whole loop. Merging is the one step only a person does.
 
-## From rough notes to a page
-
-Each page has a folder for photos and notes. Two helpers turn the notes into plain words, then into the page.
-
-> **Diagram** · `words`: Notes go in one end, a page comes out the other.
-
-> **TODO(Justin):** what it was like to work this way. What did you hand to Claude, and what did you insist on doing yourself?
-
 ## Inside the build
 
 Every push gets built from scratch. Pages are checked, photos are resized, and out comes a pile of plain HTML files.
@@ -72,5 +64,7 @@ A skill is a written guide that Claude reads before a certain kind of job. Think
 - **Checking:** `web-design-guidelines`
 
 What each one does is in the [skills page of the docs](https://github.com/Justinlo0502/portfolio/blob/main/docs/4-skills.md).
+
+> **TODO(Justin):** what it was like to work this way. What did you hand to Claude, and what did you insist on doing yourself?
 
 > **TODO(Justin):** what you learned, and what you would do differently next time.
