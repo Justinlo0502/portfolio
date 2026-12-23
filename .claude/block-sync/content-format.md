@@ -99,6 +99,7 @@ bold, italics, links and `code` stay exactly as Markdown.
 | `{/* REVIEW: X */}` | `> **REVIEW:** X` |
 | `<Compare before="a" after="b" beforeLabel="X" afterLabel="Y" caption="C" />` | ``> **Before/after** · `a` (X) → `b` (Y): C`` |
 | `<Board slugs={[...]} caption="C" />` (3D board viewer) | ``> **3D board** · `slug`: C`` |
+| `<Diagram name="system" caption="C" />` (block diagram from `src/data/diagrams/`) | ``> **Diagram** · `system`: C`` |
 | `<details><summary>S</summary> ... </details>` | `> **Dropdown: S**` then `>` and the dropdown's paragraphs, each prefixed `> ` |
 | A section owned by a sub-block | the heading, then ``> **This section lives in `nexus/motherboard/content.md`.**`` |
 

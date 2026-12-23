@@ -23,6 +23,11 @@ still fits, then add it here.
   every board page): the real Waterford Hills layout, traced from the circuit's
   facility map, with top-down speedbikes lapping it clockwise (Justin rejected a
   Battle Mountain road scene and a side-on hill chase as "not the real thing").
+  This Website (`site-press`): a small printing-press line on pad paper. Loose
+  parts ride a belt, a press stamps them into a browser page, a gate checks it
+  (a crooked build gets a red cross and drops through the floor) and good pages
+  ride up a mast and fly to a few screens. A click hurries it to the next stamp.
+  On phones the belt sits low so the back link has clear air.
   Altera: an Agilex chiplet package with signals flying (general architecture,
   never the project). EDL: Wall-E with the VCU inside sending to a cell tower.
   Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
@@ -86,6 +91,17 @@ still fits, then add it here.
   on, a light meter and a breathing aperture, and a soccer tactics board with
   dashed pass arrows. Flat, editorial, never cartoonish. One scene per hobby;
   new hobbies get a new scene in the same spirit, not the signal.
+- **Block diagrams** (This Website and `docs/`, `<Diagram>`). Real engineering
+  block diagrams, like the functional diagram on page one of a datasheet, not
+  infographics. One data file per diagram (`src/data/diagrams/<name>.mjs`) draws
+  both the page and the docs copy (`npm run diagrams`), with a wide and a tall
+  layout so phones get real text sizes, never a shrunken drawing. Drawing
+  language: a pale pad sheet with dark ink in light and dark mode; orthogonal
+  wires (solid signal, thick slashed bus, dashed control); plain blocks, a double
+  left edge for stores, dashed boundaries for zones, a diamond for a decision. A
+  red-pencil pulse walks the wires in order. Point at, focus or tap a block for
+  its note; its neighbours stay lit and the pulse steps aside. With reduced
+  motion nothing travels.
 - **Contact sheet.** The Journal is a roll of film: frames on a black strip with
   orange edge markings. Casual posts, photo first.
 
@@ -131,6 +147,12 @@ with `look:`, never handed out in rotation; `accent2` is a second colour):
 |---|---|---|---|---|
 | iron (Iron Dragons) | `#262a58` | `#f2ebd7` | `#e6c13f` | `#cf4b33` |
 | orchestra (Skule Orchestra) | `#2c5240` | `#efe9da` | `#e0b25a` | `#1d1b18` |
+| evergreen (PCB ornaments) | `#1d3a2c` | `#f3ecdc` | `#d2453a` | `#e6bf5a` |
+| engpad (This Website) | `#cdd6bb` | `#22301f` | `#a8442c` | `#2c3a63` |
+
+`engpad` is engineering-pad green with pencil ink, red pencil and blue. Its
+ground is too pale to colour a drop cap or figure number on paper, so a look like
+that sets `mark` (here the red pencil), which the article uses instead.
 
 Sections own a look: Design teams moss, Academic clay, Personal ochre, After
 hours graphite. Companies wear their own brand colours (`brand:` in experience
@@ -294,7 +316,8 @@ Phones get the simplest version of each page, not the desktop squeezed
     out of the repo) in the browser. Used for the EDL cellular module.
   - 3D model (2026-12-08): where `src/data/boards/models.json` has the slug,
     the board's panel gets a "3D model | Layers" switch. The 3D view is a
-    three.js canvas (`src/scripts/board3d.ts`), imported only on click, of a GLB
+    three.js canvas (`src/scripts/board3d.ts`), imported when the figure comes
+    near the screen (3D is the default view), of a GLB
     exported from the KiCad file with every part's model (`scripts/kicad/model.sh`).
     Drag turns it (slow auto-spin until touched, none with reduced motion), pinch
     or Ctrl/Cmd + scroll zooms (plain scroll keeps scrolling the page), "Pull

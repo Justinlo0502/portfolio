@@ -33,10 +33,11 @@ export default function scene() {
     draw(s) {
       const g = s.g;
       const tall = s.W < 600;
-      const sc = tall ? 0.64 : 1;
+      const sc = tall ? 0.6 : 1;
       const W = s.W / sc;
       const L = tall
-        ? { x0: 184, P: 172, ym: 370, lift: 2, rise: 150, screens: [[424, 66, 'laptop'], [546, 66, 'phone']] }
+        // Phones: the belt sits low in the board, so the back link at the top has clear air.
+        ? { x0: 183, P: 172, ym: 505, lift: 2, rise: 150, screens: [[436, 210, 'laptop'], [562, 210, 'phone']] }
         : { x0: 502, P: 190, ym: 345, lift: 3, rise: 172, screens: [[1300, 122, 'desk'], [1196, 366, 'phone'], [1326, 318, 'laptop']] };
       const { x0, P, ym } = L;
 
