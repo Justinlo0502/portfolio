@@ -60,10 +60,10 @@ const swap = def && `@container dg (min-width: ${wideFrom(def) + 4}px) { [data-d
   .dg-fig svg.dg { display: block; width: 100%; height: auto; }
 
   .dg-fig .dg-block { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel { transition: opacity 0.18s; }
+  .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel text { transition: opacity 0.18s; }
   .dg-fig svg.dg .dg-block:focus-visible .dg-ring { stroke: var(--dg-blue); stroke-width: 2.5; }
   .dg-fig svg.dg .dg-block.is-on .dg-shape { stroke: var(--dg-accent); stroke-width: 3; }
-  .dg-fig svg.dg.is-active :is(.dg-block, .dg-wire, .dg-wirelabel):not(.is-lit) { opacity: 0.28; }
+  .dg-fig svg.dg.is-active :is(.dg-block, .dg-wire):not(.is-lit), .dg-fig svg.dg.is-active .dg-wirelabel:not(.is-lit) text { opacity: 0.28; } /* only a label's text dims: its knock-out keeps the line from running through it */
   .dg-fig svg.dg .dg-wire.is-lit .dg-line, .dg-fig svg.dg .dg-wire.is-lit .dg-slash { stroke: var(--dg-accent); }
   .dg-fig svg.dg .dg-wire.is-lit .dg-line { stroke-width: 2.5; }
   .dg-fig svg.dg .dg-bus.is-lit .dg-line { stroke-width: 5; }
@@ -90,7 +90,7 @@ const swap = def && `@container dg (min-width: ${wideFrom(def) + 4}px) { [data-d
     .dg-fig .dg-draw { padding-inline: 0; }
     .dg-fig .dg-readout { padding-inline: var(--gutter); }
   }
-  @media (prefers-reduced-motion: reduce) { .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel text { transition: none; } }
 </style>
 
 <script>
