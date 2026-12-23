@@ -17,6 +17,9 @@ const MONO = '"Martian Mono", ui-monospace, monospace';
 const PW = 120, PH = 100;            // a page, in its own coordinates
 const SK = 25, DP = 42;              // the belt's depth: x shear and half height on screen
 
+// Machine paint, from the site's printed palette. Linework stays in the field's ink.
+const PAINT = { ochre: [224, 178, 90], clay: [196, 100, 72], sky: [143, 178, 187], rose: [226, 184, 163], paper: [246, 240, 225], belt: [172, 184, 156], indigo: [44, 58, 99], brass: [205, 160, 82] };
+
 const mod = (a, n) => ((a % n) + n) % n;
 const bad = (k) => mod(k, 5) === 2;
 const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
@@ -73,8 +76,13 @@ export default function scene() {
         if (close) g.closePath();
       };
       // Fill the current path with bare field, so lines behind don't show through.
+      // `coat` is the paint for whatever is being drawn; `paint` sets it for one piece.
+      let coat = null;
+      const paint = (c, fn) => { const was = coat; coat = c && PAINT[c]; fn(); coat = was; };
+      const wash = (c, a = 1) => rgba(PAINT[c], a * (quiet < 1 ? 0.3 : 1));
       const knock = (tint = 0) => {
         g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(); g.restore();
+        if (coat) { g.fillStyle = rgba(coat, quiet < 1 ? 0.3 : 1); g.fill(); }
         if (tint) { g.fillStyle = ink(tint); g.fill(); }
       };
       const solid = (pts, tint = 0, a = 0.92, w = lw) => {
@@ -124,19 +132,21 @@ export default function scene() {
       line([pt(-400, 1.25, FLOOR), pt(xLift + 90, 1.25, FLOOR)], 0.45, thin);
       for (let x = -390; x < xLift + 80; x += 22) line([pt(x, 1.25, FLOOR), [pt(x, 1.25, FLOOR)[0] - 7, pt(x, 1.25, FLOOR)[1] + 7]], 0.25, thin);
 
-      for (const dx of [-106, 90]) {
+      paint('ochre', () => { for (const dx of [-106, 90]) {
         box(xPress + dx - 5, xPress + dx + 21, -1.55, -1.15, FLOOR, FLOOR + 10, { side: 0.3 });
         box(xPress + dx, xPress + dx + 16, -1.45, -1.2, FLOOR + 10, 196 - jolt, { side: 0.3, front: 0.12 });
-      }
+      } });
 
       // Hopper legs stand behind the belt; the hopper itself comes later.
-      if (!tall) for (const dx of [-86, 76]) box(x0 - 2 * P + dx, x0 - 2 * P + dx + 8, -1.3, -1.12, FLOOR, 140, { side: 0.3 });
+      if (!tall) paint('sky', () => { for (const dx of [-86, 76]) box(x0 - 2 * P + dx, x0 - 2 * P + dx + 8, -1.3, -1.12, FLOOR, 140, { side: 0.3 }); });
 
       // Gate: two posts and a beam that carries the lamp.
       const fail = bad(n - 1) && u > 0.3 && u < GO + 0.1;
       const pass = !bad(n - 1) && u > 0.3 && u < GO;
-      for (const dx of [-78, 70]) box(xGate + dx, xGate + dx + 8, -1.4, -1.22, FLOOR, 112, { side: 0.3 });
-      box(xGate - 84, xGate + 84, -1.45, -1.12, 112, 128);
+      paint('rose', () => {
+        for (const dx of [-78, 70]) box(xGate + dx, xGate + dx + 8, -1.4, -1.22, FLOOR, 112, { side: 0.3 });
+        box(xGate - 84, xGate + 84, -1.45, -1.12, 112, 128);
+      });
 
       // Mast: a lattice with a little aerial.
       const mTop = L.rise + (tall ? 26 : 62);
@@ -161,7 +171,8 @@ export default function scene() {
 
       // ---- the conveyor ----
       const flapA = xFlap - 82, flapB = xFlap + 82;
-      const belt = (xa, xb, endL, endR) => {
+      const belt = (...a) => paint('belt', () => beltArt(...a));
+      const beltArt = (xa, xb, endL, endR) => {
         // legs
         for (let x = xb - 30; x > xa + 10; x -= 190) {
           box(x - 4, x + 4, -0.85, -0.7, FLOOR, -18, { a: 0.6, w: thin });
@@ -179,7 +190,7 @@ export default function scene() {
         const r = 7.5, spin = travel / r;
         for (let x = xb - 12; x > xa + 6; x -= P / 4) {
           const [px, py] = pt(x, 1, -9);
-          circle(px, py, r); knock(); g.strokeStyle = ink(0.8); g.lineWidth = thin; g.stroke();
+          circle(px, py, r); paint('brass', () => knock()); g.strokeStyle = ink(0.8); g.lineWidth = thin; g.stroke();
           line([[px - Math.cos(spin) * r, py - Math.sin(spin) * r], [px + Math.cos(spin) * r, py + Math.sin(spin) * r]], 0.7, thin);
         }
       };
@@ -200,10 +211,10 @@ export default function scene() {
       };
 
       const photoArt = (M, a, w) => {
-        solid(quad(M, 9, 22, 111, 66), 0.05, a, w);
+        paint('sky', () => solid(quad(M, 9, 22, 111, 66), 0, a, w));
         // a tiny skyline with its tower
         poly([M(13, 62), M(13, 52), M(23, 52), M(23, 44), M(34, 44), M(34, 55), M(44, 55), M(44, 49), M(56, 49), M(56, 62)]);
-        g.fillStyle = ink(a * 0.62); g.fill();
+        g.fillStyle = rgba(PAINT.indigo, a * 0.9 * quiet); g.fill();
         line([M(66, 62), M(70, 34), M(74, 62)], a, w);
         line([M(70, 34), M(70, 25)], a, w);
         line([M(65, 41), M(75, 41)], a, w * 2);
@@ -214,14 +225,14 @@ export default function scene() {
         [[76, 100], [84, 108], [92, 72]].forEach(([v, end], i) => line([M(11, v), M(end, v + slip * i)], a * 0.85, w));
       };
       const tagArt = (M, a, w) => {
-        solid([M(62, 10), M(72, 2), M(112, 2), M(112, 18), M(72, 18)], 0.14, a, w);
+        paint('ochre', () => solid([M(62, 10), M(72, 2), M(112, 2), M(112, 18), M(72, 18)], 0, a, w));
         const hole = M(71, 10); circle(hole[0], hole[1], 2 * Math.min(1, w / lw)); g.strokeStyle = ink(a); g.stroke();
         line([M(80, 10), M(104, 10)], a, w);
       };
       // The finished page: a browser window.
       const pageArt = (M, crooked, a = 0.95, w = lw) => {
-        solid(quad(M, 0, 0, PW, PH), 0, a, w);
-        poly(quad(M, 0, 0, PW, 16)); g.fillStyle = ink(a * 0.2); g.fill();
+        paint('paper', () => solid(quad(M, 0, 0, PW, PH), 0, a, w));
+        poly(quad(M, 0, 0, PW, 16)); g.fillStyle = wash('clay', a); g.fill();
         line([M(0, 16), M(PW, 16)], a, w);
         for (const du of [9, 18, 27]) { const p = M(du, 8); circle(p[0], p[1], 2.4 * Math.min(1, w / lw + 0.2)); g.fillStyle = ink(a); g.fill(); }
         line([M(40, 8), M(108, 8)], a * 0.6, w);
@@ -254,7 +265,7 @@ export default function scene() {
         photoArt(nudge(M, 60, 44, (-14 - r * 4) * m, -7 * m, (-0.13 + r * 0.06) * m), 0.95, thin);
         tagArt(nudge(M, 87, 10, (8 + r * 6) * m, -9 * m, (-0.3 + r * 0.2) * m), 0.95, thin);
       };
-      const textArtCard = (M) => { solid(quad(M, 6, 71, 112, 97), 0, 0.9, thin); textArt(M, 0.95, thin); };
+      const textArtCard = (M) => { paint('paper', () => solid(quad(M, 6, 71, 112, 97), 0, 0.9, thin)); textArt(M, 0.95, thin); };
 
       // First stretch of belt, up to the flap; then the flap; then the lift table.
       belt(tall ? -420 : x0 - 2 * P - 92, flapA, !tall, false);
@@ -264,8 +275,10 @@ export default function scene() {
         belt(flapB, xLift - 70, false, true);
         const a = open * 0.64, len = flapB - flapA;
         const at = (d, z, dh) => pt(flapA + d * Math.cos(a), z, -d * Math.sin(a) + dh);
-        solid([at(0, 1, -8), at(len, 1, -8), at(len, 1, 0), at(0, 1, 0)], 0.3);
-        solid([at(0, -1, 0), at(len, -1, 0), at(len, 1, 0), at(0, 1, 0)], 0.12);
+        paint('clay', () => {
+          solid([at(0, 1, -8), at(len, 1, -8), at(len, 1, 0), at(0, 1, 0)], 0.3);
+          solid([at(0, -1, 0), at(len, -1, 0), at(len, 1, 0), at(0, 1, 0)], 0);
+        });
         line([at(len * 0.5, -0.9, 0), at(len * 0.5, 0.9, 0)], 0.4, thin);
         for (const z of [-0.7, 0.7]) { const p = at(8, z, 0); circle(p[0], p[1], 2.5); g.fillStyle = ink(0.9); g.fill(); }
       }
@@ -279,9 +292,11 @@ export default function scene() {
         const lx = xLift - 72, len = 144;
         const at = (d, z, dh) => pt(lx + d * Math.cos(a), z, th - d * Math.sin(a) + dh);
         line([pt(xLift, -1.35, th - 34), pt(xLift, -0.9, th - 9), pt(xLift, -1.35, th + 2)], 0.9);
-        solid([at(0, 1, -12), at(len, 1, -12), at(len, 1, 0), at(0, 1, 0)], 0.3);
-        solid([at(len, -1, -12), at(len, 1, -12), at(len, 1, 0), at(len, -1, 0)], 0.3);
-        solid([at(0, -1, 0), at(len, -1, 0), at(len, 1, 0), at(0, 1, 0)], 0.08);
+        paint('sky', () => {
+          solid([at(0, 1, -12), at(len, 1, -12), at(len, 1, 0), at(0, 1, 0)], 0.3);
+          solid([at(len, -1, -12), at(len, 1, -12), at(len, 1, 0), at(len, -1, 0)], 0.3);
+          solid([at(0, -1, 0), at(len, -1, 0), at(len, 1, 0), at(0, 1, 0)], 0);
+        });
         line([pt(xLift, 0.9, FLOOR), pt(xLift, 0.9, th - 12)], 0.9, lw * 2.4);
         box(xLift - 18, xLift + 18, 0.7, 1.1, FLOOR, FLOOR + 14, { side: 0.3 });
       }
@@ -324,7 +339,7 @@ export default function scene() {
         g.restore();
       }
       // Scrap bin under the flap.
-      box(flapA + 14, flapB - 4, 0.98, 1.12, -108, -46, { front: 0.1 });
+      paint('clay', () => box(flapA + 14, flapB - 4, 0.98, 1.12, -108, -46, { front: 0.05 }));
       line([pt(flapA + 26, 1.12, -62), pt(flapB - 16, 1.12, -62)], 0.5, thin);
       line([pt(flapA + 26, 1.12, -92), pt(flapB - 16, 1.12, -92)], 0.5, thin);
 
@@ -361,11 +376,13 @@ export default function scene() {
         const top = pt(xPress, 0, ram + 15), under = pt(xPress, 0, 186 + j);
         solid([[top[0] - 11, top[1]], [top[0] + 11, top[1]], [under[0] + 11, under[1]], [under[0] - 11, under[1]]], 0.14);
         line([[top[0] - 4, top[1]], [under[0] - 4, under[1]]], 0.5, thin);
-        box(xPress - 70, xPress + 70, -0.9, 0.9, ram, ram + 17, { top: 0.04, front: 0.18, side: 0.34 });
-        box(xPress - 17, xPress + 17, -0.35, 0.35, ram + 17, ram + 27, { side: 0.3 });
+        paint('clay', () => {
+          box(xPress - 70, xPress + 70, -0.9, 0.9, ram, ram + 17, { top: 0, front: 0.18, side: 0.34 });
+          box(xPress - 17, xPress + 17, -0.35, 0.35, ram + 17, ram + 27, { side: 0.3 });
+        });
         // shaft end poking through the crown: it rides with the ram
         const cap = 232 + 8 + ram * 0.3 + j;
-        box(xPress - 118, xPress + 118, -1.4, 0.12, 186 + j, 232 + j, { front: 0.1, side: 0.3 });
+        paint('ochre', () => box(xPress - 118, xPress + 118, -1.4, 0.12, 186 + j, 232 + j, { front: 0.1, side: 0.3 }));
         box(xPress - 9, xPress + 9, -0.7, -0.4, 232 + j, cap, { side: 0.3 });
         box(xPress - 20, xPress + 20, -0.75, -0.35, cap, cap + 8, { side: 0.3 });
         for (const dx of [-106, -90, 88, 104]) { const p = pt(xPress + dx, 0.12, 209 + j); circle(p[0], p[1], 3); g.strokeStyle = ink(0.8); g.lineWidth = thin; g.stroke(); }
@@ -378,8 +395,8 @@ export default function scene() {
         const hx = fx - (tall ? 14 : 24), R = 44;
         const a = TAU * (u - HIT) + Math.PI / 2;
         line([[hx, fy], [fx + 6, fy]], 0.9, lw * 4);
-        circle(hx, fy, R); knock(); g.strokeStyle = ink(0.92); g.lineWidth = lw; g.stroke();
-        circle(hx, fy, R - 8); g.stroke();
+        circle(hx, fy, R); paint('clay', () => knock()); g.strokeStyle = ink(0.92); g.lineWidth = lw; g.stroke();
+        circle(hx, fy, R - 8); paint('paper', () => knock()); g.stroke();
         for (let i = 0; i < 5; i++) { const b = a + (i * TAU) / 5; line([[hx, fy], [hx + Math.cos(b) * (R - 8), fy + Math.sin(b) * (R - 8)]], 0.85); }
         g.beginPath(); g.arc(hx, fy, R - 8, a - 0.62, a + 0.62); g.arc(hx, fy, R - 21, a + 0.62, a - 0.62, true); g.closePath(); knock(0.6); g.stroke();
         circle(hx, fy, 9); knock(0.3); g.stroke();
@@ -398,6 +415,7 @@ export default function scene() {
       // ---- the hopper that feeds the belt ----
       if (!tall) {
         const xh = x0 - 2 * P;
+        coat = PAINT.sky;
         const zb = -1.0, zf = 1.0, lo = 128, hi = 186;
         solid([pt(xh + 76, zb, lo), pt(xh + 76, zf, lo), pt(xh + 90, zf, hi), pt(xh + 90, zb, hi)], 0.26);
         solid([pt(xh - 76, zf, lo), pt(xh + 76, zf, lo), pt(xh + 90, zf, hi), pt(xh - 90, zf, hi)], 0.09);
@@ -406,6 +424,7 @@ export default function scene() {
         line([pt(xh - 82, zf, 154), pt(xh + 82, zf, 154)], 0.6, thin);
         line([pt(xh - 76, zf, lo + 7), pt(xh + 76, zf, lo + 7)], 0.9, thin);
         for (const dx of [-70, 70]) { const p = pt(xh + dx, zf, 142); circle(p[0], p[1], 2.5); g.strokeStyle = ink(0.8); g.lineWidth = thin; g.stroke(); }
+        coat = null;
       }
 
       // ---- screens ----
@@ -423,7 +442,7 @@ export default function scene() {
       }
       L.screens.forEach(([sx, sy, kind], i) => {
         const fresh = landed[i], glow = clamp(1 - fresh / 0.45, 0, 1);
-        const rr = (x, y, w, h, r, tint = 0) => { g.beginPath(); g.roundRect(x, y, w, h, r); knock(tint); g.strokeStyle = ink(0.92); g.lineWidth = lw; g.stroke(); };
+        const rr = (x, y, w, h, r, tint = 0) => { g.beginPath(); g.roundRect(x, y, w, h, r); paint(tint ? ['ochre', 'rose', 'sky'][i] : 'paper', () => knock()); g.strokeStyle = ink(0.92); g.lineWidth = lw; g.stroke(); };
         let w, h;
         if (kind === 'phone') {
           w = 46; h = 84;
@@ -450,9 +469,9 @@ export default function scene() {
         line([[x, y + 7], [x + iw, y + 7]], a, thin);
         for (let d = 0; d < 3; d++) { circle(x + 3 + d * 6, y + 2.5, 1.6); g.fillStyle = ink(a); g.fill(); }
         const ph = kind === 'phone' ? ih * 0.4 : ih * 0.5;
-        g.fillStyle = ink(a * 0.16); g.fillRect(x, y + 11, iw, ph);
+        g.fillStyle = wash('sky', a); g.fillRect(x, y + 11, iw, ph);
         poly([[x, y + 11 + ph], [x, y + 11 + ph * 0.6], [x + iw * 0.18, y + 11 + ph * 0.6], [x + iw * 0.18, y + 11 + ph * 0.35], [x + iw * 0.34, y + 11 + ph * 0.35], [x + iw * 0.34, y + 11 + ph]]);
-        g.fillStyle = ink(a * 0.6); g.fill();
+        g.fillStyle = rgba(PAINT.indigo, a * 0.9 * quiet); g.fill();
         line([[x + iw * 0.62, y + 11 + ph], [x + iw * 0.67, y + 13], [x + iw * 0.72, y + 11 + ph]], a, thin);
         for (let t = 0; y + 19 + ph + t * 8 < y + ih + 1 && t < 4; t++) line([[x, y + 18 + ph + t * 8], [x + iw * (t % 2 ? 0.66 : 0.95), y + 18 + ph + t * 8]], a * 0.8, thin);
         if (glow > 0 && !s.still) {

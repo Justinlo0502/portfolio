@@ -10,7 +10,7 @@ export default {
     pages: { label: 'Pages', sub: 'words', kind: 'store', note: 'The words for each page, saved as .mdx files. Each one starts with a small form: title, summary and so on.' },
     photos: { label: 'Photos', sub: 'captions', kind: 'store', note: 'The photos and captions in assets/, just as Justin dropped them in. No cropping, ever.' },
     code: { label: 'Code', sub: 'scenes', kind: 'store', note: 'The components, scripts and background scenes that turn words into a website. Mostly Claude’s department.' },
-    shops: { label: 'Font\nshops', sub: 'outside', note: 'Fontshare and Google, where the typefaces come from. The build does the shopping so your browser does not have to.' },
+    shops: { tone: 'rose', label: 'Font\nshops', sub: 'outside', note: 'Fontshare and Google, where the typefaces come from. The build does the shopping so your browser does not have to.' },
     fonts: { label: 'Self-host\nfonts', sub: 'own copies', note: 'The fonts are downloaded during the build and served from the site itself.' },
     check: { label: 'Field\ncheck', sub: 'all there?', note: 'Does every page have what it needs? A missing or mistyped field stops the build right here.' },
     merge: { label: 'Merge +\nbundle', sub: 'one pile', note: 'Photo folders are matched to their pages, and the code is packed into small files.' },
@@ -18,7 +18,7 @@ export default {
     shrink: { label: 'Shrink\nphotos', sub: 'to WebP', note: 'Photos are resized and compressed to WebP. Phone photos are enormous and nobody wants them whole.' },
     ok: { label: 'OK?', kind: 'decision', note: 'Did every step work? Only a clean yes gets through.' },
     online: { label: 'Goes online', sub: 'or preview', kind: 'screen', note: 'The finished files go to the live edge network if this was main, or to a private preview link if it was any other branch.' },
-    nothing: { label: 'Nothing\nchanges', sub: 'old one up', note: 'The last good version stays up. Visitors never find out, which is the point.' },
+    nothing: { tone: 'rose', label: 'Nothing\nchanges', sub: 'old one up', note: 'The last good version stays up. Visitors never find out, which is the point.' },
   },
   wires: {
     fetch: { from: 'shops', to: 'fonts', label: 'fetch' },

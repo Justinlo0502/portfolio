@@ -10,7 +10,7 @@ export default {
     justin: { label: 'Justin', sub: 'the source', kind: 'person', note: 'Knows what actually happened. Everything on the page starts here, typos included.' },
     notes: { label: 'Rough notes', sub: 'CLAUDE.md', kind: 'store', note: 'A CLAUDE.md file in the page’s own folder. Bullets, half sentences and links are all fine.' },
     cmdDraft: { sub: '/update-claude-\ncontent', note: 'The slash command for the whole chain: draft the words first, then put them on the page.' },
-    drafter: { label: 'Drafter', sub: 'helper', note: 'Turns notes into clean words. Where a personal story is missing it leaves a TODO for Justin. It never makes one up.' },
+    drafter: { tone: 'sky', label: 'Drafter', sub: 'helper', note: 'Turns notes into clean words. Where a personal story is missing it leaves a TODO for Justin. It never makes one up.' },
     content: { label: 'content.md', sub: 'plain words', kind: 'store', note: 'The page in plain text, readable on a phone. Editing it changes nothing on the site until the syncer runs.' },
     syncer: { label: 'Syncer', sub: 'helper', note: 'Copies the words into the page, then rewrites content.md so the two match again.' },
     cmdSync: { sub: '/update-asset-\ncontent-all', note: 'The slash command for when Justin has already edited content.md. No drafting, just the syncer.' },

@@ -40,6 +40,17 @@ export const SIZE = {
 export const STEP_S = 0.9;
 export const PAUSE_S = 1.8;
 const COLOURS = { ink: '#22301f', paper: '#dfe5d0', accent: '#a8442c', blue: '#2c3a63' };
+// Block colours, by role, from the site's printed palette: [fill, text and linework].
+// A block takes its kind's tone unless its data says `tone: '...'`.
+const TONES = {
+  ochre: ['#e0b25a', '#22301f'],  // people
+  indigo: ['#2c3a63', '#f3ecdc'], // files and folders
+  sky: ['#a3c0c6', '#22301f'],    // machines doing work
+  clay: ['#a8442c', '#fbf3e6'],   // decisions
+  moss: ['#4f5f47', '#f3ecdc'],   // what ends up on a screen
+  rose: ['#e3b7a0', '#22301f'],   // outside help
+};
+const KIND_TONE = { person: 'ochre', store: 'indigo', screen: 'moss', decision: 'clay', block: 'sky' };
 const ARROW = 10;
 
 export const lines = (s) => (s ? String(s).split('\n') : []);
@@ -225,7 +236,7 @@ function styles(scope, size, mode) {
     `${s} path,${s} rect,${s} circle{fill:none;stroke:${c('ink')};stroke-width:1.5;stroke-linejoin:miter}`,
     `${s} .dg-shape,${s} .dg-knock,${s} .dg-bg{fill:${c('paper')}}`,
     `${s} .dg-knock,${s} .dg-bg{stroke:none}`,
-    `${s} .dg-zone{stroke:${c('blue')};stroke-width:1.25;stroke-dasharray:7 5}`,
+    `${s} .dg-zone{stroke:${c('blue')};stroke-width:1.25;stroke-dasharray:7 5;fill:${c('blue')};fill-opacity:0.06}`,
     `${s} .dg-head{fill:${c('ink')};stroke:none}`,
     `${s} .dg-bus .dg-line{stroke-width:4}`,
     `${s} .dg-control .dg-line{stroke-dasharray:6 4}`,
@@ -235,6 +246,7 @@ function styles(scope, size, mode) {
     `${s} .dg-glow{stroke:${c('accent')};stroke-width:3;opacity:0}`,
     `${s} .dg-ring{stroke:none}`,
     `${s} text{fill:${c('ink')};stroke:none}`,
+    ...Object.entries(TONES).flatMap(([k, [fill, text]]) => [`${s} .dg-t-${k} .dg-shape{fill:${fill}}`, ...(text === COLOURS.ink ? [] : [`${s} .dg-t-${k} text{fill:${text}}`, `${s} .dg-t-${k} .dg-detail{stroke:${text}}`])]),
     `${s} .dg-lbl{font:600 ${size.label}px ${sans}}`,
     `${s} .dg-sub,${s} .dg-wl{font:400 ${size.sub}px ${mono};letter-spacing:0}`,
     `${s} .dg-wl{font-size:${size.wire}px}`,
@@ -304,7 +316,7 @@ export function renderDiagram(def, layoutName, { mode = 'page' } = {}) {
     const name = [...lines(block.label), ...lines(block.sub)].join(' ').replace(/www\. /, 'www.');
     const a11y = file ? '' : ` tabindex="0" role="button" aria-pressed="false" aria-label="${esc(name)}"`;
     const ring = file ? '' : `<rect class="dg-ring" x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}"/>`;
-    return `<g class="dg-block dg-kind-${kind}" data-block="${id}"${a11y}>${ring}${shape(rect, kind, 'dg-shape')}${detail(rect, kind)}${glow}${out}</g>`;
+    return `<g class="dg-block dg-kind-${kind} dg-t-${block.tone ?? KIND_TONE[kind]}" data-block="${id}"${a11y}>${ring}${shape(rect, kind, 'dg-shape')}${detail(rect, kind)}${glow}${out}</g>`;
   }).join('');
 
   const motion = anim.length ? `@media (prefers-reduced-motion:no-preference){${frames.join('')}${anim.join('')}}` : '';

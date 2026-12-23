@@ -34,7 +34,7 @@ This is a portfolio that also counts as a project. It was built largely with Cla
 
 ## The whole loop
 
-A change starts with an edit or a request, and ends on a stranger's phone. Point at a block, or tap it, to see what it does.
+A change starts with an edit or a request, and ends on a stranger's phone. Point at a block, or tap it, to see what it does. In this one, colours are jobs: yellow for the people (and Claude), navy for files, pale blue for machines, red for decisions, pink for helpers on the side and green for what lands on a screen.
 
 > **Diagram** · `system`: The whole loop. Merging is the one step only a person does.
 

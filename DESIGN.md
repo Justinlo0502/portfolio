@@ -27,7 +27,8 @@ still fits, then add it here.
   parts ride a belt, a press stamps them into a browser page, a gate checks it
   (a crooked build gets a red cross and drops through the floor) and good pages
   ride up a mast and fly to a few screens. A click hurries it to the next stamp.
-  On phones the belt sits low so the back link has clear air.
+  The machines are painted in the same palette, much
+  fainter behind the words on Personal. On phones the belt sits low so the back link has clear air.
   Altera: an Agilex chiplet package with signals flying (general architecture,
   never the project). EDL: Wall-E with the VCU inside sending to a cell tower.
   Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
@@ -98,7 +99,10 @@ still fits, then add it here.
   layout so phones get real text sizes, never a shrunken drawing. Drawing
   language: a pale pad sheet with dark ink in light and dark mode; orthogonal
   wires (solid signal, thick slashed bus, dashed control); plain blocks, a double
-  left edge for stores, dashed boundaries for zones, a diamond for a decision. A
+  left edge for stores, dashed boundaries for zones, a diamond for a decision. Blocks are flat printed
+  colour (Justin, 2026-12-22: more colour): ochre people, navy files, pale blue
+  machines, red decisions, rose side helpers, moss screens; `tone:` overrides it
+  where a diagram groups by something else. A
   red-pencil pulse walks the wires in order. Point at, focus or tap a block for
   its note; its neighbours stay lit and the pulse steps aside. With reduced
   motion nothing travels.
