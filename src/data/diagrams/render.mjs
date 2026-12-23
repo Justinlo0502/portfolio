@@ -49,10 +49,10 @@ const n = (v) => Math.round(v * 100) / 100;
 function port(r, side) {
   const [s, f = 0.5] = Array.isArray(side) ? side : [side];
   const [x, y, w, h] = r;
-  if (s === 'l') return [x, y + h * f];
-  if (s === 'r') return [x + w, y + h * f];
-  if (s === 't') return [x + w * f, y];
-  if (s === 'b') return [x + w * f, y + h];
+  if (s === 'l') return [n(x), n(y + h * f)];
+  if (s === 'r') return [n(x + w), n(y + h * f)];
+  if (s === 't') return [n(x + w * f), n(y)];
+  if (s === 'b') return [n(x + w * f), n(y + h)];
   throw new Error(`bad side ${JSON.stringify(side)}`);
 }
 

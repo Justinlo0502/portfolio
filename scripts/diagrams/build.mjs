@@ -20,6 +20,7 @@ function lint(def, file) {
   const errors = [];
   const warnings = [];
   const err = (m) => errors.push(m);
+  const crossed = new Set(); // dashed/solid crossings already reported
   if (def.name !== file) err(`name '${def.name}' does not match the file name '${file}.mjs'`);
   for (const k of ['title', 'alt', 'blocks', 'wires', 'layouts']) if (!def[k]) err(`missing '${k}'`);
   if (errors.length) return { errors, warnings };
@@ -109,18 +110,28 @@ function lint(def, file) {
       }
     }
     wires.forEach(([id, a], i) => {
+      const da = def.wires[id];
       for (const [other, b] of wires.slice(i + 1)) {
+        const db = def.wires[other];
+        // Wires from or to the same block are one trunk: that is drawn on purpose.
+        const trunk = da.from === db.from || da.to === db.to;
+        // A dashed trunk over a solid one is one crossing to report, however many branches.
+        const dashed = (da.style === 'control') !== (db.style === 'control');
+        const pair = dashed ? [da.from, db.from].sort().join(' and ') : null;
         for (const s of segments(a.pts)) for (const t of segments(b.pts)) {
           if (flat(s) !== flat(t)) {
             const [h, v] = flat(s) ? [s, t] : [t, s];
             const x = v[0][0];
             const y = h[0][1];
-            if (x > Math.min(h[0][0], h[1][0]) && x < Math.max(h[0][0], h[1][0]) && y > Math.min(v[0][1], v[1][1]) && y < Math.max(v[0][1], v[1][1])) warnings.push(`${ln}: wires ${id} and ${other} cross at ${Math.round(x)},${Math.round(y)}`);
+            if (x > Math.min(h[0][0], h[1][0]) && x < Math.max(h[0][0], h[1][0]) && y > Math.min(v[0][1], v[1][1]) && y < Math.max(v[0][1], v[1][1])) {
+              if (!pair) warnings.push(`${ln}: wires ${id} and ${other} cross at ${Math.round(x)},${Math.round(y)}`);
+              else if (!crossed.has(pair)) { crossed.add(pair); warnings.push(`dashed and solid wires from ${pair} cross (${ln}, ${Math.round(x)},${Math.round(y)})`); }
+            }
           } else {
             const axis = flat(s) ? 0 : 1;
             const across = 1 - axis;
             const shared = Math.min(Math.max(s[0][axis], s[1][axis]), Math.max(t[0][axis], t[1][axis])) - Math.max(Math.min(s[0][axis], s[1][axis]), Math.min(t[0][axis], t[1][axis]));
-            if (Math.abs(s[0][across] - t[0][across]) < 5 && shared > 1) warnings.push(`${ln}: wires ${id} and ${other} run on top of each other`);
+            if (!trunk && Math.abs(s[0][across] - t[0][across]) < 5 && shared > 1) warnings.push(`${ln}: wires ${id} and ${other} run on top of each other`);
           }
         }
       }

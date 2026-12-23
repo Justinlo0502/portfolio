@@ -22,7 +22,7 @@ export default {
     clips: { label: 'YouTube clips', sub: 'when near', note: 'Videos stream from YouTube as you get near them. The short muted loops still play with less motion.' },
     boards: { label: '3D boards', sub: 'three.js', note: 'Circuit boards you can turn around. The model and three.js load as the figure comes near, not before.' },
     sound: { label: 'Click sounds', sub: 'after 1st click', note: 'Made in code, and silent until your first click, tap or key press. Surprise noise is rude.' },
-    screen: { label: 'What you\nsee', kind: 'screen', note: 'The finished page. You are the last stage of the pipeline.' },
+    screen: { label: 'What you see\nand hear', kind: 'screen', note: 'The finished page. You are the last stage of the pipeline.' },
   },
   // Wires that share a trunk are listed with the pulsed one last, so the pulse draws on top.
   wires: {
