@@ -91,7 +91,7 @@ export type LookEntry = {
   id: string;
   href: string;
   title: string;
-  domain: 'hardware' | 'software' | 'both';
+  domain: string;
   sort: number;
   pin?: string;
   brand?: Omit<Look, 'name'> & { logoBg?: string };

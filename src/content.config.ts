@@ -5,8 +5,11 @@ import { LOOK_NAMES } from './looks';
 
 // Shared bits ------------------------------------------------------------------
 
-// What kind of engineering a piece of work is. Used for filtering and labels.
-const domain = z.enum(['hardware', 'software', 'both']);
+// What kind of engineering a piece of work is, shown as written in the page's
+// meta line. Free text ("software", "hardware", "both", "ai engineering,
+// software (full-stack)"...) so an edit can never break the build; waveFor()
+// in looks.ts reads it to pick the background signal.
+const domain = z.string();
 
 // Magazine-style "credits": short label/value pairs, e.g. { label: 'MCU', value: 'STM32G4' }.
 const specs = z.array(z.object({ label: z.string(), value: z.string() })).default([]);

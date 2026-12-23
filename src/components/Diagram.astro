@@ -1,0 +1,170 @@
+---
+// A block diagram inside a write-up. Use it in any index.mdx:
+//
+//   <Diagram name="system" caption="The whole loop, from commit to your screen." />
+//
+// `name` is a file in src/data/diagrams/ (format documented in render.mjs).
+// Both layouts are in the page; the sheet's width picks one. Under the drawing,
+// one readout shows the note for whichever block you point at, focus or tap.
+import { renderDiagram, wideFrom } from '../data/diagrams/render.mjs';
+
+const files = import.meta.glob<any>(['../data/diagrams/*.mjs', '!../data/diagrams/render.mjs'], { eager: true, import: 'default' });
+
+interface Props { name: string; caption?: string }
+const { name, caption } = Astro.props;
+const def = files[`../data/diagrams/${name}.mjs`];
+if (!def) console.warn(`[Diagram] no diagram at src/data/diagrams/${name}.mjs`);
+const flat = (s = '') => s.replace(/\n/g, ' ');
+const swap = def && `@container dg (min-width: ${wideFrom(def) + 4}px) { [data-diagram="${name}"] .dg-wide { display: block; } [data-diagram="${name}"] .dg-tall { display: none; } }`;
+---
+{def && (
+  <figure class="fig wide dg-fig" data-diagram={name} data-reveal>
+    <style is:inline set:html={swap}></style>
+    <div class="dg-sheet">
+      <div class="dg-draw">
+        <div class="dg-wide" set:html={renderDiagram(def, 'wide')} />
+        <div class="dg-tall" style={`max-width:${Math.round(def.layouts.tall.w * 1.15)}px`} set:html={renderDiagram(def, 'tall')} />
+      </div>
+      <div class="dg-readout">
+        <p class="dg-note on" data-note="" aria-hidden="true">Point at a block, or tap it, for the short version.</p>
+        {Object.entries<any>(def.blocks).map(([id, b]) => (
+          <p class="dg-note" data-note={id} aria-hidden="true"><b>{flat(b.label)}</b> {b.note}</p>
+        ))}
+        <p class="dg-say" aria-live="polite"></p>
+      </div>
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
+
+<style is:global>
+  /* An engineering pad: pale green, fine grid. A light sheet with dark ink in
+     dark mode too, so contrast always holds. */
+  .dg-fig .dg-sheet {
+    --dg-ink: #22301f; --dg-paper: #dfe5d0; --dg-accent: #a8442c; --dg-blue: #2c3a63;
+    --minor: rgba(44, 58, 99, 0.09); --major: rgba(44, 58, 99, 0.16);
+    container: dg / inline-size;
+    background-color: var(--dg-paper);
+    background-image:
+      linear-gradient(var(--major) 1px, transparent 1px), linear-gradient(90deg, var(--major) 1px, transparent 1px),
+      linear-gradient(var(--minor) 1px, transparent 1px), linear-gradient(90deg, var(--minor) 1px, transparent 1px);
+    background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+    background-position: -1px -1px;
+    border: 1.5px solid var(--dg-ink);
+    color: var(--dg-ink);
+    color-scheme: light;
+  }
+  .dg-fig .dg-draw { padding: 10px 2px; }
+  .dg-fig .dg-wide { display: none; }
+  .dg-fig .dg-tall { display: block; margin-inline: auto; }
+  .dg-fig svg.dg { display: block; width: 100%; height: auto; }
+
+  .dg-fig .dg-block { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel text { transition: opacity 0.18s; }
+  .dg-fig svg.dg .dg-block:focus-visible .dg-ring { stroke: var(--dg-blue); stroke-width: 2.5; }
+  .dg-fig svg.dg .dg-block.is-on .dg-shape { stroke: var(--dg-accent); stroke-width: 3; }
+  .dg-fig svg.dg.is-active :is(.dg-block, .dg-wire):not(.is-lit), .dg-fig svg.dg.is-active .dg-wirelabel:not(.is-lit) text { opacity: 0.28; } /* only a label's text dims: its knock-out keeps the line from running through it */
+  .dg-fig svg.dg .dg-wire.is-lit .dg-line, .dg-fig svg.dg .dg-wire.is-lit .dg-slash { stroke: var(--dg-accent); }
+  .dg-fig svg.dg .dg-wire.is-lit .dg-line { stroke-width: 2.5; }
+  .dg-fig svg.dg .dg-bus.is-lit .dg-line { stroke-width: 5; }
+  .dg-fig svg.dg .dg-wire.is-lit .dg-head { fill: var(--dg-accent); }
+  /* While you're reading a block the pulse steps aside. */
+  .dg-fig svg.dg.is-active :is(.dg-pulse, .dg-glow) { visibility: hidden; }
+  .dg-fig.is-off svg.dg :is(.dg-pulse, .dg-glow) { animation-play-state: paused; }
+
+  /* One readout; every note sits in the same cell, so it is always as tall as
+     the longest one and the page never jumps. */
+  .dg-fig .dg-readout { display: grid; border-top: 1.5px solid var(--dg-ink); background: var(--dg-paper); padding: 12px 16px; }
+  .prose .dg-fig .dg-note { grid-area: 1 / 1; margin: 0; max-width: 70ch; font-size: 15px; line-height: 1.5; visibility: hidden; }
+  .prose .dg-fig .dg-note.on { visibility: visible; }
+  .dg-fig .dg-note b { font-family: var(--mono); font-size: 12px; font-weight: 600; margin-right: 8px; color: var(--dg-accent); }
+  .prose .dg-fig .dg-say { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dg-fig .dg-readout { position: relative; }
+
+  /* The engpad look's colour is its pale field, too faint for the figure number. */
+  .prose .dg-fig figcaption::before { color: #a8442c; }
+
+  /* Phones: the sheet runs to the screen edges, so the drawing keeps its real size. */
+  @media (max-width: 760px) {
+    .dg-fig .dg-sheet { margin-inline: calc(-1 * var(--gutter)); border-inline: 0; }
+    .dg-fig .dg-draw { padding-inline: 0; }
+    .dg-fig .dg-readout { padding-inline: var(--gutter); }
+  }
+  @media (prefers-reduced-motion: reduce) { .dg-fig .dg-block, .dg-fig .dg-wire, .dg-fig .dg-wirelabel text { transition: none; } }
+</style>
+
+<script>
+  // Hover (mouse), keyboard focus and tap all pick a block. Hover wins while it
+  // lasts, then focus, then whatever was last tapped.
+  let cleanups: (() => void)[] = [];
+
+  function setup(fig: HTMLElement) {
+    fig.dataset.bound = '';
+    const svgs = [...fig.querySelectorAll<SVGSVGElement>('svg.dg')];
+    const notes = [...fig.querySelectorAll<HTMLElement>('.dg-note')];
+    const say = fig.querySelector<HTMLElement>('.dg-say')!;
+    let hover: string | null = null;
+    let focus: string | null = null;
+    let picked: string | null = null;
+    let shown: string | null = null;
+
+    function paint() {
+      const id = hover ?? focus ?? picked;
+      for (const svg of svgs) {
+        const near = new Set<string>(id ? [id] : []);
+        const wires = new Set<string>();
+        svg.querySelectorAll<SVGGElement>('.dg-wire').forEach((w) => {
+          const { from, to, wire } = w.dataset as Record<string, string>;
+          if (from !== id && to !== id) return;
+          wires.add(wire);
+          near.add(from).add(to);
+        });
+        svg.classList.toggle('is-active', !!id);
+        svg.querySelectorAll<SVGGElement>('.dg-wire, .dg-wirelabel').forEach((w) => w.classList.toggle('is-lit', wires.has(w.dataset.wire!)));
+        svg.querySelectorAll<SVGGElement>('.dg-block').forEach((b) => {
+          b.classList.toggle('is-lit', near.has(b.dataset.block!));
+          b.classList.toggle('is-on', b.dataset.block === id);
+          b.setAttribute('aria-pressed', String(b.dataset.block === picked));
+        });
+      }
+      for (const n of notes) n.classList.toggle('on', n.dataset.note === (id ?? ''));
+      if (id !== shown) say.textContent = id ? notes.find((n) => n.dataset.note === id)?.textContent ?? '' : '';
+      shown = id;
+    }
+
+    const blockOf = (e: Event) => (e.target as Element).closest<SVGGElement>('.dg-block')?.dataset.block ?? null;
+    const clear = () => { hover = focus = picked = null; paint(); };
+
+    fig.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { hover = blockOf(e); paint(); } });
+    fig.addEventListener('pointerleave', () => { hover = null; paint(); });
+    fig.addEventListener('focusin', (e) => {
+      // Only keyboard focus; a tap or click is handled below.
+      focus = (e.target as Element).matches(':focus-visible') ? blockOf(e) : null;
+      paint();
+    });
+    fig.addEventListener('focusout', () => { focus = null; paint(); });
+    fig.addEventListener('click', (e) => {
+      const id = blockOf(e);
+      if (!id && (e.target as Element).closest('.dg-readout')) return;
+      picked = id && id !== picked ? id : null;
+      if (!picked) focus = hover = null;
+      paint();
+    });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return clear();
+      const block = (e.target as Element).closest<SVGGElement>('.dg-block');
+      if (!block || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      block.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    const outside = (e: Event) => { if (picked && !fig.contains(e.target as Node)) clear(); };
+    document.addEventListener('click', outside);
+    const seen = new IntersectionObserver(([entry]) => fig.classList.toggle('is-off', !entry.isIntersecting));
+    seen.observe(fig);
+    cleanups.push(() => { document.removeEventListener('click', outside); seen.disconnect(); });
+  }
+
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.dg-fig:not([data-bound])').forEach(setup));
+  document.addEventListener('astro:before-swap', () => { cleanups.forEach((f) => f()); cleanups = []; });
+</script>

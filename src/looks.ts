@@ -2,7 +2,8 @@
 // Looks are assigned in order down the home page; a project can pin one
 // with `look: <name>` in its frontmatter.
 
-export type Look = { name: string; bg: string; ink: string; accent: string; accent2?: string; logoBg?: string };
+export type Look = { name: string; bg: string; ink: string; accent: string; accent2?: string; logoBg?: string; mark?: string };
+// mark: colour for drop caps and figure numbers on the paper-coloured article, when `bg` is too pale to read there.
 
 export const LOOKS: Look[] = [
   // Muted, print-like colours: think two-colour record sleeves and old lab gear.
@@ -23,6 +24,8 @@ export const CLUB_LOOKS: Look[] = [
   { name: 'orchestra', bg: '#2c5240', ink: '#efe9da', accent: '#e0b25a', accent2: '#1d1b18' },
   // Christmas (the PCB ornaments): deep pine, holly-berry red lights, gold.
   { name: 'evergreen', bg: '#1d3a2c', ink: '#f3ecdc', accent: '#d2453a', accent2: '#e6bf5a' },
+  // This website: the pale green of an engineering pad, pencil lines, red-pencil corrections.
+  { name: 'engpad', bg: '#cdd6bb', ink: '#22301f', accent: '#a8442c', accent2: '#2c3a63', mark: '#a8442c' },
 ];
 
 export const LOOK_NAMES = [...LOOKS, ...CLUB_LOOKS].map((l) => l.name) as [string, ...string[]];
@@ -35,7 +38,13 @@ export function lookStyle(l: Look) {
   return `--look:${l.accent};--look2:${l.accent2 ?? l.accent};--bg:${l.bg};--fg:${l.ink};background:${l.bg};color:${l.ink}`;
 }
 
-// Background signal shape per kind of work.
-export function waveFor(domain: 'hardware' | 'software' | 'both') {
-  return domain === 'hardware' ? 'analog' : domain === 'software' ? 'digital' : 'mixed';
+// Background signal shape per kind of work. `domain` is free text, so look for
+// the words in it: hardware/electrical alone -> analog, software alone -> digital,
+// both (or neither) -> mixed.
+export function waveFor(domain: string = '') {
+  const d = domain.toLowerCase();
+  const hw = /hardware|electrical|pcb|analog/.test(d);
+  const sw = /software|firmware|full-stack|web|ai\b/.test(d);
+  if (d === 'both' || (hw && sw)) return 'mixed';
+  return hw ? 'analog' : sw ? 'digital' : 'mixed';
 }

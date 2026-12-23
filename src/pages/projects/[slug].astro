@@ -11,6 +11,7 @@ import Figures from '../../components/Figures.astro';
 import Clip from '../../components/Clip.astro';
 import Compare from '../../components/Compare.astro';
 import Board from '../../components/Board.astro';
+import Diagram from '../../components/Diagram.astro';
 import { notInline } from '../../photos';
 import { getProjects, getLookEntries, getJournal, categoryOf } from '../../lib';
 import { lookStyle } from '../../looks';
@@ -49,7 +50,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
     back={categoryOf(project) === 'personal' ? { href: '/personal/', label: 'Personal projects' } : { href: '/academic/', label: 'Academic projects' }}
   />
 
-  <div class="band body" style={`--look:${me.look.bg}`}>
+  <div class="band body" style={`--look:${me.look.mark ?? me.look.bg}`}>
     <div class="wrap grid">
       <aside class="side mono">
         {data.role && <div class="g"><p class="lbl">Role</p><p>{data.role}</p></div>}
@@ -58,7 +59,7 @@ const month = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'l
       </aside>
       <article>
         {data.videos.map((v) => <div class="vid"><VideoEmbed url={v.url} title={v.title} start={v.start} end={v.end} quiet={v.quiet} /></div>)}
-        <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Board }} /></div>
+        <div class="prose article"><Content components={{ Figure, Figures, Clip, Compare, Board, Diagram }} /></div>
       </article>
     </div>
   </div>
