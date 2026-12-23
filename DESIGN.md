@@ -154,6 +154,11 @@ with `look:`, never handed out in rotation; `accent2` is a second colour):
 | evergreen (PCB ornaments) | `#1d3a2c` | `#f3ecdc` | `#d2453a` | `#e6bf5a` |
 | engpad (This Website) | `#cdd6bb` | `#22301f` | `#a8442c` | `#2c3a63` |
 
+The site has one icon: a browser window with an ochre title bar and a red-pencil
+trace on dark green. The browser tab (`public/favicon.svg`, `.ico`, and
+`apple-touch-icon.png` for phones) and the This Website cover are the same drawing
+(`assets/projects/this-website/source/this-website-icon.svg`); change them together.
+
 `engpad` is engineering-pad green with pencil ink, red pencil and blue. Its
 ground is too pale to colour a drop cap or figure number on paper, so a look like
 that sets `mark` (here the red pencil), which the article uses instead.
