@@ -39,6 +39,7 @@ type S = {
   accent: RGB;
   accent2: RGB; // second colour (`--look2`), where a club has one
   still: boolean;
+  quiet: boolean; // drawn behind words: keep solid shapes darker than the copy
 };
 type Scene = { draw: (s: S) => void; pointer?: (s: S, x: number, y: number) => void; down?: (s: S, x: number, y: number) => void };
 
@@ -798,7 +799,7 @@ function setup(canvas: HTMLCanvasElement, make: () => Scene, board = false): Fie
   const ptr = (sel && (canvas.closest(sel) as HTMLElement | null)) || host;
   const seed = canvas.dataset.sceneSeed;
   const scene = make();
-  const s: S = { g, W: 0, H: 0, t: 6 + (seed ? Number(seed) : Math.random() * 4), dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still() };
+  const s: S = { g, W: 0, H: 0, t: 6 + (seed ? Number(seed) : Math.random() * 4), dt: 0, mx: -999, my: -999, ink: [255, 255, 255], accent: [224, 178, 90], accent2: [224, 178, 90], still: still(), quiet: 'sceneQuiet' in canvas.dataset };
   let dpr = 1, tx = -999, ty = -999, visible = false, raf = 0, last = 0, frames = 0;
   let k = 1, ox = 0, oy = 0, bw = 0, bh = 0; // artboard scale and offset, in CSS px
 
