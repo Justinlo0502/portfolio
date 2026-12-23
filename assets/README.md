@@ -117,6 +117,9 @@ one line:
   The layers are traced from the KiCad file; ask Claude to "add a board view for
   <project>" and it runs `scripts/kicad/extract.py` on the .kicad_pcb file.
   Until `url` is filled in, nothing shows on the live site.
+- A block diagram: `<Diagram name="system" caption="..." />`. `name` is a file in
+  `src/data/diagrams/`, which also draws the copy in `docs/`; ask Claude to add or
+  change one.
 - A photo placed in the text doesn't repeat in the gallery at the bottom.
 - Lines like `{/* TODO(Justin): ... */}` are notes to you and never show.
 - `assets/work/<company>/` works the same way for the Experience pages.

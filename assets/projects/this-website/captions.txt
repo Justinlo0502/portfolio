@@ -1,0 +1,1 @@
+this-website-icon-640.png: The site's icon for itself: a browser window with a signal trace in it
