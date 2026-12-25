@@ -75,6 +75,8 @@ const logoBg = look.logoBg ?? '#f4f0e8';
   .fh.staged { padding-top: 0; }
   .stage { position: relative; display: flex; min-height: clamp(400px, 64svh, 720px); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   .stage :global(canvas) { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+  /* Healfy's athletes are solid print, not linework: full strength, phones included. */
+  .stage :global(canvas[data-scene='healfy-route']) { opacity: 1; }
   .stage-in { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(28px, 4vw, 56px); pointer-events: none; }
   .stage-in > * { pointer-events: auto; }
   .stage-in .back { margin-bottom: 0; align-self: flex-start; }

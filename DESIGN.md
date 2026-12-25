@@ -31,8 +31,12 @@ still fits, then add it here.
   fainter behind the words on Personal. On phones the belt sits low so the back link has clear air.
   Altera: an Agilex chiplet package with signals flying (general architecture,
   never the project). EDL: Wall-E with the VCU inside sending to a cell tower.
-  Healfy: a runner, a dragon boat paddler and a lifter on their motion cycles over
-  one heart-rate trace. One each for the other projects (MESI caches, the mecanum
+  Healfy: a runner, a dragon boat crew and a squatter over one heart-rate trace,
+  redrawn 2026-12-23 (Justin: "way better" than the stick figures) as a two-colour
+  sports-poster print: one athlete, one body (`body.ts`), solid muscle-shaped
+  figures in the crew's dark singlet, and real technique (planted foot matches the
+  road, blade matches the water, bar over midfoot, hips below parallel). No capsule
+  limbs, no made-up stats. Behind words (`s.quiet`) it prints dark on the field so the copy stays readable. One each for the other projects (MESI caches, the mecanum
   rover, a VGA squat judge with three lights, the SSB phasing trick, hanging PCB
   ornaments in snow under a garland of red and gold lights on a pine-green
   field (look `evergreen`, so it no longer clashes with Healfy's orange), the synth keys). Scenes live in
