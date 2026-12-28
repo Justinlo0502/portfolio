@@ -10,6 +10,8 @@ const offline = process.env.OFFLINE_FONTS === '1';
 export default defineConfig({
   site: 'https://www.justinchlo.ca',
   integrations: [mdx()],
+  // The gym page came off the After hours shelf; old links land on the shelf.
+  redirects: { '/outside/gym': '/outside/' },
   fonts: offline
     ? []
     : [

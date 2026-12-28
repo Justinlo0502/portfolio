@@ -206,7 +206,7 @@ const outside = defineCollection({
       // Little icons that ride along the signal: music notes, a dragon boat, weight plates...
       rider: z.enum(['note', 'boat', 'plate', 'camera', 'ball']).optional(),
       // Themed background for this hobby's spread (src/scripts/scenes.ts).
-      scene: z.enum(['boats', 'staves', 'barbells', 'viewfinder', 'pitch']).optional(),
+      scene: z.enum(['boats', 'staves', 'viewfinder', 'pitch']).optional(),
       look: z.enum(LOOK_NAMES).optional(),
       since: z.coerce.date().optional(),
       facts: specs,
