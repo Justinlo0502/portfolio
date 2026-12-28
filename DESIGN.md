@@ -91,8 +91,7 @@ still fits, then add it here.
   on one detail: dragon boat crews pulling across engraved water under a low
   Toronto skyline (accent: dragon heads; pointer drops ripples), music staves
   drifting with a swing-time tune that lights up at a playhead (pointer bends
-  the staves), gym barbells doing reps as a Muybridge-style chronophotograph
-  with a depth line that flashes, a camera viewfinder with AF points locking
+  the staves), a camera viewfinder with AF points locking
   on, a light meter and a breathing aperture, and a soccer tactics board with
   dashed pass arrows. Flat, editorial, never cartoonish. One scene per hobby;
   new hobbies get a new scene in the same spirit, not the signal.

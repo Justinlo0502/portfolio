@@ -2,13 +2,13 @@
 // Drawn on a plain canvas 2D as printed linework in the section's ink, with the
 // look's accent spent on one detail per scene.
 //
-//   <canvas data-scene="boats|staves|barbells|viewfinder|pitch">
+//   <canvas data-scene="boats|staves|viewfinder|pitch">
 //
 // Ink = the canvas's CSS `color`; accent = `--look` on the parent section.
 // Scenes pause off screen. Under prefers-reduced-motion each scene draws one
 // still frame and redraws only when the pointer moves.
 
-type Kind = 'boats' | 'staves' | 'barbells' | 'viewfinder' | 'pitch';
+type Kind = 'boats' | 'staves' | 'viewfinder' | 'pitch';
 // Page backgrounds (one per engineering page) live in ./backgrounds/ and load only
 // on the page that uses them.
 const PAGE_SCENES: Record<string, () => Promise<{ default: () => Scene }>> = {
@@ -453,101 +453,6 @@ function staves(): Scene {
 }
 
 // ---------------------------------------------------------------------------
-// Gym: loaded barbells doing reps, shot like a Muybridge chronophotograph:
-// ghost exposures trail each bar. Slow down, short pause, drive up. The bar
-// whips at the bottom; the depth line flashes when it is hit.
-
-function barbells(): Scene {
-  type Bar = { x: number; plates: number[]; tempo: number; off: number; trail: number[]; acc: number; vy: number; py: number; lastSample: number };
-  const make = (x: number, plates: number[], tempo: number, off: number): Bar => ({ x, plates, tempo, off, trail: [], acc: 0, vy: 0, py: NaN, lastSample: 0 });
-  const wide = [make(0.18, [1, 1, 0.7], 1, 0), make(0.52, [1, 0.7, 0.45], 0.86, 1.6), make(0.84, [1, 1, 1, 0.45], 1.1, 3.1)];
-  const narrow = [make(0.3, [1, 1, 0.7], 1, 0), make(0.72, [1, 0.7, 0.45], 0.9, 2.2)];
-
-  // Rep profile, 0 = lockout, 1 = depth. Lowered over 2s, a pause, driven up in 1s.
-  const rep = (time: number) => {
-    const T = 4.2, p = ((time % T) + T) % T;
-    if (p < 0.7) return 0;
-    if (p < 2.7) return smooth((p - 0.7) / 2);
-    if (p < 3.0) return 1;
-    const u = (p - 3) / 1.2;
-    return 1 - (1 - Math.pow(1 - u, 2.4));
-  };
-
-  const drawBar = (s: S, cx: number, cy: number, bw: number, plates: number[], sag: number, alpha: number, filled: boolean, accent: boolean) => {
-    const { g } = s;
-    const col = accent ? rgba(s.accent, alpha) : rgba(s.ink, alpha);
-    g.strokeStyle = col; g.fillStyle = col;
-    // Bar, bending with the load.
-    g.lineWidth = Math.max(1.2, bw * 0.012);
-    g.beginPath();
-    g.moveTo(cx - bw / 2, cy + sag);
-    g.quadraticCurveTo(cx, cy - sag, cx + bw / 2, cy + sag);
-    g.stroke();
-    const th = bw * 0.034, D = bw * 0.36;
-    for (const side of [-1, 1]) {
-      let px = cx + side * bw * 0.31;
-      const y = cy + sag * 0.75;
-      // Collar.
-      g.fillRect(px - side * th * 0.6 - th * 0.3, y - D * 0.07, th * 0.6, D * 0.14);
-      for (const p of plates) {
-        const h = D * p;
-        const x0 = side > 0 ? px : px - th;
-        if (filled) { g.fillStyle = accent ? rgba(s.accent, alpha * 0.45) : rgba(s.ink, alpha * 0.3); g.fillRect(x0, y - h / 2, th, h); }
-        g.lineWidth = filled ? 1.3 : 1;
-        g.strokeRect(x0 + 0.5, y - h / 2 + 0.5, th - 1, h - 1);
-        px += side * (th + 1.5);
-      }
-    }
-  };
-
-  return {
-    draw: (s) => {
-      const { g, W, H, t, dt } = s;
-      const set = W < 700 ? narrow : wide;
-      const bw = clamp(W * (W < 700 ? 0.42 : 0.22), 150, 300);
-      const travel = clamp(H * 0.26, 110, 300);
-
-      set.forEach((b, i) => {
-        const cx = W * b.x;
-        const top = H * (0.3 + (i % 2) * 0.12);
-        const d = rep(t * b.tempo + b.off);
-        const cy = top + d * travel;
-        // Whip: the bar bows against its acceleration.
-        if (!isNaN(b.py) && dt > 0) { const vy = (cy - b.py) / dt; b.acc = lerp(b.acc, (vy - b.vy) / dt, 0.2); b.vy = vy; }
-        b.py = cy;
-        const sag = clamp(b.acc * 0.0016, -1, 1) * bw * 0.035 + bw * 0.012;
-        const near = s.mx > -500 && Math.abs(s.mx - cx) < bw * 0.6 && Math.abs(s.my - cy) < travel;
-
-        // Bar path and the depth line.
-        g.save();
-        g.strokeStyle = rgba(s.ink, 0.3); g.lineWidth = 1; g.setLineDash([2, 6]);
-        g.beginPath(); g.moveTo(cx, top - bw * 0.25); g.lineTo(cx, top + travel + bw * 0.25); g.stroke();
-        const hitDepth = d > 0.985;
-        g.strokeStyle = hitDepth ? rgba(s.accent, 0.95) : rgba(s.ink, 0.35);
-        g.lineWidth = hitDepth ? 1.6 : 1;
-        g.setLineDash([8, 6]);
-        g.beginPath(); g.moveTo(cx - bw * 0.62, top + travel); g.lineTo(cx + bw * 0.62, top + travel); g.stroke();
-        g.restore();
-        // Tick marks up the bar path, like a ruler in the photograph.
-        g.strokeStyle = rgba(s.ink, 0.3);
-        for (let k = 0; k <= 10; k++) {
-          const y = top + (travel * k) / 10, w = k % 5 ? 4 : 9;
-          g.beginPath(); g.moveTo(cx - bw * 0.62, y); g.lineTo(cx - bw * 0.62 + w, y); g.stroke();
-        }
-
-        // Ghost exposures.
-        if (!s.still && t - b.lastSample > 0.14) { b.trail.unshift(cy); b.lastSample = t; if (b.trail.length > 6) b.trail.pop(); }
-        b.trail.forEach((y, j) => {
-          if (Math.abs(y - cy) < 2) return;
-          drawBar(s, cx, y, bw, b.plates, bw * 0.012, 0.26 * (1 - j / b.trail.length), false, false);
-        });
-        drawBar(s, cx, cy, bw, b.plates, sag, 0.9, true, near);
-      });
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Photography: looking through the viewfinder. Frame corners, thirds, a grid
 // of AF points with one locking on (the pointer, or a wandering subject), a
 // light meter needle, and an aperture iris breathing in the corner.
@@ -774,7 +679,7 @@ function pitch(): Scene {
   };
 }
 
-const SCENES: Record<Kind, () => Scene> = { boats, staves, barbells, viewfinder, pitch };
+const SCENES: Record<Kind, () => Scene> = { boats, staves, viewfinder, pitch };
 
 // ---------------------------------------------------------------------------
 
